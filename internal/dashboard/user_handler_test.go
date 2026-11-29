@@ -258,6 +258,7 @@ var _ = Describe("Dashboard server [User]", func() {
 			Entry("get myself", adminUser, adminUser),
 			Entry("get myself", normalUser, normalUser),
 			Entry("privileged user can get other", privilegedUser, normalUser),
+			Entry("admin user can get other", adminUser, normalUser),
 		)
 
 		DescribeTable("❌ fail with invalid request:",
@@ -268,7 +269,6 @@ var _ = Describe("Dashboard server [User]", func() {
 		DescribeTable("❌ fail with authorization by role:",
 			run_test,
 			Entry("cannot get the other", normalUser, privilegedUser),
-			Entry("cannot get the other", adminUser, normalUser),
 		)
 
 		DescribeTable("❌ fail with an unexpected error to get:",

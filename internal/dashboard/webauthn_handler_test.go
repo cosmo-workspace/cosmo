@@ -4,6 +4,8 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
+	"slices"
+	"time"
 
 	. "github.com/cosmo-workspace/cosmo/pkg/snap"
 	. "github.com/onsi/ginkgo/v2"
@@ -144,13 +146,15 @@ var _ = Describe("Dashboard server [WebAuthn]", func() {
 					},
 				},
 			}
-			wu.RegisterCredential(ctx, &cred)
+			Expect(wu.RegisterCredential(ctx, &cred)).To(Succeed())
+			waitCredentialSynced("normal-user", cred.Base64URLEncodedId, true)
 		}
 		removeCredential := func() {
 			ctx := context.Background()
 			wu, err := cosmowebauthn.GetUser(ctx, k8sClient, "normal-user")
 			Expect(err).NotTo(HaveOccurred())
 			wu.RemoveCredential(ctx, "D09Kc9k4zeoxF1Bq1o0ePtUpTnZDOMDMOwQGnXaiqTU")
+			waitCredentialSynced("normal-user", "D09Kc9k4zeoxF1Bq1o0ePtUpTnZDOMDMOwQGnXaiqTU", false)
 		}
 
 		run_test := func(wantErrBegin bool, reqBegin *dashv1alpha1.BeginLoginRequest, wantErrFin bool, reqFin *dashv1alpha1.FinishLoginRequest) {
@@ -239,13 +243,15 @@ var _ = Describe("Dashboard server [WebAuthn]", func() {
 					},
 				},
 			}
-			wu.RegisterCredential(ctx, &cred)
+			Expect(wu.RegisterCredential(ctx, &cred)).To(Succeed())
+			waitCredentialSynced("normal-user", cred.Base64URLEncodedId, true)
 		}
 		removeCredential := func() {
 			ctx := context.Background()
 			wu, err := cosmowebauthn.GetUser(ctx, k8sClient, "normal-user")
 			Expect(err).NotTo(HaveOccurred())
 			wu.RemoveCredential(ctx, "D09Kc9k4zeoxF1Bq1o0ePtUpTnZDOMDMOwQGnXaiqTU")
+			waitCredentialSynced("normal-user", "D09Kc9k4zeoxF1Bq1o0ePtUpTnZDOMDMOwQGnXaiqTU", false)
 		}
 
 		run_test := func(wantErr bool, req *dashv1alpha1.UpdateCredentialRequest) {
@@ -314,13 +320,15 @@ var _ = Describe("Dashboard server [WebAuthn]", func() {
 					},
 				},
 			}
-			wu.RegisterCredential(ctx, &cred)
+			Expect(wu.RegisterCredential(ctx, &cred)).To(Succeed())
+			waitCredentialSynced("normal-user", cred.Base64URLEncodedId, true)
 		}
 		removeCredential := func() {
 			ctx := context.Background()
 			wu, err := cosmowebauthn.GetUser(ctx, k8sClient, "normal-user")
 			Expect(err).NotTo(HaveOccurred())
 			wu.RemoveCredential(ctx, "D09Kc9k4zeoxF1Bq1o0ePtUpTnZDOMDMOwQGnXaiqTU")
+			waitCredentialSynced("normal-user", "D09Kc9k4zeoxF1Bq1o0ePtUpTnZDOMDMOwQGnXaiqTU", false)
 		}
 
 		run_test := func(wantErr bool, req *dashv1alpha1.DeleteCredentialRequest) {
@@ -374,4 +382,23 @@ func webauthnSnapshot(jsondata string) map[string]interface{} {
 	}
 
 	return v
+}
+
+// waitCredentialSynced waits until the credential is (or is not) visible from the server,
+// because the server reads from the manager's cache and the test writes with the direct client.
+func waitCredentialSynced(userName, credId string, exist bool) {
+	Eventually(func() (bool, error) {
+		ctx := context.Background()
+		wu, err := cosmowebauthn.GetUser(ctx, serverKlient, userName)
+		if err != nil {
+			return false, err
+		}
+		creds, err := wu.ListCredentials(ctx)
+		if err != nil {
+			return false, err
+		}
+		return slices.ContainsFunc(creds, func(c cosmowebauthn.Credential) bool {
+			return c.Base64URLEncodedId == credId
+		}), nil
+	}, time.Second*10).Should(Equal(exist))
 }
