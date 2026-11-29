@@ -83,6 +83,11 @@ TEST_FILES ?= ./... ./traefik-plugins/src/github.com/cosmo-workspace/cosmoauth/
 COVER_PROFILE ?= cover.out
 #TEST_OPTS ?= --ginkgo.focus 'Dashboard server \[User\]' -ginkgo.v -ginkgo.progress -test.v > test.out 2>&1
 
+ACTIONLINT_VERSION ?= 1.7.12
+.PHONY: lint-actions
+lint-actions: ## Lint GitHub Actions workflows with actionlint.
+	docker run --rm --network none -v "$(shell pwd):/repo:ro" -w /repo rhysd/actionlint:$(ACTIONLINT_VERSION) -color
+
 .PHONY: clear-snapshots
 clear-snapshots: ## Clear snapshots
 	-find . -type f | grep __snapshots__ | grep -v "/web/" | grep -v "/charts/" | xargs rm -f
