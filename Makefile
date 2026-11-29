@@ -266,6 +266,9 @@ undeploy: ## Undeploy controller from the K8s cluster specified in ~/.kube/confi
 GO_VERSION ?= 1.22.3
 KUSTOMIZE_VERSION ?= v5.4.1
 CONTROLLER_TOOLS_VERSION ?= v0.15.0
+# setup-envtest on release-0.19 branch, which can be built with Go 1.22 and downloads binaries from GitHub releases.
+# (release-0.18 or older download from the deprecated GCS bucket and fail)
+ENVTEST_VERSION ?= v0.0.0-20261123162629-61531643b2c4
 
 # ENVTEST_K8S_VERSION refers to the version of kubebuilder assets to be downloaded by envtest binary.
 ENVTEST_K8S_VERSION ?= 1.30.x
@@ -305,7 +308,7 @@ $(CONTROLLER_GEN):
 .PHONY: envtest
 envtest: go $(LOCALBIN) $(ENVTEST) ## Download envtest-setup locally if necessary.
 $(ENVTEST):
-	GOBIN=$(LOCALBIN) $(GO) install sigs.k8s.io/controller-runtime/tools/setup-envtest@latest
+	GOBIN=$(LOCALBIN) $(GO) install sigs.k8s.io/controller-runtime/tools/setup-envtest@$(ENVTEST_VERSION)
 
 .PHONY: helm
 helm: $(LOCALBIN) $(HELM) ## Download helm locally if necessary.
