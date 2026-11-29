@@ -12,6 +12,7 @@ exports[`useTemplates > useTemplates getUserAddonTemplates > normal 1`] = `
     "name": "tmpl1",
     "requiredUseraddons": [],
     "requiredVars": [],
+    "userroles": [],
   },
   {
     "description": "hoge",
@@ -29,6 +30,7 @@ exports[`useTemplates > useTemplates getUserAddonTemplates > normal 1`] = `
         "varName": "var2",
       },
     ],
+    "userroles": [],
   },
   {
     "description": "",
@@ -36,6 +38,7 @@ exports[`useTemplates > useTemplates getUserAddonTemplates > normal 1`] = `
     "name": "tmpl3",
     "requiredUseraddons": [],
     "requiredVars": [],
+    "userroles": [],
   },
 ]
 `;

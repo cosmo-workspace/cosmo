@@ -3,6 +3,7 @@ import { protoInt64 } from "@bufbuild/protobuf";
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { useSnackbar } from "notistack";
 import React from "react";
+import { MemoryRouter } from "react-router-dom";
 import {
   MockedFunction,
   afterEach,
@@ -38,12 +39,10 @@ import {
 } from "../../../services/DashboardServices";
 import {
   WorkspaceContext,
-  WorkspaceUsersContext,
   computeStatus,
   useNetworkRule,
   useTemplates,
   useWorkspaceModule,
-  useWorkspaceUsersModule,
 } from "../../../views/organisms/WorkspaceModule";
 
 //--------------------------------------------------
@@ -53,7 +52,8 @@ vi.mock("notistack");
 vi.mock("../../../components/LoginProvider");
 vi.mock("../../../services/DashboardServices");
 vi.mock("../../../components/ProgressProvider");
-vi.mock("react-router-dom", () => ({
+vi.mock("react-router-dom", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("react-router-dom")>()),
   useNavigate: () => vi.fn(),
 }));
 
@@ -225,7 +225,9 @@ describe("useWorkspace", () => {
   function renderUseWorkspaceModule() {
     return renderHook(() => useWorkspaceModule(), {
       wrapper: ({ children }) => (
-        <WorkspaceContext.Provider>{children}</WorkspaceContext.Provider>
+        <MemoryRouter>
+          <WorkspaceContext.Provider>{children}</WorkspaceContext.Provider>
+        </MemoryRouter>
       ),
     });
   }
@@ -760,7 +762,9 @@ describe("useNetworkRule", () => {
   function renderUseNetworkRule() {
     return renderHook(() => useNetworkRule(), {
       wrapper: ({ children }) => (
-        <WorkspaceContext.Provider>{children}</WorkspaceContext.Provider>
+        <MemoryRouter>
+          <WorkspaceContext.Provider>{children}</WorkspaceContext.Provider>
+        </MemoryRouter>
       ),
     });
   }
@@ -810,121 +814,3 @@ describe("useNetworkRule", () => {
   });
 });
 
-describe("useWorkspaceUsers", () => {
-  const useLoginMock = useLogin as MockedFunction<typeof useLogin>;
-  const loginMock: MockedMemberFunction<typeof useLogin> = {
-    loginUser: {} as any,
-    verifyLogin: vi.fn(),
-    login: vi.fn(),
-    logout: vi.fn(),
-    updataPassword: vi.fn(),
-    refreshUserInfo: vi.fn(),
-    clearLoginUser: vi.fn(),
-  };
-  const useUserServiceMock = useUserService as MockedFunction<
-    typeof useUserService
-  >;
-  const userMock: MockedMemberFunction<typeof useUserService> = {
-    getUser: vi.fn(),
-    getUsers: vi.fn(),
-    deleteUser: vi.fn(),
-    createUser: vi.fn(),
-    updateUserDisplayName: vi.fn(),
-    updateUserPassword: vi.fn(),
-    updateUserRole: vi.fn(),
-  };
-
-  beforeEach(async () => {
-    useSnackbarMock.mockReturnValue(snackbarMock);
-    useProgressMock.mockReturnValue(progressMock);
-  });
-
-  afterEach(() => {
-    expect(snackbarMock.enqueueSnackbar.mock.calls).toMatchSnapshot();
-    vi.restoreAllMocks();
-    cleanup();
-  });
-
-  describe("useWorkspaceUsers not login", () => {
-    it("normal", async () => {
-      useLoginMock.mockReturnValue({
-        loginUser: undefined as any,
-        verifyLogin: vi.fn(),
-        login: vi.fn(),
-        logout: vi.fn(),
-        updataPassword: vi.fn(),
-        refreshUserInfo: vi.fn(),
-        clearLoginUser: vi.fn(),
-      });
-      const result = renderHook(() => useWorkspaceUsersModule(), {
-        wrapper: ({ children }) => (
-          <WorkspaceUsersContext.Provider>
-            {children}
-          </WorkspaceUsersContext.Provider>
-        ),
-      }).result;
-
-      expect(result.current.user).toMatchSnapshot();
-      expect(result.current.users).toMatchSnapshot();
-    });
-  });
-
-  describe("useWorkspaceUsers getUsers", () => {
-    beforeEach(async () => {
-      useLoginMock.mockReturnValue(loginMock);
-      useUserServiceMock.mockReturnValue(userMock);
-    });
-
-    function renderUseWorkspaceUsersModule() {
-      return renderHook(() => useWorkspaceUsersModule(), {
-        wrapper: ({ children }) => (
-          <WorkspaceUsersContext.Provider>
-            {children}
-          </WorkspaceUsersContext.Provider>
-        ),
-      });
-    }
-
-    it("normal", async () => {
-      const { result } = renderUseWorkspaceUsersModule();
-      userMock.getUsers.mockResolvedValue(
-        new GetUsersResponse({ message: "ok", items: [user2, user1, user3] })
-      );
-      await act(async () => {
-        result.current.getUsers();
-      });
-      expect(result.current.users).toMatchSnapshot();
-    });
-
-    it("normal empty", async () => {
-      const { result } = renderUseWorkspaceUsersModule();
-      userMock.getUsers.mockResolvedValue(
-        new GetUsersResponse({ message: "ok", items: [] })
-      );
-      await act(async () => {
-        result.current.getUsers();
-      });
-      expect(result.current.users).toMatchSnapshot();
-    });
-
-    it("normal no change", async () => {
-      const { result } = renderUseWorkspaceUsersModule();
-      userMock.getUsers.mockResolvedValue(
-        new GetUsersResponse({ message: "ok", items: [user2, user1, user3] })
-      );
-      await act(async () => {
-        result.current.getUsers();
-      });
-      await act(async () => {
-        result.current.getUsers();
-      });
-      expect(result.current.users).toMatchSnapshot();
-    });
-
-    it("error", async () => {
-      const { result } = renderUseWorkspaceUsersModule();
-      userMock.getUsers.mockRejectedValue(new Error("[mock] getUsers error"));
-      await expect(result.current.getUsers()).rejects.toMatchSnapshot();
-    });
-  });
-});
