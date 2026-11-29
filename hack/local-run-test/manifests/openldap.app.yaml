@@ -29,12 +29,15 @@ spec:
           type: NodePort
           ldapPortNodePort: 30389
           sslLdapPortNodePort: 30636
+        image:
+          repository: bitnamilegacy/openldap
         replicaCount: 1
         replication:
           enabled: false
         persistence:
           enabled: false
         ltb-passwd:
+          enabled: false
           ingress:
             annotations:
               kubernetes.io/ingress.class: traefik
