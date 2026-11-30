@@ -89,7 +89,7 @@ controllerManager:
       enabled: true
       port: 8443
       image:
-        repository: gcr.io/kubebuilder/kube-rbac-proxy
+        repository: quay.io/brancz/kube-rbac-proxy
         pullPolicy: IfNotPresent
         tag: "v0.8.0"
 
