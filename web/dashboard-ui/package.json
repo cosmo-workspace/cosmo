@@ -21,7 +21,7 @@
     "@mui/icons-material": "5.15.7",
     "@mui/material": "5.15.7",
     "@mui/x-data-grid": "^7.5.1",
-    "@types/node": "20.11.15",
+    "@types/node": "26.6.11",
     "base64url": "^3.0.1",
     "copy-to-clipboard": "3.3.3",
     "highlight.js": "^11.9.0",
