@@ -102,6 +102,7 @@ var _ = BeforeSuite(func() {
 		Client:   mgr.GetClient(),
 		Scheme:   mgr.GetScheme(),
 		Recorder: mgr.GetEventRecorderFor(instController),
+		Domain:   "example.com",
 	}).SetupWithManager(mgr, controllerFieldManager)
 	Expect(err).NotTo(HaveOccurred())
 
@@ -109,6 +110,7 @@ var _ = BeforeSuite(func() {
 		Client:   mgr.GetClient(),
 		Scheme:   mgr.GetScheme(),
 		Recorder: mgr.GetEventRecorderFor(instController),
+		Domain:   "example.com",
 	}).SetupWithManager(mgr, controllerFieldManager)
 	Expect(err).NotTo(HaveOccurred())
 

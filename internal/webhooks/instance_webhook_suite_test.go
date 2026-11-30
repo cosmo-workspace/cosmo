@@ -285,6 +285,37 @@ spec:
 		It("should deny", func() {
 			ctx := context.Background()
 
+			// {{DOMAIN}} is replaced as a default var, so use a custom var to make an invalid object
+			tmpl := cosmov1alpha1.Template{
+				ObjectMeta: metav1.ObjectMeta{
+					Name: "testtmpl-invalid-var",
+				},
+				Spec: cosmov1alpha1.TemplateSpec{
+					RawYaml: `apiVersion: v1
+kind: Service
+metadata:
+  name: svc
+  namespace: '{{NAMESPACE}}'
+spec:
+  ports:
+  - name: main
+    port: {{PORT}}
+    protocol: TCP
+  type: ClusterIP
+`,
+					RequiredVars: []cosmov1alpha1.RequiredVarSpec{
+						{Var: "{{PORT}}"},
+					},
+				},
+			}
+			err := k8sClient.Create(ctx, &tmpl)
+			Expect(err).ShouldNot(HaveOccurred())
+
+			var createdTmpl cosmov1alpha1.Template
+			Eventually(func() error {
+				return k8sClient.Get(ctx, client.ObjectKey{Name: tmpl.Name}, &createdTmpl)
+			}, time.Second*10).Should(Succeed())
+
 			inst := cosmov1alpha1.Instance{
 				ObjectMeta: metav1.ObjectMeta{
 					Name:      "testinst7-invalid-var",
@@ -292,16 +323,17 @@ spec:
 				},
 				Spec: cosmov1alpha1.InstanceSpec{
 					Template: cosmov1alpha1.TemplateRef{
-						Name: cstmpl.GetName(),
+						Name: tmpl.GetName(),
 					},
 					Vars: map[string]string{
-						"DOMAIN": "{{DOMAIN}}",
+						"PORT": "99999",
 					},
 				},
 			}
 
-			err := k8sClient.Create(ctx, &inst)
+			err = k8sClient.Create(ctx, &inst)
 			Expect(err).Should(HaveOccurred())
+			Expect(err.Error()).Should(ContainSubstring("dryrun failed"))
 		})
 	})
 

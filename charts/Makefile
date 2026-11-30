@@ -10,8 +10,10 @@ helm:
 helm-dependency-update:
 	cd cosmo; ../$(HELM) dependency update
 
+CHARTSNAP_VERSION ?= v0.6.0
+
 chartsnap:
-	-helm plugin install https://github.com/jlandowner/helm-chartsnap
+	-helm plugin install https://github.com/jlandowner/helm-chartsnap --version $(CHARTSNAP_VERSION)
 
 TEST_VALUES ?= cosmo/test
 

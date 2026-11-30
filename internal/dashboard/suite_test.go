@@ -44,10 +44,12 @@ var (
 	cfg        *rest.Config
 	k8sClient  kosmo.Client
 	clientMock kubeutil.ClientMock
-	testUtil   test.TestUtil
-	testEnv    *envtest.Environment
-	ctx        context.Context
-	cancel     context.CancelFunc
+	// client used by the server, which reads from the manager's cache
+	serverKlient kosmo.Client
+	testUtil     test.TestUtil
+	testEnv      *envtest.Environment
+	ctx          context.Context
+	cancel       context.CancelFunc
 )
 
 const DefaultURLBase = "https://{{NETRULE_GROUP}}-{{INSTANCE}}-{{USER_NAME}}.domain"
@@ -150,6 +152,7 @@ var _ = BeforeSuite(func() {
 	By("bootstrapping server")
 	clientMock = kubeutil.NewClientMock(mgr.GetClient())
 	klient := kosmo.NewClient(&clientMock)
+	serverKlient = klient
 
 	auths := make(map[cosmov1alpha1.UserAuthType]auth.Authorizer)
 	auths[cosmov1alpha1.UserAuthTypePasswordSecert] = auth.NewPasswordSecretAuthorizer(klient)
@@ -226,4 +229,19 @@ func NewRequestWithSession[T any](message *T, session string) *connect.Request[T
 		req.Header().Add("Cookie", session)
 	}
 	return req
+}
+
+// waitWorkspaceSynced waits until the workspace in the server's cache is the same version as in the API server,
+// because the server reads from the manager's cache and the test writes with the direct client.
+func waitWorkspaceSynced(userName, wsName string) {
+	ctx := context.Background()
+	want, err := k8sClient.GetWorkspaceByUserName(ctx, wsName, userName)
+	Expect(err).NotTo(HaveOccurred())
+	Eventually(func() (string, error) {
+		got, err := serverKlient.GetWorkspaceByUserName(ctx, wsName, userName)
+		if err != nil {
+			return "", err
+		}
+		return got.ResourceVersion, nil
+	}, time.Second*10).Should(Equal(want.ResourceVersion))
 }

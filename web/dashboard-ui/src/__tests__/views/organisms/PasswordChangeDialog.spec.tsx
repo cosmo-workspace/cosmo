@@ -253,7 +253,7 @@ describe("PasswordChangeDialog", () => {
       expect(closeHandlerMock.mock.calls.length).toEqual(1);
     });
 
-    it("close <- click outside", async () => {
+    it("not close <- click outside", async () => {
       const user = userEvent.setup();
       const { baseElement } = render(
         <PasswordChangeDialog onClose={() => closeHandlerMock()} />
@@ -262,7 +262,7 @@ describe("PasswordChangeDialog", () => {
         baseElement.getElementsByClassName("MuiDialog-container")[0]
       );
       expect(loginMock.updataPassword.mock.calls.length).toEqual(0);
-      expect(closeHandlerMock.mock.calls.length).toEqual(1);
+      expect(closeHandlerMock.mock.calls.length).toEqual(0);
     });
   });
 

@@ -111,13 +111,11 @@ exports[`NameAvatar > NameAvatar name 1`] = `
   font-size: 1rem;
   line-height: 1.5;
   letter-spacing: 0.00938em;
-  font-size: inherit;
-  color: white;
+  color: #fff;
 }
 
 <div
     class="MuiAvatar-root MuiAvatar-circular MuiAvatar-colorDefault emotion-0"
-    name="cosmo"
   >
     <p
       class="MuiTypography-root MuiTypography-body1 emotion-1"
@@ -170,13 +168,11 @@ exports[`NameAvatar > NameAvatar name dark 1`] = `
   font-size: 1rem;
   line-height: 1.5;
   letter-spacing: 0.00938em;
-  font-size: inherit;
-  color: black;
+  color: #fff;
 }
 
 <div
     class="MuiAvatar-root MuiAvatar-circular MuiAvatar-colorDefault emotion-0"
-    name="cosmo"
   >
     <p
       class="MuiTypography-root MuiTypography-body1 emotion-1"

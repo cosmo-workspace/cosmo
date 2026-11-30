@@ -1,8 +1,9 @@
 import { Code, ConnectError } from "@bufbuild/connect";
-import { protoInt64 } from "@bufbuild/protobuf";
+import { Timestamp, protoInt64 } from "@bufbuild/protobuf";
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { useSnackbar } from "notistack";
 import React from "react";
+import { MemoryRouter } from "react-router-dom";
 import {
   MockedFunction,
   afterEach,
@@ -14,10 +15,17 @@ import {
 } from "vitest";
 import { useLogin } from "../../../components/LoginProvider";
 import { useProgress } from "../../../components/ProgressProvider";
+import { Event } from "../../../proto/gen/dashboard/v1alpha1/event_pb";
 import { Template } from "../../../proto/gen/dashboard/v1alpha1/template_pb";
 import { GetWorkspaceTemplatesResponse } from "../../../proto/gen/dashboard/v1alpha1/template_service_pb";
-import { User } from "../../../proto/gen/dashboard/v1alpha1/user_pb";
-import { GetUsersResponse } from "../../../proto/gen/dashboard/v1alpha1/user_service_pb";
+import {
+  DeletePolicy,
+  User,
+} from "../../../proto/gen/dashboard/v1alpha1/user_pb";
+import {
+  GetEventsResponse,
+  GetUsersResponse,
+} from "../../../proto/gen/dashboard/v1alpha1/user_service_pb";
 import {
   NetworkRule,
   Workspace,
@@ -38,12 +46,11 @@ import {
 } from "../../../services/DashboardServices";
 import {
   WorkspaceContext,
-  WorkspaceUsersContext,
   computeStatus,
   useNetworkRule,
   useTemplates,
   useWorkspaceModule,
-  useWorkspaceUsersModule,
+  wskey,
 } from "../../../views/organisms/WorkspaceModule";
 
 //--------------------------------------------------
@@ -53,12 +60,11 @@ vi.mock("notistack");
 vi.mock("../../../components/LoginProvider");
 vi.mock("../../../services/DashboardServices");
 vi.mock("../../../components/ProgressProvider");
-vi.mock("react-router-dom", () => ({
+vi.mock("react-router-dom", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("react-router-dom")>()),
   useNavigate: () => vi.fn(),
 }));
 
-//type ReturnMemberType<T extends (...args: any) => any, K extends keyof ReturnType<T>> = ReturnType<T>[K];
-//type MockedFunc<T extends (...args: any) => any, K extends keyof ReturnType<T>> = MockedFunction<ReturnType<T>[K]>;
 type MockedMemberFunction<T extends (...args: any) => any> = {
   [P in keyof ReturnType<T>]: MockedFunction<ReturnType<T>[P]>;
 };
@@ -75,6 +81,21 @@ const wsMock: MockedMemberFunction<typeof useWorkspaceService> = {
   updateWorkspace: vi.fn(),
   upsertNetworkRule: vi.fn(),
 };
+const useUserServiceMock = useUserService as MockedFunction<
+  typeof useUserService
+>;
+const userMock: MockedMemberFunction<typeof useUserService> = {
+  getUser: vi.fn(),
+  getUsers: vi.fn(),
+  getEvents: vi.fn(),
+  deleteUser: vi.fn(),
+  createUser: vi.fn(),
+  updateUserDisplayName: vi.fn(),
+  updateUserPassword: vi.fn(),
+  updateUserRole: vi.fn(),
+  updateUserAddons: vi.fn(),
+  updateUserDeletePolicy: vi.fn(),
+};
 const useTemplateServiceMock = useTemplateService as MockedFunction<
   typeof useTemplateService
 >;
@@ -83,15 +104,24 @@ const templateMock: MockedMemberFunction<typeof useTemplateService> = {
   getUserAddonTemplates: vi.fn(),
 };
 const useLoginMock = useLogin as MockedFunction<typeof useLogin>;
-const loginMock: MockedMemberFunction<typeof useLogin> = {
-  loginUser: {} as any,
-  verifyLogin: vi.fn(),
-  login: vi.fn(),
-  logout: vi.fn(),
-  updataPassword: vi.fn(),
-  refreshUserInfo: vi.fn(),
-  clearLoginUser: vi.fn(),
-};
+const loginMock = (loginUser?: User) =>
+  ({
+    loginUser: loginUser,
+    verifyLogin: vi.fn(),
+    login: vi.fn(),
+    loginWithWebAuthn: vi.fn(),
+    logout: vi.fn(),
+    refreshUserInfo: vi.fn(),
+    updataPassword: vi.fn(),
+    clearLoginUser: vi.fn(),
+    myEvents: [],
+    getMyEvents: vi.fn(),
+    watchMyEvents: vi.fn(),
+    newEventsCount: 0,
+    setNewEventsCount: vi.fn(),
+    clock: new Date(),
+    updateClock: vi.fn(),
+  }) as ReturnType<typeof useLogin>;
 const useProgressMock = useProgress as MockedFunction<typeof useProgress>;
 const progressMock: MockedMemberFunction<typeof useProgress> = {
   setMask: vi.fn(),
@@ -111,25 +141,28 @@ function newWorkspace(
   user: User,
   tmpl: Template,
   replicas = 1,
-  phase = "Running"
+  phase = "Running",
+  network: NetworkRule[] = []
 ): Workspace {
   return new Workspace({
     name: name,
     ownerName: user.name,
     spec: {
       template: tmpl.name,
-      replicas: protoInt64.parse(1),
+      replicas: protoInt64.parse(replicas),
       vars: { xxx: "XXXX", yyy: "YYYY" },
-      additionalNetwork: [],
+      network: network,
     },
-    status: { phase: phase, mainUrl: "", urlBase: "urlbasexxxx" },
+    status: { phase: phase, mainUrl: "" },
   });
 }
-function wsStat(ws: Workspace, replicas: number, phase: string): Workspace {
-  return new Workspace({
-    ...ws,
-    spec: { ...ws.spec!, replicas: protoInt64.parse(replicas) },
-    status: { ...ws.status, phase },
+function newEvent(id: string, wsName: string, minutes: number): Event {
+  return new Event({
+    id: id,
+    type: "Normal",
+    reason: "Synced",
+    regardingWorkspace: wsName,
+    eventTime: Timestamp.fromDate(new Date(2024, 0, 1, 0, minutes)),
   });
 }
 
@@ -139,7 +172,6 @@ const user1: User = new User({
   displayName: "user1 name",
 });
 const user2: User = new User({ name: "user2", displayName: "user2 name" });
-const user3: User = new User({ name: "user3", displayName: "user2 name" });
 const tmpl1: Template = new Template({ name: "tmpl1" });
 const tmpl2: Template = new Template({
   name: "tmpl2",
@@ -149,421 +181,393 @@ const tmpl3: Template = new Template({ name: "tmpl3" });
 const ws11 = newWorkspace("ws11", user1, tmpl1);
 const ws12 = newWorkspace("ws12", user1, tmpl2);
 const ws13 = newWorkspace("ws13", user1, tmpl1);
-const ws14 = newWorkspace("ws14", user1, tmpl1); //add
-const ws15 = newWorkspace("ws15", user1, tmpl1);
+const ws14 = newWorkspace("ws14", user1, tmpl1);
+
+function setupMocks(loginUser?: User) {
+  useSnackbarMock.mockReturnValue(snackbarMock);
+  useProgressMock.mockReturnValue(progressMock);
+  useWorkspaceServiceMock.mockReturnValue(wsMock);
+  useUserServiceMock.mockReturnValue(userMock);
+  useTemplateServiceMock.mockReturnValue(templateMock);
+  useLoginMock.mockReturnValue(loginMock(loginUser));
+  wsMock.getWorkspaces.mockResolvedValue(
+    new GetWorkspacesResponse({ items: [ws11, ws13, ws12] })
+  );
+  userMock.getEvents.mockResolvedValue(new GetEventsResponse({ items: [] }));
+  userMock.getUsers.mockResolvedValue(
+    new GetUsersResponse({ items: [user1, user2] })
+  );
+}
+
+function teardownMocks() {
+  vi.clearAllTimers();
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+  cleanup();
+}
+
+/** render the hook and wait for the initial effects to finish */
+async function renderWithWorkspaceContext<T>(hook: () => T, url = "/") {
+  const rendered = renderHook(hook, {
+    wrapper: ({ children }) => (
+      <MemoryRouter initialEntries={[url]}>
+        <WorkspaceContext.Provider>{children}</WorkspaceContext.Provider>
+      </MemoryRouter>
+    ),
+  });
+  await act(async () => {});
+  return rendered;
+}
+
+/** advance fake timers and wait for the polling requests */
+async function advance(ms: number) {
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(ms);
+  });
+}
 
 //-----------------------------------------------
 // test
 //-----------------------------------------------
 describe("computeStatus", () => {
-  const wsStarting = new Workspace({
-    name: "",
-    ownerName: "",
-    spec: { template: "", replicas: protoInt64.parse(1) },
-    status: { phase: "Stopped" },
-  });
-  const wsPending = new Workspace({
-    name: "",
-    ownerName: "",
-    spec: { template: "", replicas: protoInt64.parse(-1) },
-    status: { phase: "Pending" },
-  });
-  const wsStoping = new Workspace({
-    name: "",
-    ownerName: "",
-    spec: { template: "", replicas: protoInt64.parse(0) },
-    status: { phase: "Running" },
-  });
-  const wsStopped = new Workspace({
-    name: "",
-    ownerName: "",
-    spec: { template: "", replicas: protoInt64.parse(0) },
-    status: { phase: "Stopped" },
-  });
-  const wsRunning = new Workspace({
-    name: "",
-    ownerName: "",
-    spec: { template: "", replicas: protoInt64.parse(1) },
-    status: { phase: "Running" },
-  });
-
   it("Stopping", () => {
-    expect(computeStatus(wsStoping)).toEqual("Stopping");
+    expect(computeStatus(newWorkspace("", user1, tmpl1, 0, "Running"))).toEqual(
+      "Stopping"
+    );
   });
   it("Stopped", () => {
-    expect(computeStatus(wsStopped)).toEqual("Stopped");
+    expect(computeStatus(newWorkspace("", user1, tmpl1, 0, "Stopped"))).toEqual(
+      "Stopped"
+    );
   });
   it("Starting", () => {
-    expect(computeStatus(wsStarting)).toEqual("Starting");
+    expect(computeStatus(newWorkspace("", user1, tmpl1, 1, "Stopped"))).toEqual(
+      "Starting"
+    );
   });
   it("Running", () => {
-    expect(computeStatus(wsRunning)).toEqual("Running");
+    expect(computeStatus(newWorkspace("", user1, tmpl1, 1, "Running"))).toEqual(
+      "Running"
+    );
   });
-  it("Other", async () => {
-    expect(computeStatus(wsPending)).toEqual("Pending");
+  it("Other", () => {
+    expect(
+      computeStatus(newWorkspace("", user1, tmpl1, -1, "Pending"))
+    ).toEqual("Pending");
   });
 });
 
 describe("useWorkspace", () => {
-  beforeEach(async () => {
-    useSnackbarMock.mockReturnValue(snackbarMock);
-    useProgressMock.mockReturnValue(progressMock);
-    useWorkspaceServiceMock.mockReturnValue(wsMock);
-    useLoginMock.mockReturnValue(loginMock);
-    wsMock.getWorkspaces.mockResolvedValue(
-      new GetWorkspacesResponse({ message: "", items: [ws11, ws13, ws12] })
-    );
-  });
+  beforeEach(() => setupMocks());
+  afterEach(teardownMocks);
 
-  afterEach(() => {
-    expect(snackbarMock.enqueueSnackbar.mock.calls).toMatchSnapshot();
-    vi.restoreAllMocks();
-    vi.useRealTimers();
-    cleanup();
-  });
+  const render = (url?: string) =>
+    renderWithWorkspaceContext(() => useWorkspaceModule(), url);
 
-  function renderUseWorkspaceModule() {
-    return renderHook(() => useWorkspaceModule(), {
-      wrapper: ({ children }) => (
-        <WorkspaceContext.Provider>{children}</WorkspaceContext.Provider>
-      ),
-    });
-  }
-
-  describe("useWorkspace getWorkspaces", () => {
+  describe("getWorkspaces", () => {
     it("normal", async () => {
-      const { result } = renderUseWorkspaceModule();
+      const { result } = await render();
       await act(async () => {
-        result.current.getWorkspaces(user1.name);
+        await result.current.getWorkspaces(user1.name);
       });
-      expect(result.current.workspaces).toMatchSnapshot();
+      expect(Object.keys(result.current.workspaces).sort()).toEqual([
+        "ws11-user1",
+        "ws12-user1",
+        "ws13-user1",
+      ]);
+      expect(wsMock.getWorkspaces).toHaveBeenLastCalledWith({
+        userName: user1.name,
+        includeShared: true,
+      });
     });
 
     it("normal empty", async () => {
-      const { result } = renderUseWorkspaceModule();
+      const { result } = await render();
       wsMock.getWorkspaces.mockResolvedValue(
-        new GetWorkspacesResponse({ message: "", items: [] })
+        new GetWorkspacesResponse({ items: [] })
       );
       await act(async () => {
-        result.current.getWorkspaces(user1.name);
+        await result.current.getWorkspaces(user1.name);
       });
-      expect(result.current.workspaces).toMatchSnapshot();
+      expect(result.current.workspaces).toEqual({});
     });
 
-    it("get error", async () => {
-      const { result } = renderUseWorkspaceModule();
-      // wsMock.getWorkspaces.mockRejectedValue(new Error('[mock] getWorkspaces error'));
+    it("attach events to each workspace in time order", async () => {
+      const { result } = await render();
+      userMock.getEvents.mockResolvedValue(
+        new GetEventsResponse({
+          items: [
+            newEvent("e2", "ws11", 2),
+            newEvent("e3", "ws13", 3),
+            newEvent("e1", "ws11", 1),
+          ],
+        })
+      );
+      await act(async () => {
+        await result.current.getWorkspaces(user1.name);
+      });
+      const wss = result.current.workspaces;
+      expect(wss[wskey(ws11)].events.map((e) => e.id)).toEqual(["e1", "e2"]);
+      expect(wss[wskey(ws13)].events.map((e) => e.id)).toEqual(["e3"]);
+      expect(wss[wskey(ws12)].events).toEqual([]);
+    });
+
+    it("error", async () => {
+      const { result } = await render();
       wsMock.getWorkspaces.mockRejectedValue(
         new ConnectError("[mock] getWorkspaces error", Code.Unauthenticated)
       );
-      await expect(
-        result.current.getWorkspaces(user1.name)
-      ).rejects.toMatchSnapshot();
-      expect(result.current.workspaces).toMatchSnapshot();
+      await expect(result.current.getWorkspaces(user1.name)).rejects.toThrow(
+        "[mock] getWorkspaces error"
+      );
+      expect(snackbarMock.enqueueSnackbar).toHaveBeenCalledWith(
+        "[unauthenticated] [mock] getWorkspaces error",
+        { variant: "error" }
+      );
     });
   });
 
-  describe("useWorkspace refreshWorkspaces", () => {
-    it("normal", async () => {
-      const { result } = renderUseWorkspaceModule();
-      await act(async () => {
-        result.current.refreshWorkspaces(user1.name);
-      });
-      expect(result.current.workspaces).toMatchSnapshot();
+  describe("users for admin", () => {
+    it("get users on load", async () => {
+      setupMocks(user1);
+      const { result } = await render(`/?user=${user1.name}`);
+      expect(userMock.getUsers).toHaveBeenCalled();
+      expect(result.current.users.map((u) => u.name)).toEqual([
+        user1.name,
+        user2.name,
+      ]);
+      expect(result.current.user.name).toEqual(user1.name);
+      expect(snackbarMock.enqueueSnackbar).not.toHaveBeenCalled();
+    });
+
+    it("notify if the user in url is not found", async () => {
+      setupMocks(user1);
+      await render("/?user=notfound");
+      expect(snackbarMock.enqueueSnackbar).toHaveBeenCalledWith(
+        "User notfound is not found",
+        { variant: "error" }
+      );
+    });
+
+    it("do not get users if not admin", async () => {
+      setupMocks(user2);
+      await render(`/?user=${user2.name}`);
+      expect(userMock.getUsers).not.toHaveBeenCalled();
     });
   });
 
-  describe("useWorkspace refreshWorkspace", () => {
-    it("normal creating", async () => {
-      const wsCreateing = wsStat(ws12, 1, "Creating");
-      const wsStarting = wsStat(ws12, 1, "NotRunning");
-      const wsPending = wsStat(ws12, 1, "Pending");
-      const wsRunning = wsStat(ws12, 1, "Running");
-
+  describe("pollingWorkspace", () => {
+    beforeEach(() => {
       vi.useFakeTimers();
-      vi.spyOn(global, "setTimeout");
-
-      const { result } = renderUseWorkspaceModule();
-
-      // getWorkspaces then setWorkspaces
-      wsMock.getWorkspaces.mockResolvedValueOnce(
-        new GetWorkspacesResponse({
-          message: "",
-          items: [ws11, wsCreateing, ws13],
-        })
-      );
-      await act(async () => {
-        result.current.getWorkspaces(user1.name);
-      });
-      expect(result.current.workspaces).toMatchSnapshot();
-
-      // refReshWorkspace
-      await act(async () => {
-        result.current.refreshWorkspace(wsCreateing);
-      });
-
-      wsMock.getWorkspace.mockRejectedValueOnce(new Error());
-      await act(async () => {
-        vi.runAllTimers();
-      });
-      expect(result.current.workspaces).toMatchSnapshot();
-      //　　refReshWorkspace starting
-      wsMock.getWorkspace.mockResolvedValueOnce(
-        new GetWorkspaceResponse({ workspace: wsStarting })
-      );
-      await act(async () => {
-        vi.runAllTimers();
-      });
-      expect(result.current.workspaces).toMatchSnapshot();
-      //　　refReshWorkspace starting
-      wsMock.getWorkspace.mockResolvedValueOnce(
-        new GetWorkspaceResponse({ workspace: wsStarting })
-      );
-      await act(async () => {
-        vi.runAllTimers();
-      });
-      expect(result.current.workspaces).toMatchSnapshot();
-      //　　refReshWorkspace pending
-      wsMock.getWorkspace.mockResolvedValueOnce(
-        new GetWorkspaceResponse({ workspace: wsPending })
-      );
-      await act(async () => {
-        vi.runAllTimers();
-      });
-      expect(result.current.workspaces).toMatchSnapshot();
-      //　　refReshWorkspace running
-      wsMock.getWorkspace.mockResolvedValueOnce(
-        new GetWorkspaceResponse({ workspace: wsRunning })
-      );
-      await act(async () => {
-        vi.runAllTimers();
-      });
-      expect(result.current.workspaces).toMatchSnapshot();
-
-      // expect(setTimeout).toHaveBeenCalledTimes(10);
-      // await act(async () => { jest.runAllTimers(); });
-      // expect(setTimeout).toHaveBeenCalledTimes(10);
     });
 
-    it("normal stopping", async () => {
-      const wsStoping = wsStat(ws12, 0, "Running");
-      const wsStopped = wsStat(ws12, 0, "NotRunning");
+    const state = (result: any, ws: Workspace) =>
+      result.current.workspaces[wskey(ws)];
 
-      const { result } = renderUseWorkspaceModule();
+    it("poll every 6 seconds until running", async () => {
+      const { result } = await render();
+      wsMock.getWorkspace
+        .mockResolvedValueOnce(
+          new GetWorkspaceResponse({
+            workspace: newWorkspace("ws12", user1, tmpl2, 1, "Creating"),
+          })
+        )
+        .mockResolvedValueOnce(
+          new GetWorkspaceResponse({
+            workspace: newWorkspace("ws12", user1, tmpl2, 1, "Pending"),
+          })
+        )
+        .mockResolvedValueOnce(
+          new GetWorkspaceResponse({
+            workspace: newWorkspace("ws12", user1, tmpl2, 1, "Running"),
+          })
+        );
 
-      // getWorkspaces then setWorkspaces
-      wsMock.getWorkspaces.mockResolvedValueOnce(
-        new GetWorkspacesResponse({
-          message: "",
-          items: [ws11, wsStoping, ws13],
-        })
-      );
       await act(async () => {
-        result.current.getWorkspaces(user1.name);
+        await result.current.pollingWorkspace(ws12);
       });
-      expect(result.current.workspaces).toMatchSnapshot();
+      expect(wsMock.getWorkspace).toHaveBeenCalledTimes(1);
+      expect(state(result, ws12).status.phase).toEqual("Creating");
+      expect(result.current.checkIsPolling()).toBe(true);
 
-      vi.useFakeTimers();
-      vi.spyOn(global, "setTimeout");
+      await advance(1000);
+      expect(wsMock.getWorkspace).toHaveBeenCalledTimes(2);
+      expect(state(result, ws12).status.phase).toEqual("Pending");
+      expect(state(result, ws12).isPolling()).toBe(true);
 
-      // refReshWorkspace
-      await act(async () => {
-        result.current.refreshWorkspace(wsStoping);
-      });
-
-      wsMock.getWorkspace.mockResolvedValueOnce(
-        new GetWorkspaceResponse({ workspace: wsStoping })
-      );
-      await act(async () => {
-        vi.runOnlyPendingTimers();
-      });
-      expect(result.current.workspaces).toMatchSnapshot();
-      //　　refReshWorkspace stoping
-      wsMock.getWorkspace.mockResolvedValueOnce(
-        new GetWorkspaceResponse({ workspace: wsStoping })
-      );
-      await act(async () => {
-        vi.runOnlyPendingTimers();
-      });
-      expect(result.current.workspaces).toMatchSnapshot();
-      //　　refReshWorkspace stopped
-      wsMock.getWorkspace.mockResolvedValueOnce(
-        new GetWorkspaceResponse({ workspace: wsStopped })
-      );
-      await act(async () => {
-        vi.runOnlyPendingTimers();
-      });
-      expect(result.current.workspaces).toMatchSnapshot();
+      await advance(5000);
+      expect(wsMock.getWorkspace).toHaveBeenCalledTimes(2);
+      await advance(1000);
+      expect(wsMock.getWorkspace).toHaveBeenCalledTimes(3);
+      expect(state(result, ws12).status.phase).toEqual("Running");
+      expect(state(result, ws12).isPolling()).toBe(false);
+      expect(state(result, ws12).progress).toEqual(120);
+      expect(result.current.checkIsPolling()).toBe(false);
     });
 
-    it("normal network modify", async () => {
-      const wsRunning1 = wsStat(ws12, 1, "Running");
-      wsRunning1.spec!.additionalNetwork = [
-        new NetworkRule({
-          name: "portname1",
-          portNumber: 3000,
-          url: "url1",
-          public: false,
-        }),
-        new NetworkRule({ name: "portname2", portNumber: 3000, public: false }),
-      ];
-      const wsRunning2 = wsStat(ws12, 1, "Running");
-      wsRunning1.spec!.additionalNetwork = [
-        new NetworkRule({
-          name: "portname1",
-          portNumber: 3000,
-          url: "url1",
-          public: false,
-        }),
-        new NetworkRule({
-          name: "portname2",
-          portNumber: 3000,
-          url: "url2",
-          public: false,
-        }),
-      ];
+    it("poll until stopped", async () => {
+      const { result } = await render();
+      const stopping = newWorkspace("ws12", user1, tmpl2, 0, "Running");
+      wsMock.getWorkspace
+        .mockResolvedValueOnce(new GetWorkspaceResponse({ workspace: stopping }))
+        .mockResolvedValueOnce(
+          new GetWorkspaceResponse({
+            workspace: newWorkspace("ws12", user1, tmpl2, 0, "Stopped"),
+          })
+        );
 
-      vi.useFakeTimers();
-      vi.spyOn(global, "setTimeout");
-
-      const { result } = renderUseWorkspaceModule();
-
-      // getWorkspaces then setWorkspaces
-      wsMock.getWorkspaces.mockResolvedValueOnce(
-        new GetWorkspacesResponse({
-          message: "",
-          items: [ws11, wsRunning1, ws13],
-        })
-      );
       await act(async () => {
-        result.current.getWorkspaces(user1.name);
+        await result.current.pollingWorkspace(stopping);
       });
-      expect(result.current.workspaces).toMatchSnapshot();
+      expect(computeStatus(state(result, ws12))).toEqual("Stopping");
 
-      // refReshWorkspace
-      await act(async () => {
-        result.current.refreshWorkspace(wsRunning1);
-      });
-
-      wsMock.getWorkspace.mockResolvedValueOnce(
-        new GetWorkspaceResponse({ workspace: wsRunning1 })
-      );
-      await act(async () => {
-        vi.runAllTimers();
-      });
-      expect(result.current.workspaces).toMatchSnapshot();
-      //　　refReshWorkspace starting
-      wsMock.getWorkspace.mockResolvedValueOnce(
-        new GetWorkspaceResponse({ workspace: wsRunning2 })
-      );
-      await act(async () => {
-        vi.runAllTimers();
-      });
-      expect(result.current.workspaces).toMatchSnapshot();
-
-      const timerCount = (setTimeout as any).mock.calls.length;
-      await act(async () => {
-        vi.runOnlyPendingTimers();
-      });
-      expect(setTimeout).toHaveBeenCalledTimes(timerCount);
+      await advance(1000);
+      expect(state(result, ws12).status.phase).toEqual("Stopped");
+      expect(state(result, ws12).isPolling()).toBe(false);
     });
 
-    it("normal timeout", async () => {
-      const wsStoping = wsStat(ws12, 0, "Running");
+    it("keep polling until all network urls are ready", async () => {
+      const { result } = await render();
+      const rule = (url: string) =>
+        new NetworkRule({ customHostPrefix: "main", portNumber: 8080, url });
+      wsMock.getWorkspace
+        .mockResolvedValueOnce(
+          new GetWorkspaceResponse({
+            workspace: newWorkspace("ws12", user1, tmpl2, 1, "Running", [
+              rule(""),
+            ]),
+          })
+        )
+        .mockResolvedValueOnce(
+          new GetWorkspaceResponse({
+            workspace: newWorkspace("ws12", user1, tmpl2, 1, "Running", [
+              rule(""),
+            ]),
+          })
+        )
+        .mockResolvedValueOnce(
+          new GetWorkspaceResponse({
+            workspace: newWorkspace("ws12", user1, tmpl2, 1, "Running", [
+              rule("https://main-ws12.example.com"),
+            ]),
+          })
+        );
 
-      const { result } = renderUseWorkspaceModule();
+      await act(async () => {
+        await result.current.pollingWorkspace(ws12);
+      });
+      await advance(1000);
+      expect(state(result, ws12).isPolling()).toBe(true);
 
-      // getWorkspaces then setWorkspaces
-      wsMock.getWorkspaces.mockResolvedValueOnce(
-        new GetWorkspacesResponse({
-          message: "",
-          items: [ws11, wsStoping, ws13],
-        })
+      await advance(6000);
+      expect(state(result, ws12).spec.network[0].url).toEqual(
+        "https://main-ws12.example.com"
       );
-      await act(async () => {
-        result.current.getWorkspaces(user1.name);
-      });
-      expect(result.current.workspaces).toMatchSnapshot();
+      expect(state(result, ws12).isPolling()).toBe(false);
+    });
 
-      vi.useFakeTimers();
-      vi.spyOn(global, "setTimeout");
-
-      // refReshWorkspace
-      await act(async () => {
-        result.current.refreshWorkspace(wsStoping);
-      });
-
+    it("stop polling after the limit", async () => {
+      const { result } = await render();
+      const stopping = newWorkspace("ws12", user1, tmpl2, 0, "Running");
       wsMock.getWorkspace.mockResolvedValue(
-        new GetWorkspaceResponse({ workspace: wsStoping })
+        new GetWorkspaceResponse({ workspace: stopping })
       );
 
-      let i;
-      for (i = 120000; 0 < i; i -= 1000) {
-        await act(async () => {
-          vi.runOnlyPendingTimers();
-        });
-        expect(result.current.workspaces).toMatchSnapshot();
-      }
-
-      const timerCount = (setTimeout as any).mock.calls.length;
       await act(async () => {
-        vi.runOnlyPendingTimers();
+        await result.current.pollingWorkspace(stopping);
       });
-      expect(setTimeout).toHaveBeenCalledTimes(timerCount);
-    });
-  });
-
-  it("error", async () => {
-    const wsStoping = wsStat(ws12, 0, "Running");
-
-    vi.useFakeTimers();
-    vi.spyOn(global, "setTimeout");
-
-    const { result } = renderUseWorkspaceModule();
-    await act(async () => {
-      result.current.refreshWorkspace(wsStoping);
+      await advance(120 * 1000);
+      expect(state(result, ws12).isPolling()).toBe(true);
+      await advance(1000);
+      expect(state(result, ws12).isPolling()).toBe(false);
     });
 
-    wsMock.getWorkspace.mockRejectedValueOnce(
-      new Error("[mock] getWorkspace error")
-    );
-    await act(async () => {
-      vi.runOnlyPendingTimers();
-    });
-    expect(setTimeout).toHaveBeenCalledTimes(1);
-  });
+    it("stop polling on error", async () => {
+      const { result } = await render();
+      const stopping = newWorkspace("ws12", user1, tmpl2, 0, "Running");
+      wsMock.getWorkspace
+        .mockResolvedValueOnce(new GetWorkspaceResponse({ workspace: stopping }))
+        .mockRejectedValueOnce(new Error("[mock] getWorkspace error"));
 
-  describe("useWorkspace createWorkspace", () => {
-    it("normal", async () => {
-      vi.useFakeTimers();
-      const { result } = renderUseWorkspaceModule();
-      wsMock.getWorkspaces.mockResolvedValueOnce(
-        new GetWorkspacesResponse({
-          message: "",
-          items: [ws11, ws12, ws13, ws15],
+      await act(async () => {
+        await result.current.pollingWorkspace(stopping);
+      });
+      await advance(1000);
+      expect(state(result, ws12).isPolling()).toBe(false);
+    });
+
+    it("keep polling on error while creating", async () => {
+      const { result } = await render();
+      const creating = newWorkspace("ws12", user1, tmpl2, 1, "Creating");
+      wsMock.getWorkspace
+        .mockResolvedValueOnce(new GetWorkspaceResponse({ workspace: creating }))
+        .mockRejectedValueOnce(new Error("[mock] getWorkspace error"))
+        .mockResolvedValueOnce(new GetWorkspaceResponse({ workspace: ws12 }));
+
+      await act(async () => {
+        await result.current.pollingWorkspace(creating);
+      });
+      await advance(1000);
+      expect(state(result, ws12).isPolling()).toBe(true);
+
+      await advance(6000);
+      expect(state(result, ws12).status.phase).toEqual("Running");
+      expect(state(result, ws12).isPolling()).toBe(false);
+    });
+
+    it("stopAllPolling", async () => {
+      const { result } = await render();
+      wsMock.getWorkspace.mockResolvedValue(
+        new GetWorkspaceResponse({
+          workspace: newWorkspace("ws12", user1, tmpl2, 1, "Creating"),
         })
       );
       await act(async () => {
-        result.current.getWorkspaces(user1.name);
+        await result.current.pollingWorkspace(ws12);
       });
-      expect(result.current.workspaces).toMatchSnapshot();
+      expect(result.current.checkIsPolling()).toBe(true);
 
+      act(() => result.current.stopAllPolling());
+      expect(result.current.checkIsPolling()).toBe(false);
+    });
+  });
+
+  describe("createWorkspace", () => {
+    it("normal", async () => {
+      vi.useFakeTimers();
+      const { result } = await render();
       wsMock.createWorkspace.mockResolvedValueOnce(
         new CreateWorkspaceResponse({ message: "ok", workspace: ws14 })
       );
+      wsMock.getWorkspace.mockResolvedValue(
+        new GetWorkspaceResponse({
+          workspace: newWorkspace("ws14", user1, tmpl1, 1, "Creating"),
+        })
+      );
       await act(async () => {
-        result.current.createWorkspace(
+        await result.current.createWorkspace(
           ws14.ownerName,
           ws14.name,
           ws14.spec!.template,
-          {}
+          { var1: "VAL1" }
         );
       });
-      expect(result.current.workspaces).toMatchSnapshot();
+      expect(wsMock.createWorkspace).toHaveBeenCalledWith({
+        userName: ws14.ownerName,
+        wsName: ws14.name,
+        template: ws14.spec!.template,
+        vars: { var1: "VAL1" },
+      });
+      expect(snackbarMock.enqueueSnackbar).toHaveBeenCalledWith("ok", {
+        variant: "success",
+      });
+      const created = result.current.workspaces[wskey(ws14)];
+      expect(created.status!.phase).toEqual("Creating");
+      expect(created.isPolling()).toBe(true);
     });
 
-    it("get error", async () => {
-      const { result } = renderUseWorkspaceModule();
+    it("error", async () => {
+      const { result } = await render();
       wsMock.createWorkspace.mockRejectedValue(
         new Error("[mock] createWorkspace error")
       );
@@ -574,357 +578,289 @@ describe("useWorkspace", () => {
           ws14.spec!.template,
           {}
         )
-      ).rejects.toMatchSnapshot();
-      expect(result.current.workspaces).toMatchSnapshot();
+      ).rejects.toThrow("[mock] createWorkspace error");
+      expect(snackbarMock.enqueueSnackbar).toHaveBeenCalledWith(
+        "[mock] createWorkspace error",
+        { variant: "error" }
+      );
+      expect(result.current.workspaces[wskey(ws14)]).toBeUndefined();
     });
   });
 
-  describe("useWorkspace runWorkspace", () => {
+  describe.each([
+    {
+      name: "runWorkspace",
+      replicas: 1,
+      message: "Successfully run workspace",
+    },
+    {
+      name: "stopWorkspace",
+      replicas: 0,
+      message: "Successfully stopped workspace",
+    },
+  ] as const)("$name", ({ name, replicas, message }) => {
     it("normal", async () => {
       vi.useFakeTimers();
-      const { result } = renderUseWorkspaceModule();
-      wsMock.getWorkspaces.mockResolvedValueOnce(
-        new GetWorkspacesResponse({ message: "", items: [ws11, ws12, ws13] })
-      );
-      await act(async () => {
-        result.current.getWorkspaces(user1.name);
-      });
-      expect(result.current.workspaces).toMatchSnapshot();
-
+      const { result } = await render();
+      const updated = newWorkspace("ws11", user1, tmpl1, replicas, "Running");
       wsMock.updateWorkspace.mockResolvedValueOnce(
-        new UpdateWorkspaceResponse({ message: "ok", workspace: ws11 })
+        new UpdateWorkspaceResponse({ message: "ok", workspace: updated })
       );
-      wsMock.getWorkspace.mockResolvedValueOnce(
-        new GetWorkspaceResponse({ workspace: ws11 })
+      wsMock.getWorkspace.mockResolvedValue(
+        new GetWorkspaceResponse({ workspace: updated })
       );
       await act(async () => {
-        result.current.runWorkspace(ws11);
+        await result.current[name](ws11);
       });
-      expect(result.current.workspaces).toMatchSnapshot();
+      expect(wsMock.updateWorkspace).toHaveBeenCalledWith({
+        userName: ws11.ownerName,
+        wsName: ws11.name,
+        replicas: protoInt64.parse(replicas),
+      });
+      expect(snackbarMock.enqueueSnackbar).toHaveBeenCalledWith(message, {
+        variant: "success",
+      });
+      expect(wsMock.getWorkspace).toHaveBeenCalled();
     });
 
     it("error", async () => {
-      const { result } = renderUseWorkspaceModule();
+      const { result } = await render();
       wsMock.updateWorkspace.mockRejectedValue(
         new Error("[mock] updateWorkspace error")
       );
-      await expect(result.current.runWorkspace(ws11)).rejects.toMatchSnapshot();
-      expect(result.current.workspaces).toMatchSnapshot();
+      await expect(result.current[name](ws11)).rejects.toThrow(
+        "[mock] updateWorkspace error"
+      );
+      expect(snackbarMock.enqueueSnackbar).toHaveBeenCalledWith(
+        "[mock] updateWorkspace error",
+        { variant: "error" }
+      );
     });
   });
 
-  describe("useWorkspace stopWorkspace", () => {
+  describe("updateDeletePolicy", () => {
     it("normal", async () => {
-      vi.useFakeTimers();
-      const { result } = renderUseWorkspaceModule();
-      wsMock.getWorkspaces.mockResolvedValueOnce(
-        new GetWorkspacesResponse({ message: "", items: [ws11, ws12, ws13] })
-      );
+      const { result } = await render();
       await act(async () => {
-        result.current.getWorkspaces(user1.name);
+        await result.current.getWorkspaces(user1.name);
       });
-      expect(result.current.workspaces).toMatchSnapshot();
-
+      const kept = new Workspace({ ...ws11, deletePolicy: DeletePolicy.keep });
       wsMock.updateWorkspace.mockResolvedValueOnce(
-        new UpdateWorkspaceResponse({ message: "ok", workspace: ws11 })
+        new UpdateWorkspaceResponse({ message: "ok", workspace: kept })
       );
-      wsMock.getWorkspace.mockResolvedValueOnce(
-        new GetWorkspaceResponse({ workspace: ws11 })
-      );
+      let ret: Workspace | undefined;
       await act(async () => {
-        result.current.stopWorkspace(ws11);
+        ret = await result.current.updateDeletePolicy(ws11, DeletePolicy.keep);
       });
-      expect(result.current.workspaces).toMatchSnapshot();
+      expect(wsMock.updateWorkspace).toHaveBeenCalledWith({
+        userName: ws11.ownerName,
+        wsName: ws11.name,
+        deletePolicy: DeletePolicy.keep,
+      });
+      expect(ret?.deletePolicy).toEqual(DeletePolicy.keep);
+      expect(result.current.workspaces[wskey(ws11)].deletePolicy).toEqual(
+        DeletePolicy.keep
+      );
+      expect(snackbarMock.enqueueSnackbar).toHaveBeenCalledWith("ok", {
+        variant: "success",
+      });
     });
 
     it("error", async () => {
-      const { result } = renderUseWorkspaceModule();
+      const { result } = await render();
       wsMock.updateWorkspace.mockRejectedValue(
-        new Error("[mock] patchWorkspace error")
+        new Error("[mock] updateWorkspace error")
       );
       await expect(
-        result.current.stopWorkspace(ws11)
-      ).rejects.toMatchSnapshot();
-      expect(result.current.workspaces).toMatchSnapshot();
+        result.current.updateDeletePolicy(ws11, DeletePolicy.keep)
+      ).rejects.toThrow("[mock] updateWorkspace error");
     });
   });
 
-  describe("useWorkspace deleteWorkspace", () => {
+  describe("deleteWorkspace", () => {
     it("normal", async () => {
-      vi.useFakeTimers();
-      const { result } = renderUseWorkspaceModule();
-      wsMock.getWorkspaces.mockResolvedValueOnce(
-        new GetWorkspacesResponse({ message: "", items: [ws11, ws12, ws13] })
-      );
+      const { result } = await render();
       await act(async () => {
-        result.current.getWorkspaces(user1.name);
+        await result.current.getWorkspaces(user1.name);
       });
-      expect(result.current.workspaces).toMatchSnapshot();
-
       wsMock.deleteWorkspace.mockResolvedValueOnce(
         new DeleteWorkspaceResponse({ message: "ok", workspace: ws11 })
       );
-      wsMock.getWorkspace.mockResolvedValueOnce(
-        new GetWorkspaceResponse({ workspace: ws11 })
+      wsMock.getWorkspaces.mockResolvedValue(
+        new GetWorkspacesResponse({ items: [ws12, ws13] })
       );
       await act(async () => {
-        result.current.deleteWorkspace(ws11);
+        await result.current.deleteWorkspace(ws11);
       });
-      expect(result.current.workspaces).toMatchSnapshot();
+      expect(wsMock.deleteWorkspace).toHaveBeenCalledWith({
+        userName: ws11.ownerName,
+        wsName: ws11.name,
+      });
+      expect(snackbarMock.enqueueSnackbar).toHaveBeenCalledWith("ok", {
+        variant: "success",
+      });
+      expect(result.current.workspaces[wskey(ws11)]).toBeUndefined();
     });
 
     it("error", async () => {
-      const { result } = renderUseWorkspaceModule();
+      const { result } = await render();
       wsMock.deleteWorkspace.mockRejectedValue(
-        new Error("[mock] updateUserRole error")
+        new Error("[mock] deleteWorkspace error")
       );
-      await expect(
-        result.current.deleteWorkspace(ws11)
-      ).rejects.toMatchSnapshot();
-      expect(result.current.workspaces).toMatchSnapshot();
+      await expect(result.current.deleteWorkspace(ws11)).rejects.toThrow(
+        "[mock] deleteWorkspace error"
+      );
     });
   });
 });
 
 describe("useTemplates", () => {
-  beforeEach(async () => {
-    useSnackbarMock.mockReturnValue(snackbarMock);
-    useProgressMock.mockReturnValue(progressMock);
-    useTemplateServiceMock.mockReturnValue(templateMock);
-    useLoginMock.mockReturnValue(loginMock);
-  });
+  beforeEach(() => setupMocks());
+  afterEach(teardownMocks);
 
-  afterEach(() => {
-    expect(snackbarMock.enqueueSnackbar.mock.calls).toMatchSnapshot();
-    vi.restoreAllMocks();
-    cleanup();
-  });
-
-  it("normal", async () => {
+  it("normal sorted by name", async () => {
     const { result } = renderHook(() => useTemplates());
     templateMock.getWorkspaceTemplates.mockResolvedValue(
-      new GetWorkspaceTemplatesResponse({
-        message: "",
-        items: [tmpl1, tmpl3, tmpl2],
-      })
+      new GetWorkspaceTemplatesResponse({ items: [tmpl1, tmpl3, tmpl2] })
     );
     await act(async () => {
-      result.current.getTemplates();
+      await result.current.getTemplates();
     });
-    expect(result.current.templates).toMatchSnapshot();
+    expect(result.current.templates.map((t) => t.name)).toEqual([
+      "tmpl1",
+      "tmpl2",
+      "tmpl3",
+    ]);
   });
 
   it("normal empty", async () => {
     const { result } = renderHook(() => useTemplates());
     templateMock.getWorkspaceTemplates.mockResolvedValue(
-      new GetWorkspaceTemplatesResponse({ message: "", items: [] })
+      new GetWorkspaceTemplatesResponse({ items: [] })
     );
     await act(async () => {
-      result.current.getTemplates();
+      await result.current.getTemplates();
     });
-    expect(result.current.templates).toMatchSnapshot();
+    expect(result.current.templates).toEqual([]);
   });
 
-  it("get error", async () => {
+  it("error", async () => {
     const { result } = renderHook(() => useTemplates());
     templateMock.getWorkspaceTemplates.mockRejectedValue(
       new Error("[mock] getWorkspaceTemplates error")
     );
-    await expect(result.current.getTemplates()).rejects.toMatchSnapshot();
-    expect(result.current.templates).toMatchSnapshot();
+    await expect(result.current.getTemplates()).rejects.toThrow(
+      "[mock] getWorkspaceTemplates error"
+    );
+    expect(result.current.templates).toEqual([]);
+  });
+
+  describe("hasRequiredAddons", () => {
+    const tmplWithAddon = new Template({
+      name: "tmpl-addon",
+      requiredUseraddons: ["addon1", "addon2"],
+    });
+    const hasRequiredAddons = (t: Template, user: User) =>
+      renderHook(() => useTemplates()).result.current.hasRequiredAddons(
+        t,
+        user
+      );
+
+    it("no required addons", () => {
+      expect(hasRequiredAddons(tmpl1, user1)).toBe(true);
+    });
+    it("user has one of required addons", () => {
+      const user = new User({ name: "u", addons: [{ template: "addon2" }] });
+      expect(hasRequiredAddons(tmplWithAddon, user)).toBe(true);
+    });
+    it("user does not have required addons", () => {
+      const user = new User({ name: "u", addons: [{ template: "other" }] });
+      expect(hasRequiredAddons(tmplWithAddon, user)).toBe(false);
+    });
   });
 });
 
 describe("useNetworkRule", () => {
-  const nw111 = new NetworkRule({
-    name: "nw1",
+  const rule = new NetworkRule({
+    customHostPrefix: "nw1",
     httpPath: "/path1",
     portNumber: 1111,
     public: false,
   });
 
-  beforeEach(async () => {
+  beforeEach(() => {
+    setupMocks();
     vi.useFakeTimers();
-    useSnackbarMock.mockReturnValue(snackbarMock);
-    useProgressMock.mockReturnValue(progressMock);
-    useWorkspaceServiceMock.mockReturnValue(wsMock);
-    useLoginMock.mockReturnValue(loginMock);
+    wsMock.getWorkspace.mockResolvedValue(
+      new GetWorkspaceResponse({ workspace: ws11 })
+    );
   });
+  afterEach(teardownMocks);
 
-  afterEach(() => {
-    expect(snackbarMock.enqueueSnackbar.mock.calls).toMatchSnapshot();
-    vi.restoreAllMocks();
-    cleanup();
-  });
+  const render = () => renderWithWorkspaceContext(() => useNetworkRule());
 
-  function renderUseNetworkRule() {
-    return renderHook(() => useNetworkRule(), {
-      wrapper: ({ children }) => (
-        <WorkspaceContext.Provider>{children}</WorkspaceContext.Provider>
-      ),
-    });
-  }
-
-  describe("useNetworkRule upsertNetwork", () => {
+  describe("upsertNetwork", () => {
     it("normal", async () => {
-      const { result } = renderUseNetworkRule();
+      const { result } = await render();
       wsMock.upsertNetworkRule.mockResolvedValue(
-        new UpsertNetworkRuleResponse({ message: "ok", networkRule: nw111 })
+        new UpsertNetworkRuleResponse({ message: "ok", networkRule: rule })
       );
       await act(async () => {
-        result.current.upsertNetwork(ws11, nw111);
+        await result.current.upsertNetwork(ws11, rule, 1);
       });
+      expect(wsMock.upsertNetworkRule).toHaveBeenCalledWith({
+        userName: ws11.ownerName,
+        wsName: ws11.name,
+        networkRule: rule,
+        index: 1,
+      });
+      expect(snackbarMock.enqueueSnackbar).toHaveBeenCalledWith("ok", {
+        variant: "success",
+      });
+      // refresh the workspace to get the new url
+      expect(wsMock.getWorkspace).toHaveBeenCalled();
     });
 
     it("error", async () => {
-      const { result } = renderUseNetworkRule();
+      const { result } = await render();
       wsMock.upsertNetworkRule.mockRejectedValue(
         new Error("[mock] upsertNetworkRule error")
       );
       await expect(
-        result.current.upsertNetwork(ws11, nw111)
-      ).rejects.toMatchSnapshot();
+        result.current.upsertNetwork(ws11, rule, 1)
+      ).rejects.toThrow("[mock] upsertNetworkRule error");
+      expect(wsMock.getWorkspace).not.toHaveBeenCalled();
     });
   });
 
-  describe("useNetworkRule removeNetwork", () => {
+  describe("removeNetwork", () => {
     it("normal", async () => {
-      const { result } = renderUseNetworkRule();
+      const { result } = await render();
       wsMock.deleteNetworkRule.mockResolvedValue(
-        new DeleteNetworkRuleResponse({ message: "ok", networkRule: nw111 })
+        new DeleteNetworkRuleResponse({ message: "ok", networkRule: rule })
       );
       await act(async () => {
-        result.current.removeNetwork(ws11, nw111.name);
+        await result.current.removeNetwork(ws11, 1);
       });
+      expect(wsMock.deleteNetworkRule).toHaveBeenCalledWith({
+        userName: ws11.ownerName,
+        wsName: ws11.name,
+        index: 1,
+      });
+      expect(snackbarMock.enqueueSnackbar).toHaveBeenCalledWith("ok", {
+        variant: "success",
+      });
+      expect(wsMock.getWorkspace).toHaveBeenCalled();
     });
 
     it("error", async () => {
-      const { result } = renderUseNetworkRule();
+      const { result } = await render();
       wsMock.deleteNetworkRule.mockRejectedValue(
         new Error("[mock] deleteNetworkRule error")
       );
-      await expect(
-        result.current.removeNetwork(ws11, nw111.name)
-      ).rejects.toMatchSnapshot();
-    });
-  });
-});
-
-describe("useWorkspaceUsers", () => {
-  const useLoginMock = useLogin as MockedFunction<typeof useLogin>;
-  const loginMock: MockedMemberFunction<typeof useLogin> = {
-    loginUser: {} as any,
-    verifyLogin: vi.fn(),
-    login: vi.fn(),
-    logout: vi.fn(),
-    updataPassword: vi.fn(),
-    refreshUserInfo: vi.fn(),
-    clearLoginUser: vi.fn(),
-  };
-  const useUserServiceMock = useUserService as MockedFunction<
-    typeof useUserService
-  >;
-  const userMock: MockedMemberFunction<typeof useUserService> = {
-    getUser: vi.fn(),
-    getUsers: vi.fn(),
-    deleteUser: vi.fn(),
-    createUser: vi.fn(),
-    updateUserDisplayName: vi.fn(),
-    updateUserPassword: vi.fn(),
-    updateUserRole: vi.fn(),
-  };
-
-  beforeEach(async () => {
-    useSnackbarMock.mockReturnValue(snackbarMock);
-    useProgressMock.mockReturnValue(progressMock);
-  });
-
-  afterEach(() => {
-    expect(snackbarMock.enqueueSnackbar.mock.calls).toMatchSnapshot();
-    vi.restoreAllMocks();
-    cleanup();
-  });
-
-  describe("useWorkspaceUsers not login", () => {
-    it("normal", async () => {
-      useLoginMock.mockReturnValue({
-        loginUser: undefined as any,
-        verifyLogin: vi.fn(),
-        login: vi.fn(),
-        logout: vi.fn(),
-        updataPassword: vi.fn(),
-        refreshUserInfo: vi.fn(),
-        clearLoginUser: vi.fn(),
-      });
-      const result = renderHook(() => useWorkspaceUsersModule(), {
-        wrapper: ({ children }) => (
-          <WorkspaceUsersContext.Provider>
-            {children}
-          </WorkspaceUsersContext.Provider>
-        ),
-      }).result;
-
-      expect(result.current.user).toMatchSnapshot();
-      expect(result.current.users).toMatchSnapshot();
-    });
-  });
-
-  describe("useWorkspaceUsers getUsers", () => {
-    beforeEach(async () => {
-      useLoginMock.mockReturnValue(loginMock);
-      useUserServiceMock.mockReturnValue(userMock);
-    });
-
-    function renderUseWorkspaceUsersModule() {
-      return renderHook(() => useWorkspaceUsersModule(), {
-        wrapper: ({ children }) => (
-          <WorkspaceUsersContext.Provider>
-            {children}
-          </WorkspaceUsersContext.Provider>
-        ),
-      });
-    }
-
-    it("normal", async () => {
-      const { result } = renderUseWorkspaceUsersModule();
-      userMock.getUsers.mockResolvedValue(
-        new GetUsersResponse({ message: "ok", items: [user2, user1, user3] })
+      await expect(result.current.removeNetwork(ws11, 1)).rejects.toThrow(
+        "[mock] deleteNetworkRule error"
       );
-      await act(async () => {
-        result.current.getUsers();
-      });
-      expect(result.current.users).toMatchSnapshot();
-    });
-
-    it("normal empty", async () => {
-      const { result } = renderUseWorkspaceUsersModule();
-      userMock.getUsers.mockResolvedValue(
-        new GetUsersResponse({ message: "ok", items: [] })
-      );
-      await act(async () => {
-        result.current.getUsers();
-      });
-      expect(result.current.users).toMatchSnapshot();
-    });
-
-    it("normal no change", async () => {
-      const { result } = renderUseWorkspaceUsersModule();
-      userMock.getUsers.mockResolvedValue(
-        new GetUsersResponse({ message: "ok", items: [user2, user1, user3] })
-      );
-      await act(async () => {
-        result.current.getUsers();
-      });
-      await act(async () => {
-        result.current.getUsers();
-      });
-      expect(result.current.users).toMatchSnapshot();
-    });
-
-    it("error", async () => {
-      const { result } = renderUseWorkspaceUsersModule();
-      userMock.getUsers.mockRejectedValue(new Error("[mock] getUsers error"));
-      await expect(result.current.getUsers()).rejects.toMatchSnapshot();
     });
   });
 });

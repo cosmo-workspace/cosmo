@@ -324,7 +324,14 @@ spec:
 				},
 			}
 
-			err = k8sClient.Create(ctx, &ws)
+			// retry until the template is synced to the webhook's cache
+			Eventually(func() string {
+				err = k8sClient.Create(ctx, ws.DeepCopy())
+				if err == nil {
+					return ""
+				}
+				return err.Error()
+			}, time.Second*10).ShouldNot(ContainSubstring("failed to fetch template"))
 			Expect(err).To(MatchSnapShot())
 		})
 	})
