@@ -1,0 +1,119 @@
+# yaml-language-server: $schema=./schema.json
+
+area: ROLE
+title: Roles
+description: >-
+  What the users can see and do by their roles. The admin has the role `cosmo-admin`, and can switch the user of the
+  workspace page with "Change User". The group admin has `team-admin`, and manages the users with the roles of the
+  group (`team-*`), such as the group member (`team-developer`).
+
+cases:
+  - id: ROLE-01
+    title: A user without roles cannot open the users page
+    priority: P1
+    status: done
+    steps:
+      - do: Sign in as user A, and open the navigation menu.
+        expect:
+          - ui: The menu has no "Users" item.
+      - do: User A opens the users page directly (`/#/user`).
+        expect:
+          - access: Redirected to the workspace page (`/#/workspace`), which is shown.
+
+  - id: ROLE-02
+    title: Admin stops and starts a workspace of another user
+    priority: P1
+    status: done
+    preconditions: [workspace-a]
+    steps:
+      - do: Sign in as admin, and switch the user to user A with "Change User".
+        expect:
+          - ui: The workspace of user A is shown as "Running".
+      - do: Admin stops the workspace from its menu.
+        expect:
+          - ui: The status of the workspace becomes "Stopped".
+          - cluster: The phase of the Workspace is `Stopped`.
+          - access: The main URL is not routed (404).
+      - do: Admin starts the workspace from its menu.
+        expect:
+          - ui: The status of the workspace becomes "Running", and the workspace is still listed.
+          - cluster: The phase of the Workspace is `Running`.
+          - access: User A reaches the main URL (port 8080) of the workspace.
+
+  - id: ROLE-03
+    title: Admin creates a workspace for another user
+    priority: P2
+    status: done
+    steps:
+      - do: Sign in as admin, and switch the user to user A with "Change User".
+      - do: Create a workspace `role03` of the template `e2e-whoami` from the dialog.
+        expect:
+          - ui: The workspace is shown as "Running".
+          - cluster: The Workspace `role03` exists in the namespace of user A.
+
+  - id: ROLE-04
+    title: Admin deletes a workspace of another user
+    priority: P2
+    status: done
+    preconditions:
+      - User A has a workspace of the template `e2e-whoami`, created with `cosmoctl` (not waited to be running).
+    steps:
+      - do: Sign in as admin, and switch the user to user A with "Change User".
+      - do: Open "Remove workspace..." of the workspace, check the confirmation, and click "Delete".
+        expect:
+          - ui: The workspace is no longer listed.
+          - cluster: The Workspace is deleted.
+
+  - id: ROLE-05
+    title: Group admin manages only the users of the group
+    priority: P2
+    status: done
+    preconditions:
+      - Another user without roles is created with `cosmoctl`.
+    steps:
+      - do: Sign in as the group admin, and open the users page.
+        expect:
+          - ui: >-
+              The list is filtered by the roles of the group at first: searching the users (the list is paged),
+              the group member is listed, and the other user is not.
+      - do: >-
+          Clear the role filter, search the other user, and change its display name to "changed by the group admin"
+          with "Change DisplayName...".
+        expect:
+          - ui: The error "invalid user authentication" is shown.
+          - cluster: The display name of the other user is not changed.
+
+  - id: ROLE-06
+    title: Group admin gives only the roles of the group
+    priority: P1
+    status: done
+    steps:
+      - do: Sign in as the group admin.
+      - do: Open "Change Role..." of the group member, select `cosmo-admin`, and click "Update".
+        expect:
+          - ui: The error "denied to access 'cosmo' group" is shown, and the dialog stays open.
+          - cluster: The roles of the group member are still only `team-developer`.
+      - do: Cancel the dialog. Open "Change Role..." of the group member again, select `team-viewer`, and click "Update".
+        expect:
+          - cluster: The roles of the group member are `team-developer` and `team-viewer`.
+
+  - id: ROLE-07
+    title: Group admin switches only to the users of the group
+    priority: P3
+    status: done
+    steps:
+      - do: Sign in as the group admin, and open "Change User".
+        expect:
+          - ui: The group member and the group admin can be selected, and user A (not in the group) is not in the list.
+
+  - id: ROLE-08
+    title: Templates page for a user without roles
+    priority: P3
+    status: done
+    steps:
+      - do: Sign in as user A, and open the templates page (`/#/template`).
+        expect:
+          - ui: The workspace template `e2e-whoami` is listed.
+      - do: Open the selector of the type of the templates.
+        expect:
+          - ui: Only "WorkspaceTemplate" can be selected (the user addon type cannot).

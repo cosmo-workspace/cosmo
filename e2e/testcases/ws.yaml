@@ -1,0 +1,278 @@
+# yaml-language-server: $schema=./schema.json
+
+area: WS
+title: Workspaces
+description: >-
+  Creating, starting, stopping and deleting workspaces from the dashboard, and opening them.
+  A workspace of the user is a Workspace in the namespace `cosmo-user-<user>`.
+  Its main URL starts with `https://main-`.
+
+cases:
+  - id: WS-01
+    title: Create a workspace
+    priority: P1
+    status: done
+    steps:
+      - do: Sign in as user A.
+      - do: Create the workspace `ws01` with the template `e2e-whoami` from the "Create Workspace" dialog.
+        expect:
+          - ui: The card of `ws01` is shown, and its status becomes "Running".
+          - cluster: The Workspace `ws01` is in the namespace of user A, with the template `e2e-whoami`.
+          - access: User A reaches the main URL of the workspace (whoami "main").
+
+  - id: WS-02
+    title: Open the main URL as the owner
+    priority: P1
+    status: done
+    preconditions: [workspace-a]
+    steps:
+      - do: Sign in as user A.
+        expect:
+          - ui: The name of the workspace on its card links to its main URL (`https://main-...`).
+      - do: User A opens the main URL.
+        expect:
+          - access: >-
+              The URL reaches the workspace (whoami "main"), and the request has the header
+              `X-Cosmo-Username` with the name of user A.
+
+  - id: WS-03
+    title: Stop a workspace
+    priority: P1
+    status: done
+    preconditions: [workspace-a]
+    steps:
+      - do: Sign in as user A.
+      - do: Stop the workspace from its menu ("Stop workspace...", then "Stop").
+        expect:
+          - ui: The status of the workspace becomes "Stopped".
+          - cluster: The phase of the Workspace is `Stopped`.
+          - access: The main URL no longer reaches the workspace.
+
+  - id: WS-04
+    title: Start a stopped workspace
+    priority: P1
+    status: done
+    preconditions:
+      - workspace-a
+      - The workspace is stopped with `cosmoctl`, and its phase is `Stopped`.
+    steps:
+      - do: Sign in as user A.
+        expect:
+          - ui: The status of the workspace is "Stopped".
+      - do: Start the workspace from its menu ("Start workspace...", then "Start").
+        expect:
+          - ui: The status of the workspace becomes "Running".
+          - access: The main URL reaches the workspace again (whoami "main"), with the name of user A in the request headers.
+
+  - id: WS-05
+    title: Delete a workspace
+    priority: P1
+    status: done
+    preconditions: [workspace-a]
+    steps:
+      - do: Sign in as user A.
+      - do: Delete the workspace from its menu ("Remove workspace...", check the confirmation, then "Delete").
+        expect:
+          - ui: The card of the workspace disappears.
+          - cluster: The Workspace no longer exists.
+
+  - id: WS-06
+    title: Create a workspace with a name already used
+    priority: P2
+    status: done
+    preconditions:
+      - User A has the workspace `ws06` of the template `e2e-whoami`, created with `cosmoctl`.
+    steps:
+      - do: Sign in as user A.
+      - do: >-
+          Create a workspace with the name `ws06` and another template, `e2e-whoami-vars`, from the
+          "Create Workspace" dialog.
+        expect:
+          - ui: 'The error `"ws06" already exists` is shown, and there is still one card of `ws06`.'
+          - cluster: >-
+              The Workspace `ws06` is the same one (its UID is not changed), and still has the template `e2e-whoami`
+              (not overwritten).
+
+  - id: WS-07
+    title: Create a workspace with an invalid name
+    priority: P2
+    status: todo
+    preconditions:
+      - The "Create Workspace" dialog is opened. The calls to the server are replaced with mocks.
+    steps:
+      - do: Select the template `template1`.
+      - do: Enter each of the names `Ws1`, `ws_1`, `ws.1`, `ws 1` and `ws!`, and click "Create".
+        expect:
+          - ui: >-
+              The error "Only lowercase alphanumeric characters and - are allowed" is shown,
+              and the workspace is not created (the server is not called, and the dialog stays open).
+      - do: Enter the name `ws-1`, and click "Create".
+        expect:
+          - ui: The workspace `ws-1` is created with the template `template1`.
+    notes: >-
+      The helper text of the field says that `_` is allowed, but `ws_1` is rejected.
+
+  - id: WS-08
+    title: Create a workspace with a variable
+    priority: P2
+    status: done
+    steps:
+      - do: Sign in as user A.
+      - do: Open the "Create Workspace" dialog, and select the template `e2e-whoami-vars`.
+        expect:
+          - ui: The variable `E2E_NAME` is shown with its default value `e2e-default-name`.
+      - do: Change `E2E_NAME` to `e2e-custom-name`, and create the workspace `ws08`.
+        expect:
+          - ui: The status of the workspace becomes "Running".
+          - access: >-
+              The main URL reaches the workspace, and it responds with `Name: e2e-custom-name`
+              (the value is used in the workspace).
+
+  - id: WS-09
+    title: Protect a workspace with the delete policy
+    priority: P2
+    status: done
+    preconditions:
+      - User A has the workspace `ws09` of the template `e2e-whoami`, created with `cosmoctl`.
+    steps:
+      - do: Sign in as user A.
+      - do: Change the delete policy to "Keep" ("Manage Delete Policy..."), and open the menu of the workspace.
+        expect:
+          - cluster: The annotation `cosmo-workspace.github.io/delete-policy` of the Workspace is `keep`.
+          - ui: '"Remove workspace..." is disabled.'
+      - do: Change the delete policy back to "Delete", and open the menu of the workspace.
+        expect:
+          - cluster: The annotation `cosmo-workspace.github.io/delete-policy` of the Workspace is no longer `keep`.
+          - ui: '"Remove workspace..." is enabled.'
+
+  - id: WS-10
+    title: Workspace stopped outside of the dashboard
+    priority: P2
+    status: done
+    preconditions: [workspace-a]
+    steps:
+      - do: Sign in as user A.
+        expect:
+          - ui: The status of the workspace is "Running".
+      - do: Stop the workspace with `cosmoctl`, wait until its phase is `Stopped`, and wait 15 seconds more.
+        expect:
+          - ui: The card stays "Running" (current behavior; the list is not updated).
+      - do: Click "Refresh".
+        expect:
+          - ui: The status of the workspace becomes "Stopped".
+    notes: The current behavior is the expected result.
+
+  - id: WS-11
+    title: Workspace information dialog
+    priority: P3
+    status: done
+    preconditions: [workspace-a]
+    steps:
+      - do: Sign in as user A, and click the header of the card (except the link of the name).
+        expect:
+          - ui: 'The information dialog of the workspace opens, and shows the manifest of the Workspace (`kind: Workspace`).'
+      - do: Open the tab "Instance".
+        expect:
+          - ui: 'The manifest of the Instance is shown (`kind: Instance`).'
+      - do: Open the tab "IngressRoute".
+        expect:
+          - ui: 'The manifest of the IngressRoute is shown (`kind: IngressRoute`).'
+
+  - id: WS-12
+    title: Search workspaces by name
+    priority: P3
+    status: todo
+    preconditions:
+      - The workspace page is opened, with the workspaces `alpha`, `alpha2` and `beta` of the user. The calls to the server are replaced with mocks.
+    steps:
+      - do: Look at the list of the workspaces.
+        expect:
+          - ui: All the workspaces are shown.
+      - do: Enter `alpha` in the search box.
+        expect:
+          - ui: Only `alpha` and `alpha2` are shown.
+      - do: Enter `BETA` in the search box.
+        expect:
+          - ui: Only `beta` is shown (the search ignores the case).
+      - do: Enter `gamma` in the search box.
+        expect:
+          - ui: No workspaces are shown, and "No Workspaces found." is shown.
+      - do: Clear the search box.
+        expect:
+          - ui: All the workspaces are shown again.
+
+  - id: WS-13
+    title: Open the URL of a stopped workspace
+    priority: P3
+    status: done
+    preconditions:
+      - workspace-a
+      - The workspace is stopped with `cosmoctl`, and its phase is `Stopped`.
+    steps:
+      - do: Sign in as user A, and open the main URL of the workspace.
+        expect:
+          - access: The response is 404 with "404 page not found" (the route is removed while the workspace is stopped).
+
+  - id: WS-14
+    title: Stop one of two workspaces
+    priority: P3
+    status: done
+    preconditions:
+      - User A has the running workspaces `ws14a` and `ws14b` of the template `e2e-whoami`, created with `cosmoctl`.
+    steps:
+      - do: Sign in as user A.
+      - do: Stop `ws14a` from its menu.
+        expect:
+          - ui: The status of `ws14a` becomes "Stopped".
+          - ui: The status of `ws14b` is still "Running".
+          - cluster: The phase of the Workspace `ws14b` is still `Running`.
+
+  - id: WS-15
+    title: Workspace with warning events
+    priority: P3
+    status: done
+    preconditions:
+      - User A has a workspace of the template `e2e-broken` (an image that does not exist), created with `cosmoctl`.
+    steps:
+      - do: Sign in as user A, and click "Refresh" until the events are shown (up to 2 minutes).
+        expect:
+          - ui: A red dot is shown on the status of the card.
+
+  - id: WS-16
+    title: WebSocket to the workspace
+    priority: P2
+    status: done
+    preconditions: [workspace-a]
+    steps:
+      - do: Sign in as user A, and open the main URL.
+        expect:
+          - access: The URL reaches the workspace.
+      - do: From the page of the workspace, open a WebSocket to `wss://<main URL>/echo`, and send "hello from e2e".
+        expect:
+          - access: The connection is established through the authentication, and the message is echoed back.
+
+  - id: WS-17
+    title: WebSocket to the workspace without signing in
+    priority: P2
+    status: done
+    preconditions: [workspace-a]
+    steps:
+      - do: >-
+          An anonymous user opens the sign in page of the dashboard, and from it, opens a WebSocket
+          to `wss://<main URL>/echo`.
+        expect:
+          - access: The connection is refused (an error of the WebSocket).
+
+  - id: WS-18
+    title: "Real workspace: code-server"
+    priority: P3
+    status: done
+    preconditions:
+      - >-
+        User A has a workspace of the template `code-server-example` (`example/workspaces/code-server.yaml`),
+        created with `cosmoctl`, and it is running. The image is large, and its first pull takes up to 12 minutes.
+    steps:
+      - do: Sign in as user A, and open the main URL of the workspace.
+        expect:
+          - access: The editor of code-server is shown.
+

@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "The schema of the E2E test cases, for the completion of editors. `make check` checks the same rules.",
+  "oneOf": [{ "$ref": "#/$defs/area" }, { "$ref": "#/$defs/common" }],
+  "$defs": {
+    "text": { "type": "string", "minLength": 1 },
+    "texts": { "type": "array", "items": { "$ref": "#/$defs/text" } },
+    "area": {
+      "type": "object",
+      "description": "The test cases of an area.",
+      "required": ["area", "title", "cases"],
+      "additionalProperties": false,
+      "properties": {
+        "area": { "type": "string", "pattern": "^[A-Z][A-Z0-9]*$", "description": "The prefix of the IDs, e.g. NET." },
+        "title": { "$ref": "#/$defs/text" },
+        "description": { "$ref": "#/$defs/text" },
+        "cases": { "type": "array", "items": { "$ref": "#/$defs/case" } }
+      }
+    },
+    "case": {
+      "type": "object",
+      "required": ["id", "title", "priority", "status", "steps"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[A-Z][A-Z0-9]*-\\d{2,}$", "description": "<AREA>-<NN>. Fixed once a test is implemented." },
+        "title": { "$ref": "#/$defs/text" },
+        "priority": { "enum": ["P1", "P2", "P3"] },
+        "status": { "enum": ["todo", "done", "known-issue", "vitest", "skip"] },
+        "install": {
+          "type": "string",
+          "description": "The install of COSMO for the case (E2E_INSTALL), e.g. ldap-bind. Run with its make target."
+        },
+        "preconditions": {
+          "type": "array",
+          "description": "A name (e.g. workspace-a) refers to the preconditions of common.yaml. Other text is a precondition of the case only.",
+          "items": { "$ref": "#/$defs/text" }
+        },
+        "steps": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/step" } },
+        "known_issue": { "$ref": "#/$defs/text", "description": "The known issue of COSMO. Required for the status known-issue." },
+        "notes": { "$ref": "#/$defs/text" }
+      }
+    },
+    "step": {
+      "type": "object",
+      "required": ["do"],
+      "additionalProperties": false,
+      "properties": {
+        "do": { "$ref": "#/$defs/text", "description": "What is done." },
+        "expect": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/expectation" } }
+      }
+    },
+    "expectation": {
+      "type": "object",
+      "description": "What is expected, with how it is checked: ui, cluster or access.",
+      "minProperties": 1,
+      "maxProperties": 2,
+      "additionalProperties": false,
+      "oneOf": [{ "required": ["ui"] }, { "required": ["cluster"] }, { "required": ["access"] }],
+      "properties": {
+        "known_issue": {
+          "const": true,
+          "description": "This expectation fails because of the known issue of the case (status known-issue). The test is marked with test.fail() and must fail here, not for another reason."
+        },
+        "ui": { "$ref": "#/$defs/text", "description": "What the dashboard shows." },
+        "cluster": { "$ref": "#/$defs/text", "description": "The resources in the cluster, read with kubectl or cosmoctl." },
+        "access": { "$ref": "#/$defs/text", "description": "What a user can reach: signing in, and the URLs of the workspaces." }
+      }
+    },
+    "common": {
+      "type": "object",
+      "description": "The common part: the rules, the environment and the named preconditions.",
+      "required": ["title", "priorities", "statuses", "checks", "policy", "preconditions"],
+      "additionalProperties": false,
+      "properties": {
+        "title": { "$ref": "#/$defs/text" },
+        "conventions": { "$ref": "#/$defs/texts" },
+        "priorities": { "type": "object", "additionalProperties": { "$ref": "#/$defs/text" } },
+        "statuses": { "type": "object", "additionalProperties": { "$ref": "#/$defs/text" } },
+        "checks": { "type": "object", "additionalProperties": { "$ref": "#/$defs/text" } },
+        "policy": { "$ref": "#/$defs/texts" },
+        "environment": { "type": "object" },
+        "preconditions": {
+          "type": "object",
+          "propertyNames": { "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+          "additionalProperties": { "$ref": "#/$defs/text" }
+        },
+        "out_of_scope": { "$ref": "#/$defs/texts" }
+      }
+    }
+  }
+}

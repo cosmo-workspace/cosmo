@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=./schema.json
+
+area: TPL
+title: Templates
+description: >-
+  Templates of workspaces and of user addons. A template can be limited to some roles, and can require user addons.
+  See "Templates" in the environment for the templates of the tests.
+
+cases:
+  - id: TPL-01
+    title: Templates page
+    priority: P3
+    status: done
+    steps:
+      - do: Sign in as user A, and open the templates page.
+        expect:
+          - ui: >-
+              `e2e-whoami` is listed with the available roles "all".
+              The columns are the name, the available roles and the dependencies (no description).
+          - ui: "`e2e-restricted`, which is only for the role `team-developer`, is not listed."
+
+  - id: TPL-02
+    title: User addon templates for admin
+    priority: P3
+    status: done
+    steps:
+      - do: Sign in as admin, open the templates page, and select the type "UserAddon".
+        expect:
+          - ui: "`e2e-addon` is listed."
+
+  - id: TPL-03
+    title: Template only for a role
+    priority: P2
+    status: done
+    steps:
+      - do: Sign in as user A, and open the templates of the create workspace dialog.
+        expect:
+          - ui: "`e2e-whoami` is shown, and `e2e-restricted` is not."
+      - do: Sign in as the group member (role `team-developer`) in another browser, and open the templates of the create workspace dialog.
+        expect:
+          - ui: "`e2e-restricted` is shown."
+
+  - id: TPL-04
+    title: Template that requires an addon
+    priority: P3
+    status: done
+    preconditions:
+      - A user with the addon `e2e-addon` is created with `cosmoctl`.
+    steps:
+      - do: Sign in as user A (without the addon), and open the templates of the create workspace dialog.
+        expect:
+          - ui: "`e2e-requires-addon` is not shown."
+      - do: Sign in as the user with the addon in another browser, and open the templates of the create workspace dialog.
+        expect:
+          - ui: "`e2e-requires-addon` is shown."
+
+  - id: TPL-05
+    title: Live manifest of a template
+    priority: P3
+    status: done
+    steps:
+      - do: Sign in as user A, open the templates page, and click `e2e-whoami`.
+        expect:
+          - ui: 'A dialog with the tab "Live Template" is shown, and it has the manifest of the template (`name: e2e-whoami`).'

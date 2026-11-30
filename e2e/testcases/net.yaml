@@ -1,0 +1,255 @@
+# yaml-language-server: $schema=./schema.json
+
+area: NET
+title: Network rules and access to workspaces
+description: >-
+  A network rule publishes a port of a workspace on a URL. The URL is private (only the owner and
+  the users the rule is shared with), or public. The main rule (port 8080 of `e2e-whoami`) is created by the template.
+  The URL of a rule without a custom host prefix starts with `port<number>-`.
+
+cases:
+  - id: NET-01
+    title: Open the workspace URL without signing in
+    priority: P1
+    status: done
+    preconditions: [workspace-a]
+    steps:
+      - do: An anonymous user opens the main URL of the workspace.
+        expect:
+          - access: Redirected to the sign in page of the dashboard (`https://dashboard.../#/signin`).
+          - access: The response of the workspace is not shown.
+
+  - id: NET-02
+    title: Open the workspace URL of another user
+    priority: P1
+    status: done
+    preconditions: [workspace-a]
+    steps:
+      - do: Sign in to the dashboard as user B.
+      - do: User B opens the main URL of user A's workspace.
+        expect:
+          - access: Access is denied (403).
+          - access: The response of the workspace is not shown.
+
+  - id: NET-03
+    title: Add a network rule
+    priority: P1
+    status: done
+    preconditions: [workspace-a]
+    steps:
+      - do: Sign in as user A.
+      - do: Open the network rules of the workspace card, and add a rule for port 8081.
+        expect:
+          - ui: The dialog closes, and the rule is listed with a URL starting with `https://port8081-`.
+      - do: User A opens the URL of the rule.
+        expect:
+          - access: The URL reaches port 8081 of the workspace (whoami "sub"), with the user name of user A in the request headers.
+
+  - id: NET-04
+    title: Add a network rule with a custom host prefix
+    priority: P2
+    status: done
+    preconditions: [workspace-a]
+    steps:
+      - do: Sign in as user A.
+      - do: Add a rule for port 8081 with the custom host prefix `custom`.
+        expect:
+          - ui: The rule is listed, and its URL starts with `https://custom-<workspace>-`.
+      - do: User A opens the URL of the rule.
+        expect:
+          - access: The URL reaches port 8081 of the workspace.
+
+  - id: NET-05
+    title: Add a network rule with an HTTP path
+    priority: P2
+    status: done
+    preconditions: [workspace-a]
+    steps:
+      - do: Sign in as user A.
+      - do: Add a rule for port 8081 with the HTTP path `/sub`.
+        expect:
+          - ui: The rule is listed, and its URL ends with `/sub`.
+      - do: User A opens a URL under the path (`.../sub/foo`).
+        expect:
+          - access: The request is sent to port 8081 of the workspace.
+      - do: User A opens the root path of the same host.
+        expect:
+          - access: Not routed (404).
+
+  - id: NET-06
+    title: Add a public network rule
+    priority: P1
+    status: done
+    preconditions: [workspace-a]
+    steps:
+      - do: Sign in as user A.
+      - do: Add a rule for port 8081, with the access mode "Public".
+        expect:
+          - ui: The rule is listed with the public icon.
+      - do: An anonymous user opens the URL of the rule.
+        expect:
+          - access: The URL reaches port 8081 of the workspace without signing in.
+
+  - id: NET-07
+    title: Share a network rule other than the main one with user B
+    priority: P1
+    status: done
+    preconditions: [workspace-a]
+    steps:
+      - do: Sign in as user A, and add a rule for port 8081 shared with user B.
+        expect:
+          - ui: The rule is listed.
+      - do: Sign in as user B in another browser.
+        expect:
+          - ui: The workspace is shown as "shared by user A", and "readonly".
+          - ui: >-
+              Only the rule shared with user B is listed (regression of the filter of the network rules).
+      - do: User B opens the menu and the details of the workspace.
+        expect:
+          - ui: The menu of the workspace is disabled, and the details are not opened.
+      - do: User B opens the URL of the shared rule.
+        expect:
+          - access: The URL reaches port 8081 of the workspace.
+
+  - id: NET-08
+    title: Stop and start a workspace whose main rule is shared
+    priority: P2
+    status: done
+    preconditions:
+      - workspace-a
+      - The main rule (port 8080, host prefix `main`) is shared with user B, with `cosmoctl`.
+    steps:
+      - do: Sign in as user B.
+        expect:
+          - ui: The workspace is shown as "shared by user A", and not "readonly".
+      - do: User B stops the workspace from its menu.
+        expect:
+          - ui: The status of the workspace becomes "Stopped".
+          - cluster: The phase of the Workspace is `Stopped`.
+          - access: The main URL is not routed (404).
+      - do: User B starts the workspace from its menu.
+        expect:
+          - ui: The status of the workspace becomes "Running".
+          - cluster: The phase of the Workspace is `Running`.
+          - access: User B reaches the main URL (port 8080) of the workspace.
+
+  - id: NET-09
+    title: Shared user cannot delete the workspace
+    priority: P2
+    status: done
+    preconditions:
+      - workspace-a
+      - The main rule (port 8080, host prefix `main`) is shared with user B, with `cosmoctl`.
+    steps:
+      - do: Sign in as user B, and open the menu of the workspace.
+        expect:
+          - ui: '"Manage Delete Policy..." and "Remove workspace..." are disabled.'
+
+  - id: NET-10
+    title: Open a URL of the workspace that is not shared with the user
+    priority: P1
+    status: done
+    preconditions:
+      - workspace-a
+      - A rule for port 8081 is shared with user B, with `cosmoctl`, and is routed.
+    steps:
+      - do: Sign in as user B, and open the URL of the shared rule.
+        expect:
+          - access: The URL reaches port 8081 of the workspace.
+      - do: User B opens the main URL, which is not shared with user B.
+        expect:
+          - access: Access is denied (403), and the response of the workspace is not shown.
+
+  - id: NET-11
+    title: Change a public rule to private
+    priority: P2
+    status: done
+    preconditions:
+      - workspace-a
+      - A public rule for port 8081 is added with `cosmoctl`, and is routed.
+    steps:
+      - do: Sign in as user A, edit the rule, and change the access mode to "Private".
+        expect:
+          - ui: The dialog closes.
+      - do: An anonymous user opens the URL of the rule.
+        expect:
+          - access: Redirected to the sign in page of the dashboard.
+
+  - id: NET-12
+    title: Remove a user from a shared rule
+    priority: P2
+    status: done
+    preconditions:
+      - workspace-a
+      - A rule for port 8081 is shared with user B, with `cosmoctl`, and is routed.
+    steps:
+      - do: Sign in as user A, edit the rule, and remove user B from the allowed users.
+        expect:
+          - ui: The dialog closes.
+      - do: Sign in as user B in another browser.
+        expect:
+          - ui: The list of user B is loaded ("No Workspaces found."), and the workspace is not in it.
+      - do: User B opens the URL of the rule.
+        expect:
+          - access: Access is denied (403).
+
+  - id: NET-13
+    title: Change the port of a network rule
+    priority: P3
+    status: done
+    preconditions:
+      - workspace-a
+      - A rule for port 8081 with the host prefix `custom` is added with `cosmoctl`, and is routed.
+    steps:
+      - do: Sign in as user A, edit the rule, and change the port number to 8080.
+        expect:
+          - ui: The rule is listed with the port 8080.
+      - do: User A opens the URL of the rule.
+        expect:
+          - access: The URL reaches port 8080 of the workspace (whoami "main").
+
+  - id: NET-14
+    title: Delete a network rule
+    priority: P2
+    status: done
+    preconditions:
+      - workspace-a
+      - A rule for port 8081 is added with `cosmoctl`, and is routed.
+    steps:
+      - do: Sign in as user A, and delete the rule.
+        expect:
+          - ui: The rule is no longer listed.
+          - access: The URL of the rule is not routed (404).
+
+  - id: NET-15
+    title: Add a network rule with an invalid port number
+    priority: P3
+    status: todo
+    preconditions:
+      - The dialog to add a network rule is opened. The calls to the server are replaced with mocks.
+    steps:
+      - do: Enter the port numbers 0 and -1.
+        expect:
+          - ui: The error "Min 1" is shown, and the rule is not added.
+      - do: Enter the port number 65536.
+        expect:
+          - ui: The error "Max 65535" is shown, and the rule is not added.
+      - do: Clear the port number.
+        expect:
+          - ui: The error "Required" is shown, and the rule is not added.
+      - do: Enter the port number 8081.
+        expect:
+          - ui: The rule is added with the port 8081.
+
+  - id: NET-16
+    title: Add a network rule with the same host prefix as an existing rule
+    priority: P3
+    status: done
+    preconditions:
+      - workspace-a
+      - A rule for port 8081 with the host prefix `dup` is added with `cosmoctl`.
+    steps:
+      - do: Sign in as user A, and add a rule for port 8080 with the host prefix `dup`.
+        expect:
+          - ui: The error "duplicate network rules" (by the admission webhook) is shown, and the dialog stays open.
+          - cluster: The Workspace still has only one URL with the host prefix `dup`.

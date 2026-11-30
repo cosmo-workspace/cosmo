@@ -1,0 +1,107 @@
+# An OpenLDAP server for the E2E tests of LDAP authentication.
+#
+# The admin password is in the Secret "openldap-admin", which is created by
+# `make ldap` with a generated password. Users are added by the tests.
+# It serves LDAP (with StartTLS) on 1389 and LDAPS on 1636, with the
+# certificate in manifests/openldap-cert.yaml. The Service serves them also on
+# the standard ports 389 and 636, for URLs without a port number.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: openldap-ldif
+  namespace: e2e-ldap
+data:
+  # the base tree. No users, so that no fixed passwords exist.
+  base.ldif: |
+    dn: dc=cosmo-e2e,dc=test
+    objectClass: dcObject
+    objectClass: organization
+    dc: cosmo-e2e
+    o: cosmo-e2e
+
+    dn: ou=users,dc=cosmo-e2e,dc=test
+    objectClass: organizationalUnit
+    ou: users
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: openldap
+  namespace: e2e-ldap
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: openldap
+  template:
+    metadata:
+      labels:
+        app: openldap
+    spec:
+      containers:
+      - name: openldap
+        image: bitnamilegacy/openldap:2.6.10-debian-12-r4
+        env:
+        - name: LDAP_ROOT
+          value: dc=cosmo-e2e,dc=test
+        - name: LDAP_ADMIN_USERNAME
+          value: admin
+        - name: LDAP_ADMIN_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: openldap-admin
+              key: password
+        - name: LDAP_CUSTOM_LDIF_DIR
+          value: /ldifs
+        - name: LDAP_ALLOW_ANON_BINDING
+          value: "no"
+        - name: LDAP_ENABLE_TLS
+          value: "yes"
+        - name: LDAP_TLS_CERT_FILE
+          value: /certs/tls.crt
+        - name: LDAP_TLS_KEY_FILE
+          value: /certs/tls.key
+        - name: LDAP_TLS_CA_FILE
+          value: /certs/ca.crt
+        ports:
+        - containerPort: 1389
+          name: ldap
+        - containerPort: 1636
+          name: ldaps
+        readinessProbe:
+          tcpSocket:
+            port: 1389
+        volumeMounts:
+        - name: ldif
+          mountPath: /ldifs
+        - name: certs
+          mountPath: /certs
+      volumes:
+      - name: certs
+        secret:
+          secretName: openldap-tls
+      - name: ldif
+        configMap:
+          name: openldap-ldif
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: openldap
+  namespace: e2e-ldap
+spec:
+  selector:
+    app: openldap
+  ports:
+  - name: ldap
+    port: 1389
+    targetPort: ldap
+  - name: ldaps
+    port: 1636
+    targetPort: ldaps
+  - name: ldap-std
+    port: 389
+    targetPort: ldap
+  - name: ldaps-std
+    port: 636
+    targetPort: ldaps

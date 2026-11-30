@@ -1,0 +1,14 @@
+{
+  "name": "cosmo-e2e",
+  "private": true,
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.0",
+    "@playwright/test": "1.65.1",
+    "@types/node": "^20.11.15",
+    "typescript": "7.0.2",
+    "yaml": "2.9.1"
+  }
+}

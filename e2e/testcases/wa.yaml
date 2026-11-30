@@ -1,0 +1,83 @@
+# yaml-language-server: $schema=./schema.json
+
+area: WA
+title: WebAuthn
+description: >-
+  Credentials of WebAuthn, registered with "Manage WebAuthn Credentials..." in the user menu.
+  The tests use a virtual authenticator of Chromium, which works as a platform authenticator.
+  When a credential is registered, the sign in page of the browser asks only the user ID
+  (the browser keeps the ID of the credential in localStorage).
+
+cases:
+  - id: WA-01
+    title: Register a WebAuthn credential
+    priority: P2
+    status: done
+    preconditions:
+      - A new user with a password, created with `cosmoctl` for the test.
+      - The browser has a virtual authenticator.
+    steps:
+      - do: Sign in with the password.
+      - do: Open "Manage WebAuthn Credentials..." in the user menu, and click "Register".
+        expect:
+          - ui: The notification "Successfully registered new credential" is shown.
+          - ui: The credential is listed (one credential, and no "No credentials").
+      - do: >-
+          Sign in as the same user with the password in another browser, and open
+          "Manage WebAuthn Credentials..."
+        expect:
+          - ui: The credential is listed there too. It is kept by the server, not only in the first browser.
+
+  - id: WA-02
+    title: Sign in with a WebAuthn credential
+    priority: P2
+    status: done
+    preconditions:
+      - A new user with a password, created with `cosmoctl` for the test.
+      - The browser has a virtual authenticator.
+    steps:
+      - do: Sign in with the password, register a credential, and sign out.
+      - do: Open the sign in page, enter the user ID, and click the fingerprint icon.
+        expect:
+          - ui: The sign in page asks only the user ID (no password field).
+          - access: Signed in without a password. The workspace page is shown.
+
+  - id: WA-03
+    title: Remove a WebAuthn credential
+    priority: P2
+    status: done
+    preconditions:
+      - A new user with a password, created with `cosmoctl` for the test.
+      - The browser has a virtual authenticator.
+    steps:
+      - do: Sign in with the password, and register a credential.
+      - do: Remove the credential, and accept the confirmation of the browser.
+        expect:
+          - ui: '"No credentials" is shown.'
+      - do: Close the dialog, and sign out.
+        expect:
+          - ui: The sign in page asks for the password again.
+      - do: >-
+          Make the browser offer the removed credential again (its ID in localStorage), and sign in with WebAuthn.
+        expect:
+          - ui: The notification "Found no credentials for user" is shown.
+          - access: Not signed in. The sign in page stays.
+
+  - id: WA-04
+    title: Register two credentials
+    priority: P3
+    status: done
+    preconditions:
+      - A new user with a password, created with `cosmoctl` for the test.
+      - Two browsers, each with its own virtual authenticator (two devices).
+    steps:
+      - do: Sign in with the password in the first browser, and register a credential.
+      - do: Sign in in the second browser, and register another credential.
+        expect:
+          - ui: Two credentials are listed.
+      - do: Remove one of them.
+        expect:
+          - ui: One credential is listed.
+      - do: Remove the other.
+        expect:
+          - ui: '"No credentials" is shown.'

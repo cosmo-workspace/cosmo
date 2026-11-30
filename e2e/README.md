@@ -1,0 +1,97 @@
+# E2E tests
+
+End-to-end tests of COSMO with [Playwright](https://playwright.dev/).
+`make up` creates a k3d cluster for the tests (`cosmo-e2e`), and installs COSMO built from the local source
+with an OpenLDAP server. The tests use the dashboard in Chromium, and check the results also in the cluster
+and by accessing the workspaces.
+
+The test cases are in [`testcases/`](testcases/). Read [`testcases/common.yaml`](testcases/common.yaml) for the
+rules of the tests, the users and the templates of the tests.
+
+## Requirements
+
+- Linux (tested on Ubuntu 24.04) with 4 CPUs and 16 GB of memory, or more.
+- Docker, GNU make, Go (the version in [`go.mod`](../go.mod)) and Node.js 22.12 or later.
+- The ports 80 and 443 of 127.0.0.1 are free. The dashboard and the workspaces are served there,
+  on the hosts under `cosmo-e2e.test`. The browser of the tests resolves them to 127.0.0.1, so no DNS setup is needed.
+
+k3d, kubectl and helm are downloaded by the Makefile (shared with [`hack/local-run-test`](../hack/local-run-test)).
+
+The datastore of k3s is kept in memory (a tmpfs Docker volume, `cosmo-e2e-db`, up to 1 GB), because it writes a lot
+and the tests time out on a slow disk. It is lost when the machine restarts: run `make down up` then.
+
+## Run the tests
+
+```sh
+cd e2e
+make deps   # once for each machine: the OS libraries for Chromium (asks for sudo)
+make up     # create the cluster and install COSMO (about 5 minutes)
+make test   # run the tests (about 7 minutes)
+make down   # delete the cluster
+```
+
+- Run some of the tests: `make test ARGS="-g NET-"`.
+- The tests run in 4 workers. Change it with `E2E_WORKERS=2 make test`.
+- After changing the source of COSMO, `make reinstall` rebuilds the images and restarts COSMO.
+- `make help` lists all the targets.
+
+### Tests that need another install
+
+Some cases need other settings of COSMO (`install:` in the case). These targets reinstall COSMO with the settings,
+run the tests, and reinstall it back:
+
+| Target | Install |
+|---|---|
+| `make test-installs` | all of the below |
+| `make test-ldap-bind` | LDAP in the bind mode |
+| `make test-ldaps`, `make test-ldaps-port` | LDAPS, without and with a port number in the URL |
+| `make test-starttls` | LDAP with StartTLS |
+| `make test-session` | a session lifetime of 1 minute |
+| `make test-upgrade` | the release `UPGRADE_FROM` of COSMO, upgraded to the local source |
+
+`make test-upgrade` deletes the cluster and creates it again with the release. Run `make down up` after it
+to run the other tests on a clean install.
+
+### Run one at a time
+
+Do not run two runs of the tests at the same time on the cluster: each run deletes the users left by the
+previous runs (`global-setup.ts`), and some targets reinstall or restart COSMO.
+
+## Test cases
+
+- `make check` checks the test cases (`testcases/*.yaml`, with [`testcases/schema.json`](testcases/schema.json)),
+  and that the tests follow them: each case has a test with the same ID, and the test has the same steps and checks.
+- `make cases` writes the test cases to `reports/testcases.html`, with search and filters.
+  It shows the last results of the tests too: each run of the tests writes its results to `reports/results/`,
+  and `make test-ui` runs the vitest tests of the UI and writes their results to `reports/vitest.json`.
+  Open the page in a browser, e.g. with `python3 -m http.server -d reports` and `http://localhost:8000/testcases.html`.
+
+The cases with the status `vitest` are tested by the vitest tests of the UI (`web/dashboard-ui/src/__tests__`),
+not by the E2E tests. They run with the other tests of the UI.
+
+## Write a test
+
+1. Write the case in `testcases/<area>.yaml` first: the preconditions, and the steps with the expected results.
+   Each expected result is concrete, and says how it is checked: `ui`, `cluster` or `access`.
+2. Write the test in `tests/`. Its title starts with the ID of the case. It has a `test.step("1", ...)` for each
+   step, and checks each expected result with `check.ui()`, `check.cluster()` or `check.access()` of
+   [`lib/check.ts`](lib/check.ts), in the order of the case.
+3. Run `make check`, and the test.
+
+- [`fixtures.ts`](fixtures.ts) creates the users (with passwords generated for each run) and the
+  workspaces of the tests, and deletes them after the tests. The passwords can be in the reports and the traces
+  of Playwright, which is harmless: the users exist only in the cluster of the run.
+- [`lib/`](lib/) has the helpers for the dashboard (`ui.ts`), the cluster (`cosmoctl.ts`, `kube.ts`),
+  HTTP (`http.ts`) and the LDAP server (`ldap.ts`).
+- A test of a known issue of COSMO expects the correct behavior and is marked with `test.fail()`
+  (see "Policy" in `testcases/common.yaml`).
+
+## Troubleshooting
+
+- **The cluster does not work after the machine restarted.** The datastore in memory is lost. Run `make down up`.
+- **A test times out waiting for a workspace to stop or start.** The machine may be too busy: check
+  `/proc/pressure/io` and `docker logs k3d-cosmo-e2e-server-0 | grep "Slow SQL"`. Run the test alone to confirm,
+  or use fewer workers (`E2E_WORKERS=2`).
+- **`make deps` hangs.** It runs `apt-get` through `npx playwright install-deps`, which needs the apt mirrors.
+- **The browser fails with "Host system is missing dependencies".** Run `make deps`.
+- **A failed test.** `test-results/` has the screenshot and the trace of it: `npx playwright show-trace <trace.zip>`.
