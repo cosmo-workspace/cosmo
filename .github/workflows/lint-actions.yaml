@@ -1,0 +1,27 @@
+name: Lint actions
+
+on:
+  push:
+    paths:
+      - ".github/workflows/**"
+      - "Makefile"
+  pull_request:
+    paths:
+      - ".github/workflows/**"
+      - "Makefile"
+
+permissions:
+  contents: read
+
+jobs:
+  actionlint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Run actionlint
+        run: make lint-actions
