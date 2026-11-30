@@ -224,7 +224,7 @@ cases:
   - id: NET-15
     title: Add a network rule with an invalid port number
     priority: P3
-    status: todo
+    status: vitest
     preconditions:
       - The dialog to add a network rule is opened. The calls to the server are replaced with mocks.
     steps:

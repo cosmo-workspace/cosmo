@@ -55,3 +55,21 @@ cases:
         expect:
           - ui: No events of user A's workspace are listed.
 
+  - id: EVT-05
+    title: Search events with a character of regular expressions
+    priority: P3
+    status: known-issue
+    preconditions:
+      - >-
+        The events page of the UI with 2 events: `event1` with the note "Back-off pulling image (retry)", and `event2`
+        with the note "Started container". The calls to the server are replaced with mocks.
+    steps:
+      - do: Type `(` in the search box.
+        expect:
+          - ui: The page is not broken ("Something went wrong..." is not shown), and the search box has `(`.
+            known_issue: true
+          - ui: Only `event1`, whose note has `(`, is listed.
+    known_issue: >-
+      The search text is used as a regular expression (`new RegExp(search)`), so `(` throws an error and the page
+      shows "Something went wrong...".
+    notes: The test is a vitest test of the UI, marked with `it.fails()`.

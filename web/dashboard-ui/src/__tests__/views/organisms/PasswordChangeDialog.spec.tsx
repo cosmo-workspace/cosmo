@@ -18,6 +18,7 @@ import {
   PasswordChangeDialog,
   PasswordChangeDialogContext,
 } from "../../../views/organisms/PasswordChangeDialog";
+import { check, step } from "../../testcase";
 
 //--------------------------------------------------
 // mock definition
@@ -190,59 +191,49 @@ describe("PasswordChangeDialog", () => {
       expect(closeHandlerMock.mock.calls.length).toEqual(0);
     });
 
-    it("ng Contains spaces", async () => {
+    it("AUTH-12 change the password with a confirmation that does not match", async () => {
       const user = userEvent.setup();
       const { baseElement } = render(
         <PasswordChangeDialog onClose={() => closeHandlerMock()} />
       );
-      await user.type(
-        baseElement.querySelector('[name="currentPassword"]')!,
-        "oldPassword"
-      );
-      await user.type(
-        baseElement.querySelector('[name="newPassword1"]')!,
-        "newPassword"
-      );
-      await user.type(
-        baseElement.querySelector('[name="newPassword2"]')!,
-        "XXXXXXXX"
-      );
+      /** the helper text (error) of the field, if any */
+      const helperText = (label: string) =>
+        screen
+          .getAllByText(label)[0]
+          .parentElement!.getElementsByClassName("MuiFormHelperText-root")[0];
+      const onlyConfirmationError = () => {
+        expect(helperText("Current password")).toBeUndefined();
+        expect(helperText("New password")).toBeUndefined();
+        expect(helperText("Confirm password")).toHaveTextContent(
+          "Passwords do not match"
+        );
+      };
 
-      expect(
-        screen
-          .getAllByText("Current password")[0]
-          .parentElement!.getElementsByClassName("MuiFormHelperText-root")[0]
-      ).toBeUndefined();
-      expect(
-        screen
-          .getAllByText("New password")[0]
-          .parentElement!.getElementsByClassName("MuiFormHelperText-root")[0]
-      ).toBeUndefined();
-      expect(
-        screen
-          .getAllByText("Confirm password")[0]
-          .parentElement!.getElementsByClassName("MuiFormHelperText-root")[0]
-      ).toHaveTextContent("Passwords do not match");
-      await act(async () => {
-        await user.click(screen.getByText("Change Password"));
+      await step("1", async () => {
+        await user.type(
+          baseElement.querySelector('[name="currentPassword"]')!,
+          "oldPassword"
+        );
+        await user.type(
+          baseElement.querySelector('[name="newPassword1"]')!,
+          "newPassword"
+        );
+        await user.type(
+          baseElement.querySelector('[name="newPassword2"]')!,
+          "XXXXXXXX"
+        );
+        await check.ui(onlyConfirmationError);
       });
-      expect(
-        screen
-          .getAllByText("Current password")[0]
-          .parentElement!.getElementsByClassName("MuiFormHelperText-root")[0]
-      ).toBeUndefined();
-      expect(
-        screen
-          .getAllByText("New password")[0]
-          .parentElement!.getElementsByClassName("MuiFormHelperText-root")[0]
-      ).toBeUndefined();
-      expect(
-        screen
-          .getAllByText("Confirm password")[0]
-          .parentElement!.getElementsByClassName("MuiFormHelperText-root")[0]
-      ).toHaveTextContent("Passwords do not match");
-      expect(loginMock.updataPassword.mock.calls.length).toEqual(0);
-      expect(closeHandlerMock.mock.calls.length).toEqual(0);
+      await step("2", async () => {
+        await act(async () => {
+          await user.click(screen.getByText("Change Password"));
+        });
+        await check.ui(() => {
+          onlyConfirmationError();
+          expect(loginMock.updataPassword.mock.calls.length).toEqual(0);
+          expect(closeHandlerMock.mock.calls.length).toEqual(0);
+        });
+      });
     });
 
     it("cancel", async () => {

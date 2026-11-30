@@ -42,7 +42,7 @@ cases:
   - id: AUTH-04
     title: Sign in with an empty user ID or password
     priority: P3
-    status: todo
+    status: vitest
     preconditions:
       - >-
         The sign in page with the password form (jsdom has no WebAuthn API). The sign in request is replaced with a mock.
@@ -106,7 +106,7 @@ cases:
   - id: AUTH-08
     title: Open a page that does not exist after signing in
     priority: P3
-    status: todo
+    status: vitest
     preconditions:
       - >-
         The user "tom" is signed in. The calls to the server are replaced with mocks, and the pages are replaced
@@ -169,7 +169,7 @@ cases:
   - id: AUTH-12
     title: Change the password with a confirmation that does not match
     priority: P3
-    status: todo
+    status: vitest
     preconditions:
       - The dialog "Change Password" is opened. The calls to the server are replaced with mocks.
     steps:
