@@ -268,9 +268,9 @@ undeploy: ## Undeploy controller from the K8s cluster specified in ~/.kube/confi
 ##---------------------------------------------------------------------
 
 ## Tool Versions
-GO_VERSION ?= 1.22.3
+GO_VERSION ?= 1.27.4
 KUSTOMIZE_VERSION ?= v5.4.1
-CONTROLLER_TOOLS_VERSION ?= v0.15.0
+CONTROLLER_TOOLS_VERSION ?= v0.16.5
 # setup-envtest on release-0.19 branch, which can be built with Go 1.22 and downloads binaries from GitHub releases.
 # (release-0.18 or older download from the deprecated GCS bucket and fail)
 ENVTEST_VERSION ?= v0.0.0-20261123162629-61531643b2c4

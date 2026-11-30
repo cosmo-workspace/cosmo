@@ -1,8 +1,8 @@
 module github.com/cosmo-workspace/cosmo
 
-go 1.22.0
+go 1.26.0
 
-toolchain go1.22.3
+toolchain go1.27.4
 
 require (
 	github.com/bufbuild/connect-go v1.10.0

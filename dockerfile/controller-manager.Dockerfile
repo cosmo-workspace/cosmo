@@ -1,6 +1,6 @@
 # ----- traefik-plugin-builder ------
 # https://traefik.io/blog/using-private-plugins-in-traefik-proxy-2-5/
-FROM golang:1.22 as traefik-plugin-builder
+FROM golang:1.27 as traefik-plugin-builder
 
 WORKDIR /cosmo
 COPY . .
@@ -10,7 +10,7 @@ RUN make -C traefik-plugins/src/github.com/cosmo-workspace/cosmoauth vendor
 RUN cd traefik-plugins && tar zcvf traefik-plugins.tar.gz src/
 
 # ----- builder ------
-FROM golang:1.22 as builder
+FROM golang:1.27 as builder
 
 ENV GO111MODULE=on
 

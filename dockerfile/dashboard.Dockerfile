@@ -1,4 +1,4 @@
-FROM golang:1.22 as base
+FROM golang:1.27 as base
 
 ENV GO111MODULE=on
 

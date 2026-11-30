@@ -1,4 +1,4 @@
-GO_VERSION ?= 1.22.3
+GO_VERSION ?= 1.27.4
 K3S_VERSION ?= v1.30.0-rc2-k3s1
 
 SHELL := /bin/bash
