@@ -57,6 +57,15 @@ to run the other tests on a clean install.
 Do not run two runs of the tests at the same time on the cluster: each run deletes the users left by the
 previous runs (`global-setup.ts`), and some targets reinstall or restart COSMO.
 
+### CI
+
+[`.github/workflows/e2e.yaml`](../.github/workflows/e2e.yaml) runs `make test`, `make test-installs` and
+`make test-upgrade` in parallel, each on a cluster of its own, for pull requests and pushes to main.
+Run it on another branch by hand from the Actions tab (`workflow_dispatch`).
+The artifact `e2e-testcases` is the page of the test cases (see below) with the results of all of them
+(the E2E tests and the vitest tests),
+and `e2e-report-<target>` has the report, the screenshots and the traces of the failed tests.
+
 ## Test cases
 
 - `make check` checks the test cases (`testcases/*.yaml`, with [`testcases/schema.json`](testcases/schema.json)),
