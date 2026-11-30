@@ -244,6 +244,8 @@ var _ = Describe("Dashboard server [Workspace]", func() {
 		run_test := func(loginUser string, req *dashv1alpha1.UpdateWorkspaceRequest) {
 			testUtil.CreateWorkspace("admin-user", "ws1", "template1", map[string]string{})
 			testUtil.CreateWorkspace("normal-user", "ws1", "template1", map[string]string{})
+			waitWorkspaceSynced("admin-user", "ws1")
+			waitWorkspaceSynced("normal-user", "ws1")
 			By("---------------test start----------------")
 			ctx := context.Background()
 			res, err := client.UpdateWorkspace(ctx, NewRequestWithSession(req, getSession(loginUser)))
@@ -294,6 +296,8 @@ var _ = Describe("Dashboard server [Workspace]", func() {
 			testUtil.CreateWorkspace("admin-user", "ws1", "template1", map[string]string{})
 			testUtil.UpsertNetworkRule("admin-user", "ws1", "nw1", 9999, "/", false, -1)
 			testUtil.CreateWorkspace("normal-user", "ws1", "template1", map[string]string{})
+			waitWorkspaceSynced("admin-user", "ws1")
+			waitWorkspaceSynced("normal-user", "ws1")
 			By("---------------test start----------------")
 			ctx := context.Background()
 			res, err := client.UpsertNetworkRule(ctx, NewRequestWithSession(req, getSession(loginUser)))
