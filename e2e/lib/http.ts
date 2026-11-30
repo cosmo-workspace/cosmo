@@ -11,7 +11,9 @@ export function statusOf(url: string): Promise<number> {
         path: u.pathname + u.search,
         servername: u.hostname,
         headers: { Host: u.host },
-        // COSMO uses a self-signed certificate issued by cert-manager
+        // Traefik of the test cluster serves its self-signed default certificate (no TLS is set up
+        // for the ingress). Requests go only to 127.0.0.1. CodeQL alert #18
+        // (js/disabling-certificate-validation) was dismissed as "used in tests" for this line.
         rejectUnauthorized: false,
       },
       (res) => {

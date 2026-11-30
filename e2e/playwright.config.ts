@@ -23,7 +23,7 @@ export default defineConfig({
   globalSetup: "./global-setup.ts",
   use: {
     baseURL: dashboardURL,
-    // COSMO uses a self-signed certificate issued by cert-manager
+    // Traefik of the test cluster serves its self-signed default certificate (no TLS is set up for the ingress)
     ignoreHTTPSErrors: true,
     actionTimeout: 30 * 1000,
     trace: "retain-on-failure",
