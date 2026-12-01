@@ -21,7 +21,7 @@
     "@emotion/styled": "11.14.1",
     "@mui/icons-material": "7.3.11",
     "@mui/material": "7.3.11",
-    "@mui/x-data-grid": "^7.29.13",
+    "@mui/x-data-grid": "^8.29.6",
     "@types/node": "26.6.11",
     "base64url": "^3.0.1",
     "copy-to-clipboard": "3.3.3",
