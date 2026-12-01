@@ -1,15 +1,23 @@
 import { Check } from "@mui/icons-material";
 import { Chip, ChipProps, ChipTypeMap } from "@mui/material";
 import { forwardRef, useState } from "react";
-import { UseControllerProps, useController } from "react-hook-form";
+import {
+  FieldValues,
+  UseControllerProps,
+  useController,
+} from "react-hook-form";
 
 type toggleChipProps = {
   variant: ChipTypeMap["props"]["variant"];
   onClick?: () => void;
 } & ChipProps;
 
+type FormSelectableChipProps<T extends FieldValues> = UseControllerProps<T> &
+  ChipProps;
+
+// typed with the values of the form: Control<T> of a form is not assignable to Control<any>
 export const FormSelectableChip = forwardRef(
-  (props: UseControllerProps<any> & ChipProps, ref) => {
+  (props: FormSelectableChipProps<FieldValues>, ref) => {
     const { field } = useController(props);
 
     return (
@@ -20,7 +28,9 @@ export const FormSelectableChip = forwardRef(
       />
     );
   }
-);
+) as <T extends FieldValues>(
+  props: FormSelectableChipProps<T> & { ref?: React.Ref<unknown> }
+) => React.ReactElement;
 
 export const SelectableChip: React.FC<
   { checked?: boolean; onChecked?: (...event: any[]) => void } & ChipProps
