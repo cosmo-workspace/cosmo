@@ -26,7 +26,7 @@ interface Inputs {
   deletePolicy: string;
 }
 
-export const WorkspaceDeletePolicyChangeDialog: React.VFC<{
+export const WorkspaceDeletePolicyChangeDialog: React.FC<{
   onClose: () => void;
   workspace: Workspace;
 }> = ({ onClose, workspace }) => {

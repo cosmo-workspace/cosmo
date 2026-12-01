@@ -62,7 +62,7 @@ export function SignIn() {
   );
 }
 
-const SignInContent: React.VFC = () => {
+const SignInContent: React.FC = () => {
   console.log("SignIn");
   const {
     register,

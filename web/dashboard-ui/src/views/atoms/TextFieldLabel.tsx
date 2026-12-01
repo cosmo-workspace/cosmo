@@ -5,7 +5,7 @@ export type TextFieldLabelProps = Omit<TextFieldProps, "focused|valiant"> & {
   startAdornmentIcon?: ReactNode;
 };
 
-export const TextFieldLabel: React.VFC<TextFieldLabelProps> = ({
+export const TextFieldLabel: React.FC<TextFieldLabelProps> = ({
   InputProps,
   startAdornmentIcon,
   ...props

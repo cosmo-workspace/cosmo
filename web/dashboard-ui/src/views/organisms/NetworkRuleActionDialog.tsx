@@ -43,7 +43,7 @@ const registerMui = ({ ref, ...rest }: UseFormRegisterReturn) => ({
 /**
  * view
  */
-export const NetworkRuleUpsertDialog: React.VFC<{
+export const NetworkRuleUpsertDialog: React.FC<{
   workspace: Workspace;
   networkRule?: NetworkRule;
   index: number;
@@ -340,7 +340,7 @@ export const NetworkRuleUpsertDialog: React.VFC<{
   );
 };
 
-export const NetworkRuleDeleteDialog: React.VFC<{
+export const NetworkRuleDeleteDialog: React.FC<{
   workspace: Workspace;
   networkRule: NetworkRule;
   index: number;

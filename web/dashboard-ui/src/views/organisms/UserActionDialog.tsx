@@ -239,7 +239,7 @@ const UserActionDialog: React.FC<UserActionDialogProps> = ({
 /**
  * Delete
  */
-export const UserDeleteDialog: React.VFC<{
+export const UserDeleteDialog: React.FC<{
   onClose: () => void;
   user: User;
 }> = ({ onClose, user }) => {
@@ -281,7 +281,7 @@ export const UserDeleteDialog: React.VFC<{
   );
 };
 
-export const UserCreateConfirmDialog: React.VFC<{
+export const UserCreateConfirmDialog: React.FC<{
   onClose: () => void;
   onConfirm: () => void;
   user: User;
@@ -346,7 +346,7 @@ type Inputs = {
     vars: string[];
   }[];
 };
-export const UserCreateDialog: React.VFC<{ onClose: () => void }> = ({
+export const UserCreateDialog: React.FC<{ onClose: () => void }> = ({
   onClose,
 }) => {
   console.log("UserCreateDialog");

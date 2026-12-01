@@ -37,7 +37,7 @@ const RotatingRefreshTwoTone = styled(RefreshTwoTone)({
   },
 });
 
-const UserSelect: React.VFC = () => {
+const UserSelect: React.FC = () => {
   const { user, setUser, users, getUsers } = useEventModule();
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
   const chipReff = useRef(null);
@@ -92,7 +92,7 @@ const UserSelect: React.VFC = () => {
   );
 };
 
-const EventList: React.VFC = () => {
+const EventList: React.FC = () => {
   console.log("EventList");
   const { userName, search, setSearch, events, getEvents } = useEventModule();
   const { loginUser, clock } = useLogin();
@@ -161,7 +161,7 @@ const EventList: React.VFC = () => {
   );
 };
 
-export const EventPage: React.VFC = () => {
+export const EventPage: React.FC = () => {
   console.log("EventPage");
 
   return (

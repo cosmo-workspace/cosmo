@@ -16,7 +16,7 @@ describe("DialogContext", () => {
     cleanup();
   });
 
-  const TestDialog: React.VFC<{ onClose: () => void; hoge: string }> = ({
+  const TestDialog: React.FC<{ onClose: () => void; hoge: string }> = ({
     onClose,
     hoge,
   }) => {

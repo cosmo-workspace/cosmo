@@ -29,7 +29,7 @@ interface Inputs {
   name: string;
 }
 
-export const UserNameChangeDialog: React.VFC<{
+export const UserNameChangeDialog: React.FC<{
   onClose: () => void;
   user: User;
 }> = ({ onClose, user }) => {

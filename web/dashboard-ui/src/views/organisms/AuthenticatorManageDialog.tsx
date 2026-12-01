@@ -28,7 +28,7 @@ import { timestampDate } from "@bufbuild/protobuf/wkt";
  * view
  */
 
-export const AuthenticatorManageDialog: React.VFC<{
+export const AuthenticatorManageDialog: React.FC<{
   onClose: () => void;
   user: User;
 }> = ({ onClose, user }) => {

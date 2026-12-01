@@ -121,6 +121,57 @@ exports[`UserNameChangeDialog > UserNameChangeDialogContext > open/close > 1.ini
 `;
 
 exports[`UserNameChangeDialog > UserNameChangeDialogContext > open/close > 2.opend 1`] = `
+@keyframes animation-0 {
+  0% {
+    -webkit-transform: scale(0);
+    -moz-transform: scale(0);
+    -ms-transform: scale(0);
+    transform: scale(0);
+    opacity: 0.1;
+  }
+
+  100% {
+    -webkit-transform: scale(1);
+    -moz-transform: scale(1);
+    -ms-transform: scale(1);
+    transform: scale(1);
+    opacity: 0.3;
+  }
+}
+
+@keyframes animation-1 {
+  0% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes animation-2 {
+  0% {
+    -webkit-transform: scale(1);
+    -moz-transform: scale(1);
+    -ms-transform: scale(1);
+    transform: scale(1);
+  }
+
+  50% {
+    -webkit-transform: scale(0.92);
+    -moz-transform: scale(0.92);
+    -ms-transform: scale(0.92);
+    transform: scale(0.92);
+  }
+
+  100% {
+    -webkit-transform: scale(1);
+    -moz-transform: scale(1);
+    -ms-transform: scale(1);
+    transform: scale(1);
+  }
+}
+
 .emotion-0 {
   display: -webkit-inline-box;
   display: -webkit-inline-flex;
@@ -212,7 +263,66 @@ exports[`UserNameChangeDialog > UserNameChangeDialogContext > open/close > 2.ope
   border-radius: inherit;
 }
 
-.emotion-4 {
+.emotion-2 {
+  opacity: 0;
+  position: absolute;
+}
+
+.emotion-2.MuiTouchRipple-rippleVisible {
+  opacity: 0.3;
+  -webkit-transform: scale(1);
+  -moz-transform: scale(1);
+  -ms-transform: scale(1);
+  transform: scale(1);
+  -webkit-animation-name: animation-0;
+  animation-name: animation-0;
+  -webkit-animation-duration: 550ms;
+  animation-duration: 550ms;
+  -webkit-animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.emotion-2.MuiTouchRipple-ripplePulsate {
+  -webkit-animation-duration: 200ms;
+  animation-duration: 200ms;
+}
+
+.emotion-2 .MuiTouchRipple-child {
+  opacity: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background-color: currentColor;
+}
+
+.emotion-2 .MuiTouchRipple-childLeaving {
+  opacity: 0;
+  -webkit-animation-name: animation-1;
+  animation-name: animation-1;
+  -webkit-animation-duration: 550ms;
+  animation-duration: 550ms;
+  -webkit-animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.emotion-2 .MuiTouchRipple-childPulsate {
+  position: absolute;
+  left: 0px;
+  top: 0;
+  -webkit-animation-name: animation-2;
+  animation-name: animation-2;
+  -webkit-animation-duration: 2500ms;
+  animation-duration: 2500ms;
+  -webkit-animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  -webkit-animation-iteration-count: infinite;
+  animation-iteration-count: infinite;
+  -webkit-animation-delay: 200ms;
+  animation-delay: 200ms;
+}
+
+.emotion-6 {
   position: fixed;
   z-index: 1300;
   right: 0;
@@ -222,12 +332,12 @@ exports[`UserNameChangeDialog > UserNameChangeDialogContext > open/close > 2.ope
 }
 
 @media print {
-  .emotion-4 {
+  .emotion-6 {
     position: absolute!important;
   }
 }
 
-.emotion-5 {
+.emotion-7 {
   position: fixed;
   display: -webkit-box;
   display: -webkit-flex;
@@ -250,7 +360,7 @@ exports[`UserNameChangeDialog > UserNameChangeDialogContext > open/close > 2.ope
   z-index: -1;
 }
 
-.emotion-6 {
+.emotion-8 {
   height: 100%;
   outline: 0;
   display: -webkit-box;
@@ -268,12 +378,12 @@ exports[`UserNameChangeDialog > UserNameChangeDialogContext > open/close > 2.ope
 }
 
 @media print {
-  .emotion-6 {
+  .emotion-8 {
     height: auto;
   }
 }
 
-.emotion-7 {
+.emotion-9 {
   background-color: #fff;
   color: rgba(0, 0, 0, 0.87);
   -webkit-transition: box-shadow 300ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
@@ -296,19 +406,19 @@ exports[`UserNameChangeDialog > UserNameChangeDialogContext > open/close > 2.ope
 }
 
 @media print {
-  .emotion-7 {
+  .emotion-9 {
     overflow-y: visible;
     box-shadow: none;
   }
 }
 
 @media (max-width:507.95px) {
-  .emotion-7.MuiDialog-paperScrollBody {
+  .emotion-9.MuiDialog-paperScrollBody {
     max-width: calc(100% - 64px);
   }
 }
 
-.emotion-8 {
+.emotion-10 {
   margin: 0;
   font-family: "Roboto","Helvetica","Arial",sans-serif;
   font-weight: 500;
@@ -321,7 +431,7 @@ exports[`UserNameChangeDialog > UserNameChangeDialogContext > open/close > 2.ope
   flex: 0 0 auto;
 }
 
-.emotion-9 {
+.emotion-11 {
   -webkit-flex: 1 1 auto;
   -ms-flex: 1 1 auto;
   flex: 1 1 auto;
@@ -330,11 +440,11 @@ exports[`UserNameChangeDialog > UserNameChangeDialogContext > open/close > 2.ope
   padding: 20px 24px;
 }
 
-.MuiDialogTitle-root+.emotion-9 {
+.MuiDialogTitle-root+.emotion-11 {
   padding-top: 0;
 }
 
-.emotion-10 {
+.emotion-12 {
   display: -webkit-box;
   display: -webkit-flex;
   display: -ms-flexbox;
@@ -344,15 +454,15 @@ exports[`UserNameChangeDialog > UserNameChangeDialogContext > open/close > 2.ope
   flex-direction: column;
 }
 
-.emotion-10>:not(style):not(style) {
+.emotion-12>:not(style):not(style) {
   margin: 0;
 }
 
-.emotion-10>:not(style)~:not(style) {
+.emotion-12>:not(style)~:not(style) {
   margin-top: 24px;
 }
 
-.emotion-11 {
+.emotion-13 {
   display: -webkit-inline-box;
   display: -webkit-inline-flex;
   display: -ms-inline-flexbox;
@@ -369,7 +479,7 @@ exports[`UserNameChangeDialog > UserNameChangeDialogContext > open/close > 2.ope
   width: 100%;
 }
 
-.emotion-12 {
+.emotion-14 {
   color: rgba(0, 0, 0, 0.6);
   font-family: "Roboto","Helvetica","Arial",sans-serif;
   font-weight: 400;
@@ -401,19 +511,19 @@ exports[`UserNameChangeDialog > UserNameChangeDialogContext > open/close > 2.ope
   user-select: none;
 }
 
-.emotion-12.Mui-focused {
+.emotion-14.Mui-focused {
   color: #1976d2;
 }
 
-.emotion-12.Mui-disabled {
+.emotion-14.Mui-disabled {
   color: rgba(0, 0, 0, 0.38);
 }
 
-.emotion-12.Mui-error {
+.emotion-14.Mui-error {
   color: #d32f2f;
 }
 
-.emotion-13 {
+.emotion-15 {
   font-family: "Roboto","Helvetica","Arial",sans-serif;
   font-weight: 400;
   font-size: 1rem;
@@ -441,30 +551,30 @@ exports[`UserNameChangeDialog > UserNameChangeDialogContext > open/close > 2.ope
   padding-left: 12px;
 }
 
-.emotion-13.Mui-disabled {
+.emotion-15.Mui-disabled {
   color: rgba(0, 0, 0, 0.38);
   cursor: default;
 }
 
-.emotion-13:hover {
+.emotion-15:hover {
   background-color: rgba(0, 0, 0, 0.09);
 }
 
 @media (hover: none) {
-  .emotion-13:hover {
+  .emotion-15:hover {
     background-color: rgba(0, 0, 0, 0.06);
   }
 }
 
-.emotion-13.Mui-focused {
+.emotion-15.Mui-focused {
   background-color: rgba(0, 0, 0, 0.06);
 }
 
-.emotion-13.Mui-disabled {
+.emotion-15.Mui-disabled {
   background-color: rgba(0, 0, 0, 0.12);
 }
 
-.emotion-13::after {
+.emotion-15::after {
   border-bottom: 2px solid #1976d2;
   left: 0;
   bottom: 0;
@@ -480,19 +590,19 @@ exports[`UserNameChangeDialog > UserNameChangeDialogContext > open/close > 2.ope
   pointer-events: none;
 }
 
-.emotion-13.Mui-focused:after {
+.emotion-15.Mui-focused:after {
   -webkit-transform: scaleX(1) translateX(0);
   -moz-transform: scaleX(1) translateX(0);
   -ms-transform: scaleX(1) translateX(0);
   transform: scaleX(1) translateX(0);
 }
 
-.emotion-13.Mui-error::before,
-.emotion-13.Mui-error::after {
+.emotion-15.Mui-error::before,
+.emotion-15.Mui-error::after {
   border-bottom-color: #d32f2f;
 }
 
-.emotion-13::before {
+.emotion-15::before {
   border-bottom: 1px solid rgba(0, 0, 0, 0.42);
   left: 0;
   bottom: 0;
@@ -504,15 +614,15 @@ exports[`UserNameChangeDialog > UserNameChangeDialogContext > open/close > 2.ope
   pointer-events: none;
 }
 
-.emotion-13:hover:not(.Mui-disabled, .Mui-error):before {
+.emotion-15:hover:not(.Mui-disabled, .Mui-error):before {
   border-bottom: 1px solid rgba(0, 0, 0, 0.87);
 }
 
-.emotion-13.Mui-disabled:before {
+.emotion-15.Mui-disabled:before {
   border-bottom-style: dotted;
 }
 
-.emotion-14 {
+.emotion-16 {
   display: -webkit-box;
   display: -webkit-flex;
   display: -ms-flexbox;
@@ -528,11 +638,11 @@ exports[`UserNameChangeDialog > UserNameChangeDialogContext > open/close > 2.ope
   margin-right: 8px;
 }
 
-.emotion-14.MuiInputAdornment-positionStart.emotion-14:not(.MuiInputAdornment-hiddenLabel) {
+.emotion-16.MuiInputAdornment-positionStart.emotion-16:not(.MuiInputAdornment-hiddenLabel) {
   margin-top: 16px;
 }
 
-.emotion-15 {
+.emotion-17 {
   -webkit-user-select: none;
   -moz-user-select: none;
   -ms-user-select: none;
@@ -549,7 +659,7 @@ exports[`UserNameChangeDialog > UserNameChangeDialogContext > open/close > 2.ope
   font-size: 1.5rem;
 }
 
-.emotion-16 {
+.emotion-18 {
   font: inherit;
   letter-spacing: inherit;
   color: currentColor;
@@ -573,96 +683,96 @@ exports[`UserNameChangeDialog > UserNameChangeDialogContext > open/close > 2.ope
   padding-left: 0;
 }
 
-.emotion-16::-webkit-input-placeholder {
+.emotion-18::-webkit-input-placeholder {
   color: currentColor;
   opacity: 0.42;
   -webkit-transition: opacity 200ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
   transition: opacity 200ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
 }
 
-.emotion-16::-moz-placeholder {
+.emotion-18::-moz-placeholder {
   color: currentColor;
   opacity: 0.42;
   -webkit-transition: opacity 200ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
   transition: opacity 200ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
 }
 
-.emotion-16:-ms-input-placeholder {
+.emotion-18:-ms-input-placeholder {
   color: currentColor;
   opacity: 0.42;
   -webkit-transition: opacity 200ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
   transition: opacity 200ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
 }
 
-.emotion-16::-ms-input-placeholder {
+.emotion-18::-ms-input-placeholder {
   color: currentColor;
   opacity: 0.42;
   -webkit-transition: opacity 200ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
   transition: opacity 200ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
 }
 
-.emotion-16:focus {
+.emotion-18:focus {
   outline: 0;
 }
 
-.emotion-16:invalid {
+.emotion-18:invalid {
   box-shadow: none;
 }
 
-.emotion-16::-webkit-search-decoration {
+.emotion-18::-webkit-search-decoration {
   -webkit-appearance: none;
 }
 
-label[data-shrink=false]+.MuiInputBase-formControl .emotion-16::-webkit-input-placeholder {
+label[data-shrink=false]+.MuiInputBase-formControl .emotion-18::-webkit-input-placeholder {
   opacity: 0!important;
 }
 
-label[data-shrink=false]+.MuiInputBase-formControl .emotion-16::-moz-placeholder {
+label[data-shrink=false]+.MuiInputBase-formControl .emotion-18::-moz-placeholder {
   opacity: 0!important;
 }
 
-label[data-shrink=false]+.MuiInputBase-formControl .emotion-16:-ms-input-placeholder {
+label[data-shrink=false]+.MuiInputBase-formControl .emotion-18:-ms-input-placeholder {
   opacity: 0!important;
 }
 
-label[data-shrink=false]+.MuiInputBase-formControl .emotion-16::-ms-input-placeholder {
+label[data-shrink=false]+.MuiInputBase-formControl .emotion-18::-ms-input-placeholder {
   opacity: 0!important;
 }
 
-label[data-shrink=false]+.MuiInputBase-formControl .emotion-16:focus::-webkit-input-placeholder {
+label[data-shrink=false]+.MuiInputBase-formControl .emotion-18:focus::-webkit-input-placeholder {
   opacity: 0.42;
 }
 
-label[data-shrink=false]+.MuiInputBase-formControl .emotion-16:focus::-moz-placeholder {
+label[data-shrink=false]+.MuiInputBase-formControl .emotion-18:focus::-moz-placeholder {
   opacity: 0.42;
 }
 
-label[data-shrink=false]+.MuiInputBase-formControl .emotion-16:focus:-ms-input-placeholder {
+label[data-shrink=false]+.MuiInputBase-formControl .emotion-18:focus:-ms-input-placeholder {
   opacity: 0.42;
 }
 
-label[data-shrink=false]+.MuiInputBase-formControl .emotion-16:focus::-ms-input-placeholder {
+label[data-shrink=false]+.MuiInputBase-formControl .emotion-18:focus::-ms-input-placeholder {
   opacity: 0.42;
 }
 
-.emotion-16.Mui-disabled {
+.emotion-18.Mui-disabled {
   opacity: 1;
   -webkit-text-fill-color: rgba(0, 0, 0, 0.38);
 }
 
-.emotion-16:-webkit-autofill {
+.emotion-18:-webkit-autofill {
   -webkit-animation-duration: 5000s;
   animation-duration: 5000s;
   -webkit-animation-name: mui-auto-fill;
   animation-name: mui-auto-fill;
 }
 
-.emotion-16:-webkit-autofill {
+.emotion-18:-webkit-autofill {
   border-top-left-radius: inherit;
   border-top-right-radius: inherit;
 }
 
-.emotion-18 {
+.emotion-20 {
   color: rgba(0, 0, 0, 0.6);
   font-family: "Roboto","Helvetica","Arial",sans-serif;
   font-weight: 400;
@@ -694,19 +804,19 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-16:focus::-ms-input-
   user-select: none;
 }
 
-.emotion-18.Mui-focused {
+.emotion-20.Mui-focused {
   color: #1976d2;
 }
 
-.emotion-18.Mui-disabled {
+.emotion-20.Mui-disabled {
   color: rgba(0, 0, 0, 0.38);
 }
 
-.emotion-18.Mui-error {
+.emotion-20.Mui-error {
   color: #d32f2f;
 }
 
-.emotion-19 {
+.emotion-21 {
   font-family: "Roboto","Helvetica","Arial",sans-serif;
   font-weight: 400;
   font-size: 1rem;
@@ -730,35 +840,35 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-16:focus::-ms-input-
   padding-left: 14px;
 }
 
-.emotion-19.Mui-disabled {
+.emotion-21.Mui-disabled {
   color: rgba(0, 0, 0, 0.38);
   cursor: default;
 }
 
-.emotion-19:hover .MuiOutlinedInput-notchedOutline {
+.emotion-21:hover .MuiOutlinedInput-notchedOutline {
   border-color: rgba(0, 0, 0, 0.87);
 }
 
 @media (hover: none) {
-  .emotion-19:hover .MuiOutlinedInput-notchedOutline {
+  .emotion-21:hover .MuiOutlinedInput-notchedOutline {
     border-color: rgba(0, 0, 0, 0.23);
   }
 }
 
-.emotion-19.Mui-focused .MuiOutlinedInput-notchedOutline {
+.emotion-21.Mui-focused .MuiOutlinedInput-notchedOutline {
   border-color: #1976d2;
   border-width: 2px;
 }
 
-.emotion-19.Mui-error .MuiOutlinedInput-notchedOutline {
+.emotion-21.Mui-error .MuiOutlinedInput-notchedOutline {
   border-color: #d32f2f;
 }
 
-.emotion-19.Mui-disabled .MuiOutlinedInput-notchedOutline {
+.emotion-21.Mui-disabled .MuiOutlinedInput-notchedOutline {
   border-color: rgba(0, 0, 0, 0.26);
 }
 
-.emotion-20 {
+.emotion-22 {
   display: -webkit-box;
   display: -webkit-flex;
   display: -ms-flexbox;
@@ -774,7 +884,7 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-16:focus::-ms-input-
   margin-right: 8px;
 }
 
-.emotion-22 {
+.emotion-24 {
   font: inherit;
   letter-spacing: inherit;
   color: currentColor;
@@ -796,95 +906,95 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-16:focus::-ms-input-
   padding-left: 0;
 }
 
-.emotion-22::-webkit-input-placeholder {
+.emotion-24::-webkit-input-placeholder {
   color: currentColor;
   opacity: 0.42;
   -webkit-transition: opacity 200ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
   transition: opacity 200ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
 }
 
-.emotion-22::-moz-placeholder {
+.emotion-24::-moz-placeholder {
   color: currentColor;
   opacity: 0.42;
   -webkit-transition: opacity 200ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
   transition: opacity 200ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
 }
 
-.emotion-22:-ms-input-placeholder {
+.emotion-24:-ms-input-placeholder {
   color: currentColor;
   opacity: 0.42;
   -webkit-transition: opacity 200ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
   transition: opacity 200ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
 }
 
-.emotion-22::-ms-input-placeholder {
+.emotion-24::-ms-input-placeholder {
   color: currentColor;
   opacity: 0.42;
   -webkit-transition: opacity 200ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
   transition: opacity 200ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
 }
 
-.emotion-22:focus {
+.emotion-24:focus {
   outline: 0;
 }
 
-.emotion-22:invalid {
+.emotion-24:invalid {
   box-shadow: none;
 }
 
-.emotion-22::-webkit-search-decoration {
+.emotion-24::-webkit-search-decoration {
   -webkit-appearance: none;
 }
 
-label[data-shrink=false]+.MuiInputBase-formControl .emotion-22::-webkit-input-placeholder {
+label[data-shrink=false]+.MuiInputBase-formControl .emotion-24::-webkit-input-placeholder {
   opacity: 0!important;
 }
 
-label[data-shrink=false]+.MuiInputBase-formControl .emotion-22::-moz-placeholder {
+label[data-shrink=false]+.MuiInputBase-formControl .emotion-24::-moz-placeholder {
   opacity: 0!important;
 }
 
-label[data-shrink=false]+.MuiInputBase-formControl .emotion-22:-ms-input-placeholder {
+label[data-shrink=false]+.MuiInputBase-formControl .emotion-24:-ms-input-placeholder {
   opacity: 0!important;
 }
 
-label[data-shrink=false]+.MuiInputBase-formControl .emotion-22::-ms-input-placeholder {
+label[data-shrink=false]+.MuiInputBase-formControl .emotion-24::-ms-input-placeholder {
   opacity: 0!important;
 }
 
-label[data-shrink=false]+.MuiInputBase-formControl .emotion-22:focus::-webkit-input-placeholder {
+label[data-shrink=false]+.MuiInputBase-formControl .emotion-24:focus::-webkit-input-placeholder {
   opacity: 0.42;
 }
 
-label[data-shrink=false]+.MuiInputBase-formControl .emotion-22:focus::-moz-placeholder {
+label[data-shrink=false]+.MuiInputBase-formControl .emotion-24:focus::-moz-placeholder {
   opacity: 0.42;
 }
 
-label[data-shrink=false]+.MuiInputBase-formControl .emotion-22:focus:-ms-input-placeholder {
+label[data-shrink=false]+.MuiInputBase-formControl .emotion-24:focus:-ms-input-placeholder {
   opacity: 0.42;
 }
 
-label[data-shrink=false]+.MuiInputBase-formControl .emotion-22:focus::-ms-input-placeholder {
+label[data-shrink=false]+.MuiInputBase-formControl .emotion-24:focus::-ms-input-placeholder {
   opacity: 0.42;
 }
 
-.emotion-22.Mui-disabled {
+.emotion-24.Mui-disabled {
   opacity: 1;
   -webkit-text-fill-color: rgba(0, 0, 0, 0.38);
 }
 
-.emotion-22:-webkit-autofill {
+.emotion-24:-webkit-autofill {
   -webkit-animation-duration: 5000s;
   animation-duration: 5000s;
   -webkit-animation-name: mui-auto-fill;
   animation-name: mui-auto-fill;
 }
 
-.emotion-22:-webkit-autofill {
+.emotion-24:-webkit-autofill {
   border-radius: inherit;
 }
 
-.emotion-23 {
+.emotion-25 {
   text-align: left;
   position: absolute;
   bottom: 0;
@@ -902,7 +1012,7 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-22:focus::-ms-input-
   border-color: rgba(0, 0, 0, 0.23);
 }
 
-.emotion-24 {
+.emotion-26 {
   float: unset;
   width: auto;
   overflow: hidden;
@@ -917,7 +1027,7 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-22:focus::-ms-input-
   white-space: nowrap;
 }
 
-.emotion-24>span {
+.emotion-26>span {
   padding-left: 5px;
   padding-right: 5px;
   display: inline-block;
@@ -925,7 +1035,7 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-22:focus::-ms-input-
   visibility: visible;
 }
 
-.emotion-25 {
+.emotion-27 {
   display: -webkit-box;
   display: -webkit-flex;
   display: -ms-flexbox;
@@ -944,11 +1054,11 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-22:focus::-ms-input-
   flex: 0 0 auto;
 }
 
-.emotion-25>:not(style)~:not(style) {
+.emotion-27>:not(style)~:not(style) {
   margin-left: 8px;
 }
 
-.emotion-28 {
+.emotion-30 {
   display: -webkit-inline-box;
   display: -webkit-inline-flex;
   display: -ms-inline-flexbox;
@@ -997,23 +1107,23 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-22:focus::-ms-input-
   box-shadow: 0px 3px 1px -2px rgba(0,0,0,0.2),0px 2px 2px 0px rgba(0,0,0,0.14),0px 1px 5px 0px rgba(0,0,0,0.12);
 }
 
-.emotion-28::-moz-focus-inner {
+.emotion-30::-moz-focus-inner {
   border-style: none;
 }
 
-.emotion-28.Mui-disabled {
+.emotion-30.Mui-disabled {
   pointer-events: none;
   cursor: default;
 }
 
 @media print {
-  .emotion-28 {
+  .emotion-30 {
     -webkit-print-color-adjust: exact;
     color-adjust: exact;
   }
 }
 
-.emotion-28:hover {
+.emotion-30:hover {
   -webkit-text-decoration: none;
   text-decoration: none;
   background-color: #7b1fa2;
@@ -1021,20 +1131,20 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-22:focus::-ms-input-
 }
 
 @media (hover: none) {
-  .emotion-28:hover {
+  .emotion-30:hover {
     background-color: #9c27b0;
   }
 }
 
-.emotion-28:active {
+.emotion-30:active {
   box-shadow: 0px 5px 5px -3px rgba(0,0,0,0.2),0px 8px 10px 1px rgba(0,0,0,0.14),0px 3px 14px 2px rgba(0,0,0,0.12);
 }
 
-.emotion-28.Mui-focusVisible {
+.emotion-30.Mui-focusVisible {
   box-shadow: 0px 3px 5px -1px rgba(0,0,0,0.2),0px 6px 10px 0px rgba(0,0,0,0.14),0px 1px 18px 0px rgba(0,0,0,0.12);
 }
 
-.emotion-28.Mui-disabled {
+.emotion-30.Mui-disabled {
   color: rgba(0, 0, 0, 0.26);
   box-shadow: none;
   background-color: rgba(0, 0, 0, 0.12);
@@ -1054,7 +1164,24 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-22:focus::-ms-input-
       open
       <span
         class="MuiTouchRipple-root emotion-1"
-      />
+      >
+        <span
+          class="emotion-2 MuiTouchRipple-ripple MuiTouchRipple-rippleVisible MuiTouchRipple-ripplePulsate"
+          style="width: 1px; height: 1px; top: -0.5px; left: -0.5px;"
+        >
+          <span
+            class="MuiTouchRipple-child MuiTouchRipple-childLeaving MuiTouchRipple-childPulsate"
+          />
+        </span>
+        <span
+          class="emotion-2 MuiTouchRipple-ripple MuiTouchRipple-rippleVisible"
+          style="width: 2.82843px; height: 2.82843px; top: -1.41421px; left: -1.41421px;"
+        >
+          <span
+            class="MuiTouchRipple-child MuiTouchRipple-childLeaving"
+          />
+        </span>
+      </span>
     </button>
     <button
       class="MuiButtonBase-root MuiButton-root MuiButton-text MuiButton-textPrimary MuiButton-sizeMedium MuiButton-textSizeMedium MuiButton-colorPrimary MuiButton-root MuiButton-text MuiButton-textPrimary MuiButton-sizeMedium MuiButton-textSizeMedium MuiButton-colorPrimary emotion-0"
@@ -1068,12 +1195,12 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-22:focus::-ms-input-
     </button>
   </div>
   <div
-    class="MuiDialog-root MuiModal-root emotion-4"
+    class="MuiDialog-root MuiModal-root emotion-6"
     role="presentation"
   >
     <div
       aria-hidden="true"
-      class="MuiBackdrop-root MuiModal-backdrop emotion-5"
+      class="MuiBackdrop-root MuiModal-backdrop emotion-7"
       style="opacity: 1; transition: opacity 225ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;"
     />
     <div
@@ -1081,45 +1208,45 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-22:focus::-ms-input-
       tabindex="0"
     />
     <div
-      class="MuiDialog-container MuiDialog-scrollPaper emotion-6"
+      class="MuiDialog-container MuiDialog-scrollPaper emotion-8"
       role="presentation"
       style="opacity: 1; transition: opacity 225ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;"
       tabindex="-1"
     >
       <div
-        aria-labelledby=":ri:"
-        class="MuiPaper-root MuiPaper-elevation MuiPaper-rounded MuiPaper-elevation24 MuiDialog-paper MuiDialog-paperScrollPaper MuiDialog-paperWidthXs MuiDialog-paperFullWidth emotion-7"
+        aria-labelledby="_r_i_"
+        class="MuiPaper-root MuiPaper-elevation MuiPaper-rounded MuiPaper-elevation24 MuiDialog-paper MuiDialog-paperScrollPaper MuiDialog-paperWidthXs MuiDialog-paperFullWidth emotion-9"
         role="dialog"
       >
         <h2
-          class="MuiTypography-root MuiTypography-h6 MuiDialogTitle-root emotion-8"
-          id=":ri:"
+          class="MuiTypography-root MuiTypography-h6 MuiDialogTitle-root emotion-10"
+          id="_r_i_"
         >
           Change Name
         </h2>
         <form>
           <div
-            class="MuiDialogContent-root emotion-9"
+            class="MuiDialogContent-root emotion-11"
           >
             <div
-              class="MuiStack-root emotion-10"
+              class="MuiStack-root emotion-12"
             >
               <div
-                class="MuiFormControl-root MuiFormControl-fullWidth MuiTextField-root emotion-11"
+                class="MuiFormControl-root MuiFormControl-fullWidth MuiTextField-root emotion-13"
               >
                 <label
-                  class="MuiFormLabel-root MuiInputLabel-root MuiInputLabel-formControl MuiInputLabel-animated MuiInputLabel-shrink MuiInputLabel-sizeMedium MuiInputLabel-filled MuiFormLabel-colorPrimary MuiFormLabel-filled MuiInputLabel-root MuiInputLabel-formControl MuiInputLabel-animated MuiInputLabel-shrink MuiInputLabel-sizeMedium MuiInputLabel-filled emotion-12"
+                  class="MuiFormLabel-root MuiInputLabel-root MuiInputLabel-formControl MuiInputLabel-animated MuiInputLabel-shrink MuiInputLabel-sizeMedium MuiInputLabel-filled MuiFormLabel-colorPrimary MuiFormLabel-filled MuiInputLabel-root MuiInputLabel-formControl MuiInputLabel-animated MuiInputLabel-shrink MuiInputLabel-sizeMedium MuiInputLabel-filled emotion-14"
                   data-shrink="true"
-                  for=":rj:"
-                  id=":rj:-label"
+                  for="_r_j_"
+                  id="_r_j_-label"
                 >
                   User ID
                 </label>
                 <div
-                  class="MuiInputBase-root MuiFilledInput-root MuiFilledInput-underline MuiInputBase-colorPrimary MuiInputBase-fullWidth MuiInputBase-formControl MuiInputBase-adornedStart Mui-readOnly MuiInputBase-readOnly emotion-13"
+                  class="MuiInputBase-root MuiFilledInput-root MuiFilledInput-underline MuiInputBase-colorPrimary MuiInputBase-fullWidth MuiInputBase-formControl MuiInputBase-adornedStart Mui-readOnly MuiInputBase-readOnly emotion-15"
                 >
                   <div
-                    class="MuiInputAdornment-root MuiInputAdornment-positionStart MuiInputAdornment-filled MuiInputAdornment-sizeMedium emotion-14"
+                    class="MuiInputAdornment-root MuiInputAdornment-positionStart MuiInputAdornment-filled MuiInputAdornment-sizeMedium emotion-16"
                   >
                     <span
                       class="notranslate"
@@ -1128,7 +1255,7 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-22:focus::-ms-input-
                     </span>
                     <svg
                       aria-hidden="true"
-                      class="MuiSvgIcon-root MuiSvgIcon-fontSizeMedium emotion-15"
+                      class="MuiSvgIcon-root MuiSvgIcon-fontSizeMedium emotion-17"
                       data-testid="PersonOutlineTwoToneIcon"
                       focusable="false"
                       viewBox="0 0 24 24"
@@ -1150,8 +1277,8 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-22:focus::-ms-input-
                   </div>
                   <input
                     aria-invalid="false"
-                    class="MuiInputBase-input MuiFilledInput-input MuiInputBase-inputAdornedStart Mui-readOnly MuiInputBase-readOnly emotion-16"
-                    id=":rj:"
+                    class="MuiInputBase-input MuiFilledInput-input MuiInputBase-inputAdornedStart Mui-readOnly MuiInputBase-readOnly emotion-18"
+                    id="_r_j_"
                     readonly=""
                     tabindex="-1"
                     type="text"
@@ -1160,21 +1287,21 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-22:focus::-ms-input-
                 </div>
               </div>
               <div
-                class="MuiFormControl-root MuiFormControl-fullWidth MuiTextField-root emotion-11"
+                class="MuiFormControl-root MuiFormControl-fullWidth MuiTextField-root emotion-13"
               >
                 <label
-                  class="MuiFormLabel-root MuiInputLabel-root MuiInputLabel-formControl MuiInputLabel-animated MuiInputLabel-shrink MuiInputLabel-sizeMedium MuiInputLabel-outlined MuiFormLabel-colorPrimary MuiFormLabel-filled MuiInputLabel-root MuiInputLabel-formControl MuiInputLabel-animated MuiInputLabel-shrink MuiInputLabel-sizeMedium MuiInputLabel-outlined emotion-18"
+                  class="MuiFormLabel-root MuiInputLabel-root MuiInputLabel-formControl MuiInputLabel-animated MuiInputLabel-shrink MuiInputLabel-sizeMedium MuiInputLabel-outlined MuiFormLabel-colorPrimary MuiFormLabel-filled MuiInputLabel-root MuiInputLabel-formControl MuiInputLabel-animated MuiInputLabel-shrink MuiInputLabel-sizeMedium MuiInputLabel-outlined emotion-20"
                   data-shrink="true"
-                  for=":rk:"
-                  id=":rk:-label"
+                  for="_r_k_"
+                  id="_r_k_-label"
                 >
                   User Name
                 </label>
                 <div
-                  class="MuiInputBase-root MuiOutlinedInput-root MuiInputBase-colorPrimary MuiInputBase-fullWidth MuiInputBase-formControl MuiInputBase-adornedStart emotion-19"
+                  class="MuiInputBase-root MuiOutlinedInput-root MuiInputBase-colorPrimary MuiInputBase-fullWidth MuiInputBase-formControl MuiInputBase-adornedStart emotion-21"
                 >
                   <div
-                    class="MuiInputAdornment-root MuiInputAdornment-positionStart MuiInputAdornment-outlined MuiInputAdornment-sizeMedium emotion-20"
+                    class="MuiInputAdornment-root MuiInputAdornment-positionStart MuiInputAdornment-outlined MuiInputAdornment-sizeMedium emotion-22"
                   >
                     <span
                       class="notranslate"
@@ -1183,7 +1310,7 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-22:focus::-ms-input-
                     </span>
                     <svg
                       aria-hidden="true"
-                      class="MuiSvgIcon-root MuiSvgIcon-fontSizeMedium emotion-15"
+                      class="MuiSvgIcon-root MuiSvgIcon-fontSizeMedium emotion-17"
                       data-testid="PersonOutlineTwoToneIcon"
                       focusable="false"
                       viewBox="0 0 24 24"
@@ -1206,18 +1333,17 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-22:focus::-ms-input-
                   <input
                     aria-invalid="false"
                     autocomplete="off"
-                    class="MuiInputBase-input MuiOutlinedInput-input MuiInputBase-inputAdornedStart emotion-22"
-                    id=":rk:"
+                    class="MuiInputBase-input MuiOutlinedInput-input MuiInputBase-inputAdornedStart emotion-24"
+                    id="_r_k_"
                     name="name"
                     type="text"
-                    value=""
                   />
                   <fieldset
                     aria-hidden="true"
-                    class="MuiOutlinedInput-notchedOutline emotion-23"
+                    class="MuiOutlinedInput-notchedOutline emotion-25"
                   >
                     <legend
-                      class="emotion-24"
+                      class="emotion-26"
                     >
                       <span>
                         User Name
@@ -1229,7 +1355,7 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-22:focus::-ms-input-
             </div>
           </div>
           <div
-            class="MuiDialogActions-root MuiDialogActions-spacing emotion-25"
+            class="MuiDialogActions-root MuiDialogActions-spacing emotion-27"
           >
             <button
               class="MuiButtonBase-root MuiButton-root MuiButton-text MuiButton-textPrimary MuiButton-sizeMedium MuiButton-textSizeMedium MuiButton-colorPrimary MuiButton-root MuiButton-text MuiButton-textPrimary MuiButton-sizeMedium MuiButton-textSizeMedium MuiButton-colorPrimary emotion-0"
@@ -1242,7 +1368,7 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-22:focus::-ms-input-
               />
             </button>
             <button
-              class="MuiButtonBase-root MuiButton-root MuiButton-contained MuiButton-containedSecondary MuiButton-sizeMedium MuiButton-containedSizeMedium MuiButton-colorSecondary MuiButton-root MuiButton-contained MuiButton-containedSecondary MuiButton-sizeMedium MuiButton-containedSizeMedium MuiButton-colorSecondary emotion-28"
+              class="MuiButtonBase-root MuiButton-root MuiButton-contained MuiButton-containedSecondary MuiButton-sizeMedium MuiButton-containedSizeMedium MuiButton-colorSecondary MuiButton-root MuiButton-contained MuiButton-containedSecondary MuiButton-sizeMedium MuiButton-containedSizeMedium MuiButton-colorSecondary emotion-30"
               tabindex="0"
               type="submit"
             >
@@ -1483,7 +1609,15 @@ exports[`UserNameChangeDialog > UserNameChangeDialogContext > open/close > 3.clo
           style="width: 1px; height: 1px; top: -0.5px; left: -0.5px;"
         >
           <span
-            class="MuiTouchRipple-child MuiTouchRipple-childPulsate"
+            class="MuiTouchRipple-child MuiTouchRipple-childLeaving MuiTouchRipple-childPulsate"
+          />
+        </span>
+        <span
+          class="emotion-2 MuiTouchRipple-ripple MuiTouchRipple-rippleVisible"
+          style="width: 2.82843px; height: 2.82843px; top: -1.41421px; left: -1.41421px;"
+        >
+          <span
+            class="MuiTouchRipple-child MuiTouchRipple-childLeaving"
           />
         </span>
       </span>
@@ -2448,13 +2582,13 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-18:focus::-ms-input-
       tabindex="-1"
     >
       <div
-        aria-labelledby=":r0:"
+        aria-labelledby="_r_0_"
         class="MuiPaper-root MuiPaper-elevation MuiPaper-rounded MuiPaper-elevation24 MuiDialog-paper MuiDialog-paperScrollPaper MuiDialog-paperWidthXs MuiDialog-paperFullWidth emotion-3"
         role="dialog"
       >
         <h2
           class="MuiTypography-root MuiTypography-h6 MuiDialogTitle-root emotion-4"
-          id=":r0:"
+          id="_r_0_"
         >
           Change Name
         </h2>
@@ -2471,8 +2605,8 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-18:focus::-ms-input-
                 <label
                   class="MuiFormLabel-root MuiInputLabel-root MuiInputLabel-formControl MuiInputLabel-animated MuiInputLabel-shrink MuiInputLabel-sizeMedium MuiInputLabel-filled MuiFormLabel-colorPrimary MuiFormLabel-filled MuiInputLabel-root MuiInputLabel-formControl MuiInputLabel-animated MuiInputLabel-shrink MuiInputLabel-sizeMedium MuiInputLabel-filled emotion-8"
                   data-shrink="true"
-                  for=":r1:"
-                  id=":r1:-label"
+                  for="_r_1_"
+                  id="_r_1_-label"
                 >
                   User ID
                 </label>
@@ -2512,7 +2646,7 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-18:focus::-ms-input-
                   <input
                     aria-invalid="false"
                     class="MuiInputBase-input MuiFilledInput-input MuiInputBase-inputAdornedStart Mui-readOnly MuiInputBase-readOnly emotion-12"
-                    id=":r1:"
+                    id="_r_1_"
                     readonly=""
                     tabindex="-1"
                     type="text"
@@ -2526,8 +2660,8 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-18:focus::-ms-input-
                 <label
                   class="MuiFormLabel-root MuiInputLabel-root MuiInputLabel-formControl MuiInputLabel-animated MuiInputLabel-shrink MuiInputLabel-sizeMedium MuiInputLabel-outlined MuiFormLabel-colorPrimary MuiFormLabel-filled MuiInputLabel-root MuiInputLabel-formControl MuiInputLabel-animated MuiInputLabel-shrink MuiInputLabel-sizeMedium MuiInputLabel-outlined emotion-14"
                   data-shrink="true"
-                  for=":r2:"
-                  id=":r2:-label"
+                  for="_r_2_"
+                  id="_r_2_-label"
                 >
                   User Name
                 </label>
@@ -2568,10 +2702,9 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-18:focus::-ms-input-
                     aria-invalid="false"
                     autocomplete="off"
                     class="MuiInputBase-input MuiOutlinedInput-input MuiInputBase-inputAdornedStart emotion-18"
-                    id=":r2:"
+                    id="_r_2_"
                     name="name"
                     type="text"
-                    value=""
                   />
                   <fieldset
                     aria-hidden="true"

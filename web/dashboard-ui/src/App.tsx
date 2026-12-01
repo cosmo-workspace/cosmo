@@ -21,7 +21,7 @@ import { TemplatePage } from "./views/pages/TemplatePage";
 import { UserPage } from "./views/pages/UserPage";
 import { WorkspacePage } from "./views/pages/WorkspacePage";
 
-const Loading: React.VFC = () => {
+const Loading: React.FC = () => {
   return (
     <div
       style={{

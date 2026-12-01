@@ -8,7 +8,7 @@ type Props = {
   admin?: boolean;
 };
 
-export const AuthRoute: React.VFC<Props> = ({ children, admin }) => {
+export const AuthRoute: React.FC<Props> = ({ children, admin }) => {
   const { loginUser } = useLogin();
   const isAdmin = isAdminUser(loginUser);
   let location = useLocation();

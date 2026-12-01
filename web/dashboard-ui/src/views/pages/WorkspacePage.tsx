@@ -103,7 +103,7 @@ const RotatingRefreshTwoTone = styled(RefreshTwoTone)({
   },
 });
 
-const StatusChip: React.VFC<{ ws: WorkspaceWrapper }> = ({ ws }) => {
+const StatusChip: React.FC<{ ws: WorkspaceWrapper }> = ({ ws }) => {
   const statusLabel = computeStatus(ws);
 
   switch (statusLabel) {
@@ -166,7 +166,7 @@ const StatusChip: React.VFC<{ ws: WorkspaceWrapper }> = ({ ws }) => {
   }
 };
 
-const WorkspaceMenu: React.VFC<{ workspace: WorkspaceWrapper; user: User }> = ({
+const WorkspaceMenu: React.FC<{ workspace: WorkspaceWrapper; user: User }> = ({
   workspace,
   user,
 }) => {
@@ -257,7 +257,7 @@ const WorkspaceMenu: React.VFC<{ workspace: WorkspaceWrapper; user: User }> = ({
   );
 };
 
-const UserSelect: React.VFC = () => {
+const UserSelect: React.FC = () => {
   const { user, setUser, users, getUsers } = useWorkspaceModule();
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
   const chipReff = useRef(null);
@@ -473,7 +473,7 @@ const NetworkRuleList: React.FC<{
   );
 };
 
-const WorkspaceItem: React.VFC<{
+const WorkspaceItem: React.FC<{
   workspace: WorkspaceWrapper;
   events: Event[];
   user: User;
@@ -655,7 +655,7 @@ const WorkspaceItem: React.VFC<{
   );
 };
 
-const WorkspaceList: React.VFC = () => {
+const WorkspaceList: React.FC = () => {
   console.log("WorkspaceList");
   const {
     workspaces,
@@ -837,7 +837,7 @@ const WorkspaceList: React.VFC = () => {
   );
 };
 
-export const WorkspacePage: React.VFC = () => {
+export const WorkspacePage: React.FC = () => {
   console.log("WorkspacePage");
 
   return (

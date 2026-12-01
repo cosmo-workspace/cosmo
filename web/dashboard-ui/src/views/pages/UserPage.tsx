@@ -88,7 +88,7 @@ const RotatingRefreshTwoTone = styled(RefreshTwoTone)({
   },
 });
 
-const UserMenu: React.VFC<{ user: User }> = ({ user: us }) => {
+const UserMenu: React.FC<{ user: User }> = ({ user: us }) => {
   const { loginUser } = useLogin();
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
   const roleChangeDialogDispatch = RoleChangeDialogContext.useDispatch();
@@ -502,7 +502,7 @@ export const UserDataGrid: React.FC<UserDataGridProp> = ({ users }) => {
   );
 };
 
-const UserList: React.VFC = () => {
+const UserList: React.FC = () => {
   const {
     search,
     setSearch,
@@ -644,7 +644,7 @@ const UserList: React.VFC = () => {
   );
 };
 
-export const UserPage: React.VFC = () => {
+export const UserPage: React.FC = () => {
   console.log("UserPage");
 
   return (
