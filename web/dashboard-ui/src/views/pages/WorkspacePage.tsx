@@ -320,8 +320,11 @@ const NetworkRuleList: React.FC<{
   const deleteDialogDispatch = NetworkRuleDeleteDialogContext.useDispatch();
   const { enqueueSnackbar } = useSnackbar();
   const onCopy = (text: string) => {
-    copy(text);
-    enqueueSnackbar("Copied!", { variant: "success" });
+    copy(text).then((copied) =>
+      copied
+        ? enqueueSnackbar("Copied!", { variant: "success" })
+        : enqueueSnackbar("Failed to copy", { variant: "error" })
+    );
   };
   const theme = useTheme();
   const isUpSM = useMediaQuery(theme.breakpoints.up("sm"), { noSsr: true });

@@ -23,7 +23,7 @@
     "@mui/x-data-grid": "^9.18.0",
     "@types/node": "26.6.11",
     "base64url": "^3.0.1",
-    "copy-to-clipboard": "3.3.3",
+    "copy-to-clipboard": "4.0.2",
     "highlight.js": "^11.12.0",
     "notistack": "3.0.2",
     "query-string": "10.0.0",
