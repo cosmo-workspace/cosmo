@@ -17,7 +17,7 @@ import { DialogContext } from "../../components/ContextProvider";
 import { User } from "../../proto/gen/dashboard/v1alpha1/user_pb";
 import { TextFieldLabel } from "../atoms/TextFieldLabel";
 
-export const PasswordDialog: React.VFC<{ onClose: () => void; user: User }> = ({
+export const PasswordDialog: React.FC<{ onClose: () => void; user: User }> = ({
   onClose,
   user,
 }) => {

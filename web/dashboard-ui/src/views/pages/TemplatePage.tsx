@@ -56,7 +56,7 @@ const RotatingRefreshTwoTone = styled(RefreshTwoTone)({
   },
 });
 
-const TemplateMenu: React.VFC<{ template: Template }> = ({ template }) => {
+const TemplateMenu: React.FC<{ template: Template }> = ({ template }) => {
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
   return (
     <>
@@ -317,7 +317,7 @@ const UserAddonDataGrid: React.FC<TemplateDataGridProp> = ({ templates }) => {
   return <BaseTemplateDataGrid templates={templates} columns={columns} />;
 };
 
-const TemplateList: React.VFC = () => {
+const TemplateList: React.FC = () => {
   console.log("TemplateList");
   const { loginUser } = useLogin();
   const isAdmin = isAdminUser(loginUser);
@@ -399,7 +399,7 @@ const TemplateList: React.VFC = () => {
   );
 };
 
-export const TemplatePage: React.VFC = () => {
+export const TemplatePage: React.FC = () => {
   console.log("TemplatePage");
 
   return (

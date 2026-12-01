@@ -35,7 +35,7 @@ interface Inputs {
   customRole: string;
 }
 
-export const RoleChangeDialog: React.VFC<{
+export const RoleChangeDialog: React.FC<{
   onClose: () => void;
   user: User;
 }> = ({ onClose, user }) => {

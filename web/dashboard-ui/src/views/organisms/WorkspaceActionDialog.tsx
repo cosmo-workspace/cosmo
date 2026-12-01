@@ -34,7 +34,7 @@ const registerMui = ({ ref, ...rest }: UseFormRegisterReturn) => ({
 /**
  * WorkspaceActionDialog
  */
-const WorkspaceActionDialog: React.VFC<{
+const WorkspaceActionDialog: React.FC<{
   workspace: Workspace;
   title: string;
   actions: React.ReactNode;
@@ -80,7 +80,7 @@ const WorkspaceActionDialog: React.VFC<{
 /**
  * Start
  */
-export const WorkspaceStartDialog: React.VFC<{
+export const WorkspaceStartDialog: React.FC<{
   workspace: Workspace;
   onClose: () => void;
 }> = (props) => {
@@ -109,7 +109,7 @@ export const WorkspaceStartDialog: React.VFC<{
 /**
  * Stop
  */
-export const WorkspaceStopDialog: React.VFC<{
+export const WorkspaceStopDialog: React.FC<{
   workspace: Workspace;
   onClose: () => void;
 }> = (props) => {
@@ -138,7 +138,7 @@ export const WorkspaceStopDialog: React.VFC<{
 /**
  * WorkspaceChangeDeletePolicy
  */
-export const WorkspaceChangeDeletePolicyDialog: React.VFC<{
+export const WorkspaceChangeDeletePolicyDialog: React.FC<{
   workspace: Workspace;
   onClose: () => void;
 }> = (props) => {
@@ -167,7 +167,7 @@ export const WorkspaceChangeDeletePolicyDialog: React.VFC<{
 /**
  * Delete
  */
-export const WorkspaceDeleteDialog: React.VFC<{
+export const WorkspaceDeleteDialog: React.FC<{
   workspace: Workspace;
   onClose: () => void;
 }> = (props) => {
@@ -216,7 +216,7 @@ interface Inputs {
   templateName: string;
   vars: string[];
 }
-export const WorkspaceCreateDialog: React.VFC<{ onClose: () => void }> = ({
+export const WorkspaceCreateDialog: React.FC<{ onClose: () => void }> = ({
   onClose,
 }) => {
   console.log("WorkspaceCreateDialog");

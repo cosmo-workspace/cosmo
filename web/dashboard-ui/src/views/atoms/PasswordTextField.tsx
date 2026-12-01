@@ -7,7 +7,7 @@ import {
 } from "@mui/material";
 import React, { useState } from "react";
 
-export const PasswordTextField: React.VFC<TextFieldProps> = ({
+export const PasswordTextField: React.FC<TextFieldProps> = ({
   type,
   ...props
 }) => {

@@ -58,7 +58,7 @@ const useLoginModule = () => {
 
   const streamService = useStreamService();
   // The event stream that is open, or is waiting to retry.
-  const watchingRef = useRef<AbortController>();
+  const watchingRef = useRef<AbortController>(undefined);
 
   const updateClock = () => setClock(new Date());
 

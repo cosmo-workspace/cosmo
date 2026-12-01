@@ -28,7 +28,7 @@ interface Inputs {
   newPassword2: string;
 }
 
-export const PasswordChangeDialog: React.VFC<{ onClose: () => void }> = ({
+export const PasswordChangeDialog: React.FC<{ onClose: () => void }> = ({
   onClose,
 }) => {
   console.log("PasswordChangeDialog");
