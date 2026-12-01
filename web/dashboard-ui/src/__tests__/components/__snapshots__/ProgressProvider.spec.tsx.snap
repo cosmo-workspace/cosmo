@@ -42,11 +42,21 @@ exports[`ProgressProvider > normal 1`] = `
   letter-spacing: 0.02857em;
   text-transform: uppercase;
   min-width: 64px;
-  padding: 6px 8px;
+  padding: 6px 16px;
+  border: 0;
   border-radius: 4px;
   -webkit-transition: background-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,box-shadow 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,border-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
   transition: background-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,box-shadow 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,border-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
-  color: #1976d2;
+  padding: 6px 8px;
+  color: var(--variant-textColor);
+  background-color: var(--variant-textBg);
+  --variant-textColor: #1976d2;
+  --variant-outlinedColor: #1976d2;
+  --variant-outlinedBorder: rgba(25, 118, 210, 0.5);
+  --variant-containedColor: #fff;
+  --variant-containedBg: #1976d2;
+  -webkit-transition: background-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,box-shadow 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,border-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
+  transition: background-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,box-shadow 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,border-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
 }
 
 .emotion-0::-moz-focus-inner {
@@ -68,29 +78,23 @@ exports[`ProgressProvider > normal 1`] = `
 .emotion-0:hover {
   -webkit-text-decoration: none;
   text-decoration: none;
-  background-color: rgba(25, 118, 210, 0.04);
-}
-
-@media (hover: none) {
-  .emotion-0:hover {
-    background-color: transparent;
-  }
 }
 
 .emotion-0.Mui-disabled {
   color: rgba(0, 0, 0, 0.26);
 }
 
-.emotion-1 {
-  overflow: hidden;
-  pointer-events: none;
-  position: absolute;
-  z-index: 0;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  border-radius: inherit;
+@media (hover: hover) {
+  .emotion-0:hover {
+    --variant-containedBg: #1565c0;
+    --variant-textBg: rgba(25, 118, 210, 0.04);
+    --variant-outlinedBorder: #1976d2;
+    --variant-outlinedBg: rgba(25, 118, 210, 0.04);
+  }
+}
+
+.emotion-0.MuiButton-loading {
+  color: transparent;
 }
 
 <button
@@ -98,11 +102,7 @@ exports[`ProgressProvider > normal 1`] = `
     data-testid="setMask"
     tabindex="0"
     type="button"
-  >
-    <span
-      class="MuiTouchRipple-root emotion-1"
-    />
-  </button>
+  />
   .emotion-0 {
   display: -webkit-inline-box;
   display: -webkit-inline-flex;
@@ -143,11 +143,21 @@ exports[`ProgressProvider > normal 1`] = `
   letter-spacing: 0.02857em;
   text-transform: uppercase;
   min-width: 64px;
-  padding: 6px 8px;
+  padding: 6px 16px;
+  border: 0;
   border-radius: 4px;
   -webkit-transition: background-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,box-shadow 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,border-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
   transition: background-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,box-shadow 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,border-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
-  color: #1976d2;
+  padding: 6px 8px;
+  color: var(--variant-textColor);
+  background-color: var(--variant-textBg);
+  --variant-textColor: #1976d2;
+  --variant-outlinedColor: #1976d2;
+  --variant-outlinedBorder: rgba(25, 118, 210, 0.5);
+  --variant-containedColor: #fff;
+  --variant-containedBg: #1976d2;
+  -webkit-transition: background-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,box-shadow 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,border-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
+  transition: background-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,box-shadow 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,border-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
 }
 
 .emotion-0::-moz-focus-inner {
@@ -169,29 +179,23 @@ exports[`ProgressProvider > normal 1`] = `
 .emotion-0:hover {
   -webkit-text-decoration: none;
   text-decoration: none;
-  background-color: rgba(25, 118, 210, 0.04);
-}
-
-@media (hover: none) {
-  .emotion-0:hover {
-    background-color: transparent;
-  }
 }
 
 .emotion-0.Mui-disabled {
   color: rgba(0, 0, 0, 0.26);
 }
 
-.emotion-1 {
-  overflow: hidden;
-  pointer-events: none;
-  position: absolute;
-  z-index: 0;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  border-radius: inherit;
+@media (hover: hover) {
+  .emotion-0:hover {
+    --variant-containedBg: #1565c0;
+    --variant-textBg: rgba(25, 118, 210, 0.04);
+    --variant-outlinedBorder: #1976d2;
+    --variant-outlinedBg: rgba(25, 118, 210, 0.04);
+  }
+}
+
+.emotion-0.MuiButton-loading {
+  color: transparent;
 }
 
 <button
@@ -199,11 +203,7 @@ exports[`ProgressProvider > normal 1`] = `
     data-testid="releaseMask"
     tabindex="0"
     type="button"
-  >
-    <span
-      class="MuiTouchRipple-root emotion-1"
-    />
-  </button>
+  />
   @keyframes animation-0 {
   0% {
     -webkit-transform: rotate(0deg);
@@ -232,8 +232,8 @@ exports[`ProgressProvider > normal 1`] = `
   }
 
   100% {
-    stroke-dasharray: 100px,200px;
-    stroke-dashoffset: -125px;
+    stroke-dasharray: 1px,200px;
+    stroke-dashoffset: -126px;
   }
 }
 
@@ -262,9 +262,9 @@ exports[`ProgressProvider > normal 1`] = `
 
 .emotion-1 {
   display: inline-block;
-  color: #1976d2;
   -webkit-animation: animation-0 1.4s linear infinite;
   animation: animation-0 1.4s linear infinite;
+  color: #1976d2;
 }
 
 .emotion-2 {
@@ -349,11 +349,21 @@ exports[`ProgressProvider > normal 2`] = `
   letter-spacing: 0.02857em;
   text-transform: uppercase;
   min-width: 64px;
-  padding: 6px 8px;
+  padding: 6px 16px;
+  border: 0;
   border-radius: 4px;
   -webkit-transition: background-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,box-shadow 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,border-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
   transition: background-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,box-shadow 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,border-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
-  color: #1976d2;
+  padding: 6px 8px;
+  color: var(--variant-textColor);
+  background-color: var(--variant-textBg);
+  --variant-textColor: #1976d2;
+  --variant-outlinedColor: #1976d2;
+  --variant-outlinedBorder: rgba(25, 118, 210, 0.5);
+  --variant-containedColor: #fff;
+  --variant-containedBg: #1976d2;
+  -webkit-transition: background-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,box-shadow 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,border-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
+  transition: background-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,box-shadow 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,border-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
 }
 
 .emotion-0::-moz-focus-inner {
@@ -375,29 +385,23 @@ exports[`ProgressProvider > normal 2`] = `
 .emotion-0:hover {
   -webkit-text-decoration: none;
   text-decoration: none;
-  background-color: rgba(25, 118, 210, 0.04);
-}
-
-@media (hover: none) {
-  .emotion-0:hover {
-    background-color: transparent;
-  }
 }
 
 .emotion-0.Mui-disabled {
   color: rgba(0, 0, 0, 0.26);
 }
 
-.emotion-1 {
-  overflow: hidden;
-  pointer-events: none;
-  position: absolute;
-  z-index: 0;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  border-radius: inherit;
+@media (hover: hover) {
+  .emotion-0:hover {
+    --variant-containedBg: #1565c0;
+    --variant-textBg: rgba(25, 118, 210, 0.04);
+    --variant-outlinedBorder: #1976d2;
+    --variant-outlinedBg: rgba(25, 118, 210, 0.04);
+  }
+}
+
+.emotion-0.MuiButton-loading {
+  color: transparent;
 }
 
 <button
@@ -405,11 +409,7 @@ exports[`ProgressProvider > normal 2`] = `
     data-testid="setMask"
     tabindex="0"
     type="button"
-  >
-    <span
-      class="MuiTouchRipple-root emotion-1"
-    />
-  </button>
+  />
   .emotion-0 {
   display: -webkit-inline-box;
   display: -webkit-inline-flex;
@@ -450,11 +450,21 @@ exports[`ProgressProvider > normal 2`] = `
   letter-spacing: 0.02857em;
   text-transform: uppercase;
   min-width: 64px;
-  padding: 6px 8px;
+  padding: 6px 16px;
+  border: 0;
   border-radius: 4px;
   -webkit-transition: background-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,box-shadow 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,border-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
   transition: background-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,box-shadow 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,border-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
-  color: #1976d2;
+  padding: 6px 8px;
+  color: var(--variant-textColor);
+  background-color: var(--variant-textBg);
+  --variant-textColor: #1976d2;
+  --variant-outlinedColor: #1976d2;
+  --variant-outlinedBorder: rgba(25, 118, 210, 0.5);
+  --variant-containedColor: #fff;
+  --variant-containedBg: #1976d2;
+  -webkit-transition: background-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,box-shadow 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,border-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
+  transition: background-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,box-shadow 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,border-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
 }
 
 .emotion-0::-moz-focus-inner {
@@ -476,29 +486,23 @@ exports[`ProgressProvider > normal 2`] = `
 .emotion-0:hover {
   -webkit-text-decoration: none;
   text-decoration: none;
-  background-color: rgba(25, 118, 210, 0.04);
-}
-
-@media (hover: none) {
-  .emotion-0:hover {
-    background-color: transparent;
-  }
 }
 
 .emotion-0.Mui-disabled {
   color: rgba(0, 0, 0, 0.26);
 }
 
-.emotion-1 {
-  overflow: hidden;
-  pointer-events: none;
-  position: absolute;
-  z-index: 0;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  border-radius: inherit;
+@media (hover: hover) {
+  .emotion-0:hover {
+    --variant-containedBg: #1565c0;
+    --variant-textBg: rgba(25, 118, 210, 0.04);
+    --variant-outlinedBorder: #1976d2;
+    --variant-outlinedBg: rgba(25, 118, 210, 0.04);
+  }
+}
+
+.emotion-0.MuiButton-loading {
+  color: transparent;
 }
 
 <button
@@ -506,11 +510,7 @@ exports[`ProgressProvider > normal 2`] = `
     data-testid="releaseMask"
     tabindex="0"
     type="button"
-  >
-    <span
-      class="MuiTouchRipple-root emotion-1"
-    />
-  </button>
+  />
   @keyframes animation-0 {
   0% {
     -webkit-transform: rotate(0deg);
@@ -539,8 +539,8 @@ exports[`ProgressProvider > normal 2`] = `
   }
 
   100% {
-    stroke-dasharray: 100px,200px;
-    stroke-dashoffset: -125px;
+    stroke-dasharray: 1px,200px;
+    stroke-dashoffset: -126px;
   }
 }
 
@@ -569,9 +569,9 @@ exports[`ProgressProvider > normal 2`] = `
 
 .emotion-1 {
   display: inline-block;
-  color: #1976d2;
   -webkit-animation: animation-0 1.4s linear infinite;
   animation: animation-0 1.4s linear infinite;
+  color: #1976d2;
 }
 
 .emotion-2 {
@@ -656,11 +656,21 @@ exports[`ProgressProvider > normal 3`] = `
   letter-spacing: 0.02857em;
   text-transform: uppercase;
   min-width: 64px;
-  padding: 6px 8px;
+  padding: 6px 16px;
+  border: 0;
   border-radius: 4px;
   -webkit-transition: background-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,box-shadow 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,border-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
   transition: background-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,box-shadow 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,border-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
-  color: #1976d2;
+  padding: 6px 8px;
+  color: var(--variant-textColor);
+  background-color: var(--variant-textBg);
+  --variant-textColor: #1976d2;
+  --variant-outlinedColor: #1976d2;
+  --variant-outlinedBorder: rgba(25, 118, 210, 0.5);
+  --variant-containedColor: #fff;
+  --variant-containedBg: #1976d2;
+  -webkit-transition: background-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,box-shadow 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,border-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
+  transition: background-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,box-shadow 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,border-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
 }
 
 .emotion-0::-moz-focus-inner {
@@ -682,29 +692,23 @@ exports[`ProgressProvider > normal 3`] = `
 .emotion-0:hover {
   -webkit-text-decoration: none;
   text-decoration: none;
-  background-color: rgba(25, 118, 210, 0.04);
-}
-
-@media (hover: none) {
-  .emotion-0:hover {
-    background-color: transparent;
-  }
 }
 
 .emotion-0.Mui-disabled {
   color: rgba(0, 0, 0, 0.26);
 }
 
-.emotion-1 {
-  overflow: hidden;
-  pointer-events: none;
-  position: absolute;
-  z-index: 0;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  border-radius: inherit;
+@media (hover: hover) {
+  .emotion-0:hover {
+    --variant-containedBg: #1565c0;
+    --variant-textBg: rgba(25, 118, 210, 0.04);
+    --variant-outlinedBorder: #1976d2;
+    --variant-outlinedBg: rgba(25, 118, 210, 0.04);
+  }
+}
+
+.emotion-0.MuiButton-loading {
+  color: transparent;
 }
 
 <button
@@ -712,11 +716,7 @@ exports[`ProgressProvider > normal 3`] = `
     data-testid="setMask"
     tabindex="0"
     type="button"
-  >
-    <span
-      class="MuiTouchRipple-root emotion-1"
-    />
-  </button>
+  />
   .emotion-0 {
   display: -webkit-inline-box;
   display: -webkit-inline-flex;
@@ -757,11 +757,21 @@ exports[`ProgressProvider > normal 3`] = `
   letter-spacing: 0.02857em;
   text-transform: uppercase;
   min-width: 64px;
-  padding: 6px 8px;
+  padding: 6px 16px;
+  border: 0;
   border-radius: 4px;
   -webkit-transition: background-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,box-shadow 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,border-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
   transition: background-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,box-shadow 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,border-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
-  color: #1976d2;
+  padding: 6px 8px;
+  color: var(--variant-textColor);
+  background-color: var(--variant-textBg);
+  --variant-textColor: #1976d2;
+  --variant-outlinedColor: #1976d2;
+  --variant-outlinedBorder: rgba(25, 118, 210, 0.5);
+  --variant-containedColor: #fff;
+  --variant-containedBg: #1976d2;
+  -webkit-transition: background-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,box-shadow 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,border-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
+  transition: background-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,box-shadow 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,border-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
 }
 
 .emotion-0::-moz-focus-inner {
@@ -783,29 +793,23 @@ exports[`ProgressProvider > normal 3`] = `
 .emotion-0:hover {
   -webkit-text-decoration: none;
   text-decoration: none;
-  background-color: rgba(25, 118, 210, 0.04);
-}
-
-@media (hover: none) {
-  .emotion-0:hover {
-    background-color: transparent;
-  }
 }
 
 .emotion-0.Mui-disabled {
   color: rgba(0, 0, 0, 0.26);
 }
 
-.emotion-1 {
-  overflow: hidden;
-  pointer-events: none;
-  position: absolute;
-  z-index: 0;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  border-radius: inherit;
+@media (hover: hover) {
+  .emotion-0:hover {
+    --variant-containedBg: #1565c0;
+    --variant-textBg: rgba(25, 118, 210, 0.04);
+    --variant-outlinedBorder: #1976d2;
+    --variant-outlinedBg: rgba(25, 118, 210, 0.04);
+  }
+}
+
+.emotion-0.MuiButton-loading {
+  color: transparent;
 }
 
 <button
@@ -813,11 +817,7 @@ exports[`ProgressProvider > normal 3`] = `
     data-testid="releaseMask"
     tabindex="0"
     type="button"
-  >
-    <span
-      class="MuiTouchRipple-root emotion-1"
-    />
-  </button>
+  />
   @keyframes animation-0 {
   0% {
     -webkit-transform: rotate(0deg);
@@ -846,8 +846,8 @@ exports[`ProgressProvider > normal 3`] = `
   }
 
   100% {
-    stroke-dasharray: 100px,200px;
-    stroke-dashoffset: -125px;
+    stroke-dasharray: 1px,200px;
+    stroke-dashoffset: -126px;
   }
 }
 
@@ -876,9 +876,9 @@ exports[`ProgressProvider > normal 3`] = `
 
 .emotion-1 {
   display: inline-block;
-  color: #1976d2;
   -webkit-animation: animation-0 1.4s linear infinite;
   animation: animation-0 1.4s linear infinite;
+  color: #1976d2;
 }
 
 .emotion-2 {
@@ -963,11 +963,21 @@ exports[`ProgressProvider > normal 4`] = `
   letter-spacing: 0.02857em;
   text-transform: uppercase;
   min-width: 64px;
-  padding: 6px 8px;
+  padding: 6px 16px;
+  border: 0;
   border-radius: 4px;
   -webkit-transition: background-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,box-shadow 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,border-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
   transition: background-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,box-shadow 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,border-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
-  color: #1976d2;
+  padding: 6px 8px;
+  color: var(--variant-textColor);
+  background-color: var(--variant-textBg);
+  --variant-textColor: #1976d2;
+  --variant-outlinedColor: #1976d2;
+  --variant-outlinedBorder: rgba(25, 118, 210, 0.5);
+  --variant-containedColor: #fff;
+  --variant-containedBg: #1976d2;
+  -webkit-transition: background-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,box-shadow 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,border-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
+  transition: background-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,box-shadow 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,border-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
 }
 
 .emotion-0::-moz-focus-inner {
@@ -989,29 +999,23 @@ exports[`ProgressProvider > normal 4`] = `
 .emotion-0:hover {
   -webkit-text-decoration: none;
   text-decoration: none;
-  background-color: rgba(25, 118, 210, 0.04);
-}
-
-@media (hover: none) {
-  .emotion-0:hover {
-    background-color: transparent;
-  }
 }
 
 .emotion-0.Mui-disabled {
   color: rgba(0, 0, 0, 0.26);
 }
 
-.emotion-1 {
-  overflow: hidden;
-  pointer-events: none;
-  position: absolute;
-  z-index: 0;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  border-radius: inherit;
+@media (hover: hover) {
+  .emotion-0:hover {
+    --variant-containedBg: #1565c0;
+    --variant-textBg: rgba(25, 118, 210, 0.04);
+    --variant-outlinedBorder: #1976d2;
+    --variant-outlinedBg: rgba(25, 118, 210, 0.04);
+  }
+}
+
+.emotion-0.MuiButton-loading {
+  color: transparent;
 }
 
 <button
@@ -1019,11 +1023,7 @@ exports[`ProgressProvider > normal 4`] = `
     data-testid="setMask"
     tabindex="0"
     type="button"
-  >
-    <span
-      class="MuiTouchRipple-root emotion-1"
-    />
-  </button>
+  />
   .emotion-0 {
   display: -webkit-inline-box;
   display: -webkit-inline-flex;
@@ -1064,11 +1064,21 @@ exports[`ProgressProvider > normal 4`] = `
   letter-spacing: 0.02857em;
   text-transform: uppercase;
   min-width: 64px;
-  padding: 6px 8px;
+  padding: 6px 16px;
+  border: 0;
   border-radius: 4px;
   -webkit-transition: background-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,box-shadow 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,border-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
   transition: background-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,box-shadow 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,border-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
-  color: #1976d2;
+  padding: 6px 8px;
+  color: var(--variant-textColor);
+  background-color: var(--variant-textBg);
+  --variant-textColor: #1976d2;
+  --variant-outlinedColor: #1976d2;
+  --variant-outlinedBorder: rgba(25, 118, 210, 0.5);
+  --variant-containedColor: #fff;
+  --variant-containedBg: #1976d2;
+  -webkit-transition: background-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,box-shadow 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,border-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
+  transition: background-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,box-shadow 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,border-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
 }
 
 .emotion-0::-moz-focus-inner {
@@ -1090,29 +1100,23 @@ exports[`ProgressProvider > normal 4`] = `
 .emotion-0:hover {
   -webkit-text-decoration: none;
   text-decoration: none;
-  background-color: rgba(25, 118, 210, 0.04);
-}
-
-@media (hover: none) {
-  .emotion-0:hover {
-    background-color: transparent;
-  }
 }
 
 .emotion-0.Mui-disabled {
   color: rgba(0, 0, 0, 0.26);
 }
 
-.emotion-1 {
-  overflow: hidden;
-  pointer-events: none;
-  position: absolute;
-  z-index: 0;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  border-radius: inherit;
+@media (hover: hover) {
+  .emotion-0:hover {
+    --variant-containedBg: #1565c0;
+    --variant-textBg: rgba(25, 118, 210, 0.04);
+    --variant-outlinedBorder: #1976d2;
+    --variant-outlinedBg: rgba(25, 118, 210, 0.04);
+  }
+}
+
+.emotion-0.MuiButton-loading {
+  color: transparent;
 }
 
 <button
@@ -1120,11 +1124,7 @@ exports[`ProgressProvider > normal 4`] = `
     data-testid="releaseMask"
     tabindex="0"
     type="button"
-  >
-    <span
-      class="MuiTouchRipple-root emotion-1"
-    />
-  </button>
+  />
   @keyframes animation-0 {
   0% {
     -webkit-transform: rotate(0deg);
@@ -1153,8 +1153,8 @@ exports[`ProgressProvider > normal 4`] = `
   }
 
   100% {
-    stroke-dasharray: 100px,200px;
-    stroke-dashoffset: -125px;
+    stroke-dasharray: 1px,200px;
+    stroke-dashoffset: -126px;
   }
 }
 
@@ -1183,9 +1183,9 @@ exports[`ProgressProvider > normal 4`] = `
 
 .emotion-1 {
   display: inline-block;
-  color: #1976d2;
   -webkit-animation: animation-0 1.4s linear infinite;
   animation: animation-0 1.4s linear infinite;
+  color: #1976d2;
 }
 
 .emotion-2 {
