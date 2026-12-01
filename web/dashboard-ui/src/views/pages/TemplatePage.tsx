@@ -1,4 +1,3 @@
-import useUrlState from "@ahooksjs/use-url-state";
 import {
   CheckCircleOutlineSharp,
   DescriptionOutlined,
@@ -34,6 +33,7 @@ import {
 import { enqueueSnackbar } from "notistack";
 import React, { useEffect, useState } from "react";
 import { useLogin } from "../../components/LoginProvider";
+import { useUrlState } from "../../components/useUrlState";
 import {
   Template,
   TemplateSchema,

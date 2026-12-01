@@ -1,10 +1,10 @@
-import useUrlState from "@ahooksjs/use-url-state";
 import { create, MessageInitShape } from "@bufbuild/protobuf";
 import { useSnackbar } from "notistack";
 import { useState } from "react";
 import { ModuleContext } from "../../components/ContextProvider";
 import { useHandleError, useLogin } from "../../components/LoginProvider";
 import { useProgress } from "../../components/ProgressProvider";
+import { useUrlState } from "../../components/useUrlState";
 import { Template } from "../../proto/gen/dashboard/v1alpha1/template_pb";
 import {
   GetUserAddonTemplatesRequest,
