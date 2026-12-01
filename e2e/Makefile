@@ -27,8 +27,8 @@ unexport KUBERNETES_SERVICE_HOST
 unexport KUBERNETES_PORT
 
 CLUSTER_NAME ?= cosmo-e2e
-K3S_VERSION ?= v1.30.0-rc2-k3s1
-CERT_MANAGER_VERSION ?= v1.10.0
+K3S_VERSION ?= v1.37.2-k3s1
+CERT_MANAGER_VERSION ?= v1.21.3
 IMAGE_TAG ?= e2e
 # the OpenLDAP server (hack/openldap, manifests/openldap.yaml)
 LDAP_IMAGE := e2e-openldap:e2e
@@ -145,7 +145,7 @@ cluster: tools $(BIN) ## Create the k3d cluster and deploy cert-manager.
 	helm upgrade --install cert-manager cert-manager \
 		--repo https://charts.jetstack.io --version $(CERT_MANAGER_VERSION) \
 		--namespace cert-manager --create-namespace \
-		--set installCRDs=true --wait
+		--set crds.enabled=true --wait
 
 ldap: tools ## Deploy an OpenLDAP server for the tests of LDAP authentication.
 	kubectl create namespace e2e-ldap --dry-run=client -o yaml | kubectl apply -f -

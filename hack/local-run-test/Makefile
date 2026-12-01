@@ -1,5 +1,5 @@
 GO_VERSION ?= 1.27.4
-K3S_VERSION ?= v1.30.0-rc2-k3s1
+K3S_VERSION ?= v1.37.2-k3s1
 
 SHELL := /bin/bash
 BIN := $(shell pwd)/bin
@@ -102,7 +102,7 @@ deploy-cert-manager: create-k3d-cluster helm ## Deploy cert-manager.
 	helm repo add jetstack https://charts.jetstack.io
 	helm repo update
 	helm upgrade --install cert-manager jetstack/cert-manager --namespace cert-manager \
-		--create-namespace --version v1.10.0 --set installCRDs=true --wait
+		--create-namespace --version v1.21.3 --set crds.enabled=true --wait
 
 
 ARGOCD_LOCAL_URL := localhost:30080
@@ -454,7 +454,7 @@ $(GO):
 # Each version is kept as bin/<tool>-<version> and bin/<tool> links to it, so a new version is downloaded.
 K3D_VERSION ?= v5.9.0
 HELM_VERSION ?= v3.22.0
-KUBECTL_VERSION ?= v1.31.0
+KUBECTL_VERSION ?= v1.37.3
 ARCH := $(shell uname -m | sed -e 's/x86_64/amd64/' -e 's/aarch64/arm64/')
 # retry when GitHub or the other servers refuse a download for a moment
 CURL := curl -fsSL --retry 5 --retry-delay 3 --retry-all-errors
