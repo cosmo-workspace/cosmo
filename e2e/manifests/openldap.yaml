@@ -1,4 +1,5 @@
 # An OpenLDAP server for the E2E tests of LDAP authentication.
+# The image is built from hack/openldap by `make ldap` (slapd of Alpine).
 #
 # The admin password is in the Secret "openldap-admin", which is created by
 # `make ldap` with a generated password. Users are added by the tests.
@@ -40,29 +41,16 @@ spec:
     spec:
       containers:
       - name: openldap
-        image: bitnamilegacy/openldap:2.6.10-debian-12-r4
+        image: e2e-openldap:e2e
+        imagePullPolicy: Never
         env:
         - name: LDAP_ROOT
           value: dc=cosmo-e2e,dc=test
-        - name: LDAP_ADMIN_USERNAME
-          value: admin
         - name: LDAP_ADMIN_PASSWORD
           valueFrom:
             secretKeyRef:
               name: openldap-admin
               key: password
-        - name: LDAP_CUSTOM_LDIF_DIR
-          value: /ldifs
-        - name: LDAP_ALLOW_ANON_BINDING
-          value: "no"
-        - name: LDAP_ENABLE_TLS
-          value: "yes"
-        - name: LDAP_TLS_CERT_FILE
-          value: /certs/tls.crt
-        - name: LDAP_TLS_KEY_FILE
-          value: /certs/tls.key
-        - name: LDAP_TLS_CA_FILE
-          value: /certs/ca.crt
         ports:
         - containerPort: 1389
           name: ldap

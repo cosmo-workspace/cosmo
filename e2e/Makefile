@@ -30,6 +30,8 @@ CLUSTER_NAME ?= cosmo-e2e
 K3S_VERSION ?= v1.30.0-rc2-k3s1
 CERT_MANAGER_VERSION ?= v1.10.0
 IMAGE_TAG ?= e2e
+# the OpenLDAP server (hack/openldap, manifests/openldap.yaml)
+LDAP_IMAGE := e2e-openldap:e2e
 
 # The datastore of k3s is kept in memory (tmpfs), because it writes a lot and the tests time out on a slow disk.
 # It is lost when the machine restarts: run `make down up` then.
@@ -153,6 +155,8 @@ ldap: tools ## Deploy an OpenLDAP server for the tests of LDAP authentication.
 		kubectl create secret generic -n e2e-ldap openldap-admin --from-file=password=/dev/stdin
 	kubectl apply -f manifests/openldap-cert.yaml
 	kubectl wait -n e2e-ldap certificate/openldap-tls --for=condition=Ready --timeout=120s
+	DOCKER_BUILDKIT=1 docker build $(ROOT)/hack/openldap -t $(LDAP_IMAGE)
+	./hack/import-images.sh $(CLUSTER_NAME) $(LDAP_IMAGE)
 	kubectl apply -f manifests/openldap.yaml
 	kubectl rollout status deploy -n e2e-ldap openldap --timeout=180s
 	# the CA certificate for the dashboard (dashboard.auth.ldap.tls.secretName)
