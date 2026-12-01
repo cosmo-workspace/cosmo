@@ -41,7 +41,7 @@ import MuiAppBar, { AppBarProps } from "@mui/material/AppBar";
 import { styled } from "@mui/material/styles";
 import React, { useEffect } from "react";
 import { ErrorBoundary } from "react-error-boundary";
-import { Link as RouterLink } from "react-router-dom";
+import { Link as RouterLink } from "react-router";
 import { useLogin } from "../../components/LoginProvider";
 import logo from "../../logo-with-name-small.png";
 import { formatTime } from "../atoms/EventsDataGrid";

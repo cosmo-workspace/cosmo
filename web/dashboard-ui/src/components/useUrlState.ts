@@ -1,6 +1,6 @@
 import queryString, { ParseOptions, StringifyOptions } from "query-string";
 import React, { useCallback, useMemo, useReducer, useRef } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router";
 
 // Keep the state in the query string of the URL.
 // It works like @ahooksjs/use-url-state 3.5.1, which is no longer maintained.

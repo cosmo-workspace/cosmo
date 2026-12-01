@@ -14,7 +14,7 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 import { Event } from "../proto/gen/dashboard/v1alpha1/event_pb";
 import { User } from "../proto/gen/dashboard/v1alpha1/user_pb";
 import {

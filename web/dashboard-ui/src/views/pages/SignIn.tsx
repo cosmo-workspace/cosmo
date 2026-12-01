@@ -16,7 +16,7 @@ import {
 } from "@mui/material";
 import React, { useEffect } from "react";
 import { UseFormRegisterReturn, useForm } from "react-hook-form";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router";
 import { useLogin } from "../../components/LoginProvider";
 import { PasswordTextField } from "../atoms/PasswordTextField";
 import { PasswordChangeDialogContext } from "../organisms/PasswordChangeDialog";
