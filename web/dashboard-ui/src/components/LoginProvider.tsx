@@ -403,7 +403,7 @@ export const LoginProvider: React.FC<React.PropsWithChildren<unknown>> = ({
       ) : (
         <div>
           <CssBaseline />
-          <Stack sx={{ m: 10 }} alignItems="center" spacing={2}>
+          <Stack spacing={2} sx={{ alignItems: "center", m: 10 }}>
             <Box sx={{ display: "flex" }}>
               <CircularProgress />
             </Box>

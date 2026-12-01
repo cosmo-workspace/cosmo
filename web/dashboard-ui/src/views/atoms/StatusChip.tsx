@@ -1,6 +1,6 @@
 import {
   CheckCircleOutlined,
-  ErrorOutline,
+  ErrorOutlineOutlined,
   InfoOutlined,
   StopCircleOutlined,
 } from "@mui/icons-material";
@@ -35,7 +35,7 @@ export const StatusChip: React.FC<{ label: string }> = ({ label }) => {
         <Chip
           variant="outlined"
           size="small"
-          icon={<ErrorOutline />}
+          icon={<ErrorOutlineOutlined />}
           color="error"
           label={label}
         />

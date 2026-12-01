@@ -193,7 +193,7 @@ export const AuthenticatorManageDialog: React.FC<{
     <Dialog open={true} onClose={onClose} fullWidth maxWidth={"sm"}>
       <DialogTitle>WebAuthn Credentials</DialogTitle>
       <DialogContent>
-        <Box alignItems="center">
+        <Box sx={{ alignItems: "center" }}>
           {credentials.length === 0 ? (
             <Typography>No credentials</Typography>
           ) : (
@@ -201,12 +201,12 @@ export const AuthenticatorManageDialog: React.FC<{
               <Grid size={{ xs: 0, sm: 0.5 }}></Grid>
               <Grid size={{ xs: 3, sm: 1.5 }} sx={{ textAlign: "end" }}>
                 {" "}
-                <Typography variant="caption" display="block">
+                <Typography variant="caption" sx={{ display: "block" }}>
                   Created
                 </Typography>
               </Grid>
               <Grid size={{ xs: 8, sm: 9 }}>
-                <Typography variant="caption" display="block" sx={{ pl: 2 }}>
+                <Typography variant="caption" sx={{ display: "block", pl: 2 }}>
                   Credential ID & Name
                 </Typography>
               </Grid>
@@ -240,11 +240,11 @@ export const AuthenticatorManageDialog: React.FC<{
                       size={{ xs: 3, sm: 1.5 }}
                       sx={{ m: "auto", textAlign: "end" }}
                     >
-                      <Typography variant="caption" display="block">
+                      <Typography variant="caption" sx={{ display: "block" }}>
                         {field.timestamp &&
                           timestampDate(field.timestamp).toLocaleDateString()}
                       </Typography>
-                      <Typography variant="caption" display="block">
+                      <Typography variant="caption" sx={{ display: "block" }}>
                         {field.timestamp &&
                           timestampDate(field.timestamp).toLocaleTimeString()}
                       </Typography>

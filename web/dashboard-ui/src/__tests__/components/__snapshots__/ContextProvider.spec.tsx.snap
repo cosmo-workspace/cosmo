@@ -105,8 +105,6 @@ exports[`DialogContext > close esc > closed 1`] = `
   --variant-outlinedBorder: rgba(25, 118, 210, 0.5);
   --variant-containedColor: #fff;
   --variant-containedBg: #1976d2;
-  -webkit-transition: background-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,box-shadow 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,border-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
-  transition: background-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,box-shadow 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,border-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
 }
 
 .emotion-0::-moz-focus-inner {
@@ -143,10 +141,6 @@ exports[`DialogContext > close esc > closed 1`] = `
   }
 }
 
-.emotion-0.MuiButton-loading {
-  color: transparent;
-}
-
 .emotion-1 {
   overflow: hidden;
   pointer-events: none;
@@ -170,17 +164,6 @@ exports[`DialogContext > close esc > closed 1`] = `
   -moz-transform: scale(1);
   -ms-transform: scale(1);
   transform: scale(1);
-  -webkit-animation-name: animation-0;
-  animation-name: animation-0;
-  -webkit-animation-duration: 550ms;
-  animation-duration: 550ms;
-  -webkit-animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.emotion-2.MuiTouchRipple-ripplePulsate {
-  -webkit-animation-duration: 200ms;
-  animation-duration: 200ms;
 }
 
 .emotion-2 .MuiTouchRipple-child {
@@ -194,6 +177,29 @@ exports[`DialogContext > close esc > closed 1`] = `
 
 .emotion-2 .MuiTouchRipple-childLeaving {
   opacity: 0;
+}
+
+.emotion-2 .MuiTouchRipple-childPulsate {
+  position: absolute;
+  left: 0px;
+  top: 0;
+}
+
+.emotion-2.MuiTouchRipple-rippleVisible {
+  -webkit-animation-name: animation-0;
+  animation-name: animation-0;
+  -webkit-animation-duration: 550ms;
+  animation-duration: 550ms;
+  -webkit-animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.emotion-2.MuiTouchRipple-ripplePulsate {
+  -webkit-animation-duration: 200ms;
+  animation-duration: 200ms;
+}
+
+.emotion-2 .MuiTouchRipple-childLeaving {
   -webkit-animation-name: animation-1;
   animation-name: animation-1;
   -webkit-animation-duration: 550ms;
@@ -203,9 +209,6 @@ exports[`DialogContext > close esc > closed 1`] = `
 }
 
 .emotion-2 .MuiTouchRipple-childPulsate {
-  position: absolute;
-  left: 0px;
-  top: 0;
   -webkit-animation-name: animation-2;
   animation-name: animation-2;
   -webkit-animation-duration: 2500ms;
@@ -223,7 +226,7 @@ exports[`DialogContext > close esc > closed 1`] = `
 >
   <div>
     <button
-      class="MuiButtonBase-root Mui-focusVisible MuiButton-root MuiButton-text MuiButton-textPrimary MuiButton-sizeMedium MuiButton-textSizeMedium MuiButton-colorPrimary emotion-0"
+      class="MuiButtonBase-root Mui-focusVisible MuiButton-root MuiButton-text MuiButton-sizeMedium MuiButton-colorPrimary emotion-0"
       tabindex="0"
       type="button"
     >
@@ -239,10 +242,26 @@ exports[`DialogContext > close esc > closed 1`] = `
             class="MuiTouchRipple-child MuiTouchRipple-childPulsate"
           />
         </span>
+        <span
+          class="emotion-2 MuiTouchRipple-ripple MuiTouchRipple-rippleVisible"
+          style="width: 2.82843px; height: 2.82843px; top: -1.41421px; left: -1.41421px;"
+        >
+          <span
+            class="MuiTouchRipple-child MuiTouchRipple-childLeaving"
+          />
+        </span>
+        <span
+          class="emotion-2 MuiTouchRipple-ripple MuiTouchRipple-rippleVisible MuiTouchRipple-ripplePulsate"
+          style="width: 1px; height: 1px; top: -0.5px; left: -0.5px;"
+        >
+          <span
+            class="MuiTouchRipple-child MuiTouchRipple-childLeaving MuiTouchRipple-childPulsate"
+          />
+        </span>
       </span>
     </button>
     <button
-      class="MuiButtonBase-root MuiButton-root MuiButton-text MuiButton-textPrimary MuiButton-sizeMedium MuiButton-textSizeMedium MuiButton-colorPrimary emotion-0"
+      class="MuiButtonBase-root MuiButton-root MuiButton-text MuiButton-sizeMedium MuiButton-colorPrimary emotion-0"
       tabindex="0"
       type="button"
     >
@@ -306,8 +325,6 @@ exports[`DialogContext > open/close > 1.initial render 1`] = `
   --variant-outlinedBorder: rgba(25, 118, 210, 0.5);
   --variant-containedColor: #fff;
   --variant-containedBg: #1976d2;
-  -webkit-transition: background-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,box-shadow 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,border-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
-  transition: background-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,box-shadow 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,border-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
 }
 
 .emotion-0::-moz-focus-inner {
@@ -344,21 +361,17 @@ exports[`DialogContext > open/close > 1.initial render 1`] = `
   }
 }
 
-.emotion-0.MuiButton-loading {
-  color: transparent;
-}
-
 <body>
   <div>
     <button
-      class="MuiButtonBase-root MuiButton-root MuiButton-text MuiButton-textPrimary MuiButton-sizeMedium MuiButton-textSizeMedium MuiButton-colorPrimary emotion-0"
+      class="MuiButtonBase-root MuiButton-root MuiButton-text MuiButton-sizeMedium MuiButton-colorPrimary emotion-0"
       tabindex="0"
       type="button"
     >
       open
     </button>
     <button
-      class="MuiButtonBase-root MuiButton-root MuiButton-text MuiButton-textPrimary MuiButton-sizeMedium MuiButton-textSizeMedium MuiButton-colorPrimary emotion-0"
+      class="MuiButtonBase-root MuiButton-root MuiButton-text MuiButton-sizeMedium MuiButton-colorPrimary emotion-0"
       tabindex="0"
       type="button"
     >
@@ -369,6 +382,57 @@ exports[`DialogContext > open/close > 1.initial render 1`] = `
 `;
 
 exports[`DialogContext > open/close > 2.opend 1`] = `
+@keyframes animation-0 {
+  0% {
+    -webkit-transform: scale(0);
+    -moz-transform: scale(0);
+    -ms-transform: scale(0);
+    transform: scale(0);
+    opacity: 0.1;
+  }
+
+  100% {
+    -webkit-transform: scale(1);
+    -moz-transform: scale(1);
+    -ms-transform: scale(1);
+    transform: scale(1);
+    opacity: 0.3;
+  }
+}
+
+@keyframes animation-1 {
+  0% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes animation-2 {
+  0% {
+    -webkit-transform: scale(1);
+    -moz-transform: scale(1);
+    -ms-transform: scale(1);
+    transform: scale(1);
+  }
+
+  50% {
+    -webkit-transform: scale(0.92);
+    -moz-transform: scale(0.92);
+    -ms-transform: scale(0.92);
+    transform: scale(0.92);
+  }
+
+  100% {
+    -webkit-transform: scale(1);
+    -moz-transform: scale(1);
+    -ms-transform: scale(1);
+    transform: scale(1);
+  }
+}
+
 .emotion-0 {
   display: -webkit-inline-box;
   display: -webkit-inline-flex;
@@ -422,8 +486,6 @@ exports[`DialogContext > open/close > 2.opend 1`] = `
   --variant-outlinedBorder: rgba(25, 118, 210, 0.5);
   --variant-containedColor: #fff;
   --variant-containedBg: #1976d2;
-  -webkit-transition: background-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,box-shadow 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,border-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
-  transition: background-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,box-shadow 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,border-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
 }
 
 .emotion-0::-moz-focus-inner {
@@ -460,10 +522,6 @@ exports[`DialogContext > open/close > 2.opend 1`] = `
   }
 }
 
-.emotion-0.MuiButton-loading {
-  color: transparent;
-}
-
 .emotion-1 {
   overflow: hidden;
   pointer-events: none;
@@ -476,7 +534,75 @@ exports[`DialogContext > open/close > 2.opend 1`] = `
   border-radius: inherit;
 }
 
-.emotion-3 {
+.emotion-2 {
+  opacity: 0;
+  position: absolute;
+}
+
+.emotion-2.MuiTouchRipple-rippleVisible {
+  opacity: 0.3;
+  -webkit-transform: scale(1);
+  -moz-transform: scale(1);
+  -ms-transform: scale(1);
+  transform: scale(1);
+}
+
+.emotion-2 .MuiTouchRipple-child {
+  opacity: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background-color: currentColor;
+}
+
+.emotion-2 .MuiTouchRipple-childLeaving {
+  opacity: 0;
+}
+
+.emotion-2 .MuiTouchRipple-childPulsate {
+  position: absolute;
+  left: 0px;
+  top: 0;
+}
+
+.emotion-2.MuiTouchRipple-rippleVisible {
+  -webkit-animation-name: animation-0;
+  animation-name: animation-0;
+  -webkit-animation-duration: 550ms;
+  animation-duration: 550ms;
+  -webkit-animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.emotion-2.MuiTouchRipple-ripplePulsate {
+  -webkit-animation-duration: 200ms;
+  animation-duration: 200ms;
+}
+
+.emotion-2 .MuiTouchRipple-childLeaving {
+  -webkit-animation-name: animation-1;
+  animation-name: animation-1;
+  -webkit-animation-duration: 550ms;
+  animation-duration: 550ms;
+  -webkit-animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.emotion-2 .MuiTouchRipple-childPulsate {
+  -webkit-animation-name: animation-2;
+  animation-name: animation-2;
+  -webkit-animation-duration: 2500ms;
+  animation-duration: 2500ms;
+  -webkit-animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  -webkit-animation-iteration-count: infinite;
+  animation-iteration-count: infinite;
+  -webkit-animation-delay: 200ms;
+  animation-delay: 200ms;
+}
+
+.emotion-5 {
   position: fixed;
   z-index: 1300;
   right: 0;
@@ -486,12 +612,12 @@ exports[`DialogContext > open/close > 2.opend 1`] = `
 }
 
 @media print {
-  .emotion-3 {
+  .emotion-5 {
     position: absolute!important;
   }
 }
 
-.emotion-4 {
+.emotion-6 {
   position: fixed;
   display: -webkit-box;
   display: -webkit-flex;
@@ -514,7 +640,7 @@ exports[`DialogContext > open/close > 2.opend 1`] = `
   z-index: -1;
 }
 
-.emotion-5 {
+.emotion-7 {
   height: 100%;
   outline: 0;
   display: -webkit-box;
@@ -532,12 +658,12 @@ exports[`DialogContext > open/close > 2.opend 1`] = `
 }
 
 @media print {
-  .emotion-5 {
+  .emotion-7 {
     height: auto;
   }
 }
 
-.emotion-6 {
+.emotion-8 {
   background-color: #fff;
   color: rgba(0, 0, 0, 0.87);
   -webkit-transition: box-shadow 300ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
@@ -545,9 +671,11 @@ exports[`DialogContext > open/close > 2.opend 1`] = `
   border-radius: 4px;
   box-shadow: var(--Paper-shadow);
   background-image: var(--Paper-overlay);
-  margin: 32px;
+  --_dialogMargin: 32px;
+  margin: var(--_dialogMargin);
   position: relative;
   overflow-y: auto;
+  outline: 0;
   display: -webkit-box;
   display: -webkit-flex;
   display: -ms-flexbox;
@@ -555,20 +683,14 @@ exports[`DialogContext > open/close > 2.opend 1`] = `
   -webkit-flex-direction: column;
   -ms-flex-direction: column;
   flex-direction: column;
-  max-height: calc(100% - 64px);
+  max-height: calc(100% - 2*var(--_dialogMargin));
   max-width: 600px;
 }
 
 @media print {
-  .emotion-6 {
+  .emotion-8 {
     overflow-y: visible;
     box-shadow: none;
-  }
-}
-
-@media (max-width:663.95px) {
-  .emotion-6.MuiDialog-paperScrollBody {
-    max-width: calc(100% - 64px);
   }
 }
 
@@ -579,17 +701,34 @@ exports[`DialogContext > open/close > 2.opend 1`] = `
     aria-hidden="true"
   >
     <button
-      class="MuiButtonBase-root MuiButton-root MuiButton-text MuiButton-textPrimary MuiButton-sizeMedium MuiButton-textSizeMedium MuiButton-colorPrimary emotion-0"
+      class="MuiButtonBase-root MuiButton-root MuiButton-text MuiButton-sizeMedium MuiButton-colorPrimary emotion-0"
       tabindex="0"
       type="button"
     >
       open
       <span
         class="MuiTouchRipple-root emotion-1"
-      />
+      >
+        <span
+          class="emotion-2 MuiTouchRipple-ripple MuiTouchRipple-rippleVisible"
+          style="width: 2.82843px; height: 2.82843px; top: -1.41421px; left: -1.41421px;"
+        >
+          <span
+            class="MuiTouchRipple-child MuiTouchRipple-childLeaving"
+          />
+        </span>
+        <span
+          class="emotion-2 MuiTouchRipple-ripple MuiTouchRipple-rippleVisible MuiTouchRipple-ripplePulsate"
+          style="width: 1px; height: 1px; top: -0.5px; left: -0.5px;"
+        >
+          <span
+            class="MuiTouchRipple-child MuiTouchRipple-childLeaving MuiTouchRipple-childPulsate"
+          />
+        </span>
+      </span>
     </button>
     <button
-      class="MuiButtonBase-root MuiButton-root MuiButton-text MuiButton-textPrimary MuiButton-sizeMedium MuiButton-textSizeMedium MuiButton-colorPrimary emotion-0"
+      class="MuiButtonBase-root MuiButton-root MuiButton-text MuiButton-sizeMedium MuiButton-colorPrimary emotion-0"
       tabindex="0"
       type="button"
     >
@@ -597,12 +736,12 @@ exports[`DialogContext > open/close > 2.opend 1`] = `
     </button>
   </div>
   <div
-    class="MuiDialog-root MuiModal-root emotion-3"
+    class="MuiDialog-root MuiModal-root emotion-5"
     role="presentation"
   >
     <div
       aria-hidden="true"
-      class="MuiBackdrop-root MuiModal-backdrop MuiDialog-backdrop emotion-4"
+      class="MuiBackdrop-root MuiModal-backdrop MuiDialog-backdrop emotion-6"
       style="opacity: 1; transition: opacity 225ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;"
     />
     <div
@@ -610,7 +749,7 @@ exports[`DialogContext > open/close > 2.opend 1`] = `
       tabindex="0"
     />
     <div
-      class="MuiDialog-container MuiDialog-scrollPaper emotion-5"
+      class="MuiDialog-container MuiDialog-scrollPaper emotion-7"
       role="presentation"
       style="opacity: 1; transition: opacity 225ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;"
       tabindex="-1"
@@ -618,7 +757,7 @@ exports[`DialogContext > open/close > 2.opend 1`] = `
       <div
         aria-labelledby="_r_2_"
         aria-modal="true"
-        class="MuiPaper-root MuiPaper-elevation MuiPaper-rounded MuiPaper-elevation24 MuiDialog-paper MuiDialog-paperScrollPaper MuiDialog-paperWidthSm emotion-6"
+        class="MuiPaper-root MuiPaper-elevation MuiPaper-rounded MuiPaper-elevation24 MuiDialog-paper MuiDialog-paperWidthSm emotion-8"
         data-mui-focusable=""
         role="dialog"
         style="--Paper-shadow: 0px 11px 15px -7px rgba(0,0,0,0.2),0px 24px 38px 3px rgba(0,0,0,0.14),0px 9px 46px 8px rgba(0,0,0,0.12);"
@@ -738,8 +877,6 @@ exports[`DialogContext > open/close > 3.closed 1`] = `
   --variant-outlinedBorder: rgba(25, 118, 210, 0.5);
   --variant-containedColor: #fff;
   --variant-containedBg: #1976d2;
-  -webkit-transition: background-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,box-shadow 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,border-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
-  transition: background-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,box-shadow 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,border-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
 }
 
 .emotion-0::-moz-focus-inner {
@@ -776,10 +913,6 @@ exports[`DialogContext > open/close > 3.closed 1`] = `
   }
 }
 
-.emotion-0.MuiButton-loading {
-  color: transparent;
-}
-
 .emotion-1 {
   overflow: hidden;
   pointer-events: none;
@@ -803,17 +936,6 @@ exports[`DialogContext > open/close > 3.closed 1`] = `
   -moz-transform: scale(1);
   -ms-transform: scale(1);
   transform: scale(1);
-  -webkit-animation-name: animation-0;
-  animation-name: animation-0;
-  -webkit-animation-duration: 550ms;
-  animation-duration: 550ms;
-  -webkit-animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.emotion-2.MuiTouchRipple-ripplePulsate {
-  -webkit-animation-duration: 200ms;
-  animation-duration: 200ms;
 }
 
 .emotion-2 .MuiTouchRipple-child {
@@ -827,6 +949,29 @@ exports[`DialogContext > open/close > 3.closed 1`] = `
 
 .emotion-2 .MuiTouchRipple-childLeaving {
   opacity: 0;
+}
+
+.emotion-2 .MuiTouchRipple-childPulsate {
+  position: absolute;
+  left: 0px;
+  top: 0;
+}
+
+.emotion-2.MuiTouchRipple-rippleVisible {
+  -webkit-animation-name: animation-0;
+  animation-name: animation-0;
+  -webkit-animation-duration: 550ms;
+  animation-duration: 550ms;
+  -webkit-animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.emotion-2.MuiTouchRipple-ripplePulsate {
+  -webkit-animation-duration: 200ms;
+  animation-duration: 200ms;
+}
+
+.emotion-2 .MuiTouchRipple-childLeaving {
   -webkit-animation-name: animation-1;
   animation-name: animation-1;
   -webkit-animation-duration: 550ms;
@@ -836,9 +981,6 @@ exports[`DialogContext > open/close > 3.closed 1`] = `
 }
 
 .emotion-2 .MuiTouchRipple-childPulsate {
-  position: absolute;
-  left: 0px;
-  top: 0;
   -webkit-animation-name: animation-2;
   animation-name: animation-2;
   -webkit-animation-duration: 2500ms;
@@ -856,7 +998,7 @@ exports[`DialogContext > open/close > 3.closed 1`] = `
 >
   <div>
     <button
-      class="MuiButtonBase-root Mui-focusVisible MuiButton-root MuiButton-text MuiButton-textPrimary MuiButton-sizeMedium MuiButton-textSizeMedium MuiButton-colorPrimary emotion-0"
+      class="MuiButtonBase-root Mui-focusVisible MuiButton-root MuiButton-text MuiButton-sizeMedium MuiButton-colorPrimary emotion-0"
       tabindex="0"
       type="button"
     >
@@ -872,17 +1014,42 @@ exports[`DialogContext > open/close > 3.closed 1`] = `
             class="MuiTouchRipple-child MuiTouchRipple-childPulsate"
           />
         </span>
+        <span
+          class="emotion-2 MuiTouchRipple-ripple MuiTouchRipple-rippleVisible"
+          style="width: 2.82843px; height: 2.82843px; top: -1.41421px; left: -1.41421px;"
+        >
+          <span
+            class="MuiTouchRipple-child MuiTouchRipple-childLeaving"
+          />
+        </span>
+        <span
+          class="emotion-2 MuiTouchRipple-ripple MuiTouchRipple-rippleVisible MuiTouchRipple-ripplePulsate"
+          style="width: 1px; height: 1px; top: -0.5px; left: -0.5px;"
+        >
+          <span
+            class="MuiTouchRipple-child MuiTouchRipple-childLeaving MuiTouchRipple-childPulsate"
+          />
+        </span>
       </span>
     </button>
     <button
-      class="MuiButtonBase-root MuiButton-root MuiButton-text MuiButton-textPrimary MuiButton-sizeMedium MuiButton-textSizeMedium MuiButton-colorPrimary emotion-0"
+      class="MuiButtonBase-root MuiButton-root MuiButton-text MuiButton-sizeMedium MuiButton-colorPrimary emotion-0"
       tabindex="0"
       type="button"
     >
       close
       <span
         class="MuiTouchRipple-root emotion-1"
-      />
+      >
+        <span
+          class="emotion-2 MuiTouchRipple-ripple MuiTouchRipple-rippleVisible"
+          style="width: 2.82843px; height: 2.82843px; top: -1.41421px; left: -1.41421px;"
+        >
+          <span
+            class="MuiTouchRipple-child MuiTouchRipple-childLeaving"
+          />
+        </span>
+      </span>
     </button>
   </div>
 </body>

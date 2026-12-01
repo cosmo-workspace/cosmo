@@ -34,6 +34,13 @@ exports[`NameAvatar > NameAvatar 1`] = `
   background-color: #bdbdbd;
 }
 
+@media (forced-colors: active) {
+  .emotion-0 {
+    box-sizing: border-box;
+    border: 1px solid ButtonBorder;
+  }
+}
+
 .emotion-1 {
   -webkit-user-select: none;
   -moz-user-select: none;
@@ -104,6 +111,13 @@ exports[`NameAvatar > NameAvatar name 1`] = `
   background-color: #6949a7;
 }
 
+@media (forced-colors: active) {
+  .emotion-0 {
+    box-sizing: border-box;
+    border: 1px solid ButtonBorder;
+  }
+}
+
 .emotion-1 {
   margin: 0;
   font-family: "Roboto","Helvetica","Arial",sans-serif;
@@ -159,6 +173,13 @@ exports[`NameAvatar > NameAvatar name dark 1`] = `
   color: #121212;
   background-color: #757575;
   background-color: #6949a7;
+}
+
+@media (forced-colors: active) {
+  .emotion-0 {
+    box-sizing: border-box;
+    border: 1px solid ButtonBorder;
+  }
 }
 
 .emotion-1 {

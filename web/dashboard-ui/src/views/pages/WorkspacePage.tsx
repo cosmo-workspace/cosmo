@@ -6,7 +6,7 @@ import {
   ContentCopy,
   DeleteTwoTone,
   EditTwoTone,
-  ErrorOutline,
+  ErrorOutlineOutlined,
   ExpandLessTwoTone,
   ExpandMoreTwoTone,
   InfoOutlined,
@@ -133,7 +133,7 @@ const StatusChip: React.FC<{ ws: WorkspaceWrapper }> = ({ ws }) => {
         <Chip
           variant="outlined"
           size="small"
-          icon={<ErrorOutline />}
+          icon={<ErrorOutlineOutlined />}
           color="error"
           label={statusLabel}
         />
@@ -301,7 +301,7 @@ const UserSelect: React.FC = () => {
           >
             <Stack>
               <Typography>{user.name}</Typography>
-              <Typography color="gray" fontSize="small">
+              <Typography color="gray" sx={{ fontSize: "small" }}>
                 {user.displayName}
               </Typography>
             </Stack>
@@ -533,14 +533,14 @@ const WorkspaceItem: React.FC<{
             !readonly && wsInfoDialogDispatch(true, { ws: ws });
           }}
           title={
-            <Box display="flex" alignItems="center">
+            <Box sx={{ display: "flex", alignItems: "center" }}>
               {ws.status && ws.status.mainUrl && !readonly ? (
                 <Link
                   variant="h6"
                   target="_blank"
                   href={ws.status.mainUrl}
                   onClick={(e: any) => e.stopPropagation()}
-                  mr={2}
+                  sx={{ mr: 2 }}
                 >
                   {ws.name}{" "}
                   <OpenInNewTwoTone
@@ -549,7 +549,7 @@ const WorkspaceItem: React.FC<{
                   />
                 </Link>
               ) : (
-                <Typography variant="h6" mr={2}>
+                <Typography variant="h6" sx={{ mr: 2 }}>
                   {ws.name}
                 </Typography>
               )}
@@ -569,7 +569,7 @@ const WorkspaceItem: React.FC<{
           }
           subheader={ws.spec && ws.spec.template}
           action={
-            <Stack direction="row" spacing={2} alignItems="center">
+            <Stack direction="row" spacing={2} sx={{ alignItems: "center" }}>
               <Badge
                 variant="dot"
                 color="error"
@@ -592,7 +592,7 @@ const WorkspaceItem: React.FC<{
           >
             <Grid size={12}>
               <Stack direction="row">
-                <Box display="flex" alignItems="center">
+                <Box sx={{ display: "flex", alignItems: "center" }}>
                   <IconButton
                     onClick={() => setNetworkRuleExpanded(!networkRuleExpanded)}
                   >
@@ -605,7 +605,7 @@ const WorkspaceItem: React.FC<{
                   <Typography variant="body2">Network Rules</Typography>
                 </Box>
                 {!sharedWorkspace && (
-                  <Box display="flex" alignItems="center">
+                  <Box sx={{ display: "flex", alignItems: "center" }}>
                     <IconButton
                       onClick={() => setEventExpanded(!eventExpanded)}
                     >
@@ -702,7 +702,7 @@ const WorkspaceList: React.FC = () => {
   return (
     <>
       <Paper sx={{ minWidth: 320, maxWidth: 1200, mb: 1, px: 2, py: 1 }}>
-        <Stack direction="row" alignItems="center" spacing={2}>
+        <Stack direction="row" spacing={2} sx={{ alignItems: "center" }}>
           <SearchTextField
             search={search}
             setSearch={setSearch}
@@ -827,8 +827,8 @@ const WorkspaceList: React.FC = () => {
                 expandState.currentState === undefined
                   ? undefined
                   : expandState.currentState
-                  ? { networkRule: true, event: false }
-                  : { networkRule: false, event: false }
+                    ? { networkRule: true, event: false }
+                    : { networkRule: false, event: false }
               }
             />
           ))}

@@ -105,8 +105,8 @@ export const RoleChangeDialog: React.FC<{
             />
             <Typography
               color="text.secondary"
-              display="block"
               variant="caption"
+              sx={{ display: "block" }}
             >
               Roles
             </Typography>
@@ -128,7 +128,7 @@ export const RoleChangeDialog: React.FC<{
                 {errors.roles?.root?.message}
               </FormHelperText>
             )}
-            <Box display="flex" alignItems="center">
+            <Box sx={{ display: "flex", alignItems: "center" }}>
               <Typography color="text.secondary" variant="caption">
                 Add Custom Role
               </Typography>
@@ -143,33 +143,35 @@ export const RoleChangeDialog: React.FC<{
               <TextField
                 label="Custom Role"
                 {...register(`customRole`)}
-                InputProps={{
-                  endAdornment: (
-                    <IconButton
-                      size="small"
-                      onClick={() => {
-                        if (!getValues(`customRole`)) return;
-                        if (
-                          fields
-                            .map((v) => v.name)
-                            .includes(getValues(`customRole`))
-                        ) {
-                          setError(`customRole`, {
-                            message: "Role already exists",
+                slotProps={{
+                  input: {
+                    endAdornment: (
+                      <IconButton
+                        size="small"
+                        onClick={() => {
+                          if (!getValues(`customRole`)) return;
+                          if (
+                            fields
+                              .map((v) => v.name)
+                              .includes(getValues(`customRole`))
+                          ) {
+                            setError(`customRole`, {
+                              message: "Role already exists",
+                            });
+                            return;
+                          }
+                          append({
+                            name: getValues(`customRole`),
+                            enabled: true,
                           });
-                          return;
-                        }
-                        append({
-                          name: getValues(`customRole`),
-                          enabled: true,
-                        });
-                        setValue(`customRole`, "");
-                        setError(`customRole`, {});
-                      }}
-                    >
-                      <Add />
-                    </IconButton>
-                  ),
+                          setValue(`customRole`, "");
+                          setError(`customRole`, {});
+                        }}
+                      >
+                        <Add />
+                      </IconButton>
+                    ),
+                  },
                 }}
               />
             )}

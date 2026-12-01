@@ -286,12 +286,14 @@ export const WorkspaceCreateDialog: React.FC<{ onClose: () => void }> = ({
                 (errors.wsName && errors.wsName.message) ||
                 'Lowercase Alphanumeric or in ["-", "_"]'
               }
-              InputProps={{
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <WebTwoTone />
-                  </InputAdornment>
-                ),
+              slotProps={{
+                input: {
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <WebTwoTone />
+                    </InputAdornment>
+                  ),
+                },
               }}
             />
             <TextField

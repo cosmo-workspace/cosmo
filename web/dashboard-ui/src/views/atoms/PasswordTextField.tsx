@@ -17,30 +17,32 @@ export const PasswordTextField: React.FC<TextFieldProps> = ({
     <TextField
       {...props}
       type={isPassShow ? "text" : "password"}
-      InputProps={{
-        startAdornment: (
-          <InputAdornment position="start">
-            <VpnKey />
-          </InputAdornment>
-        ),
-        endAdornment: (
-          <InputAdornment position="end">
-            <IconButton
-              tabIndex={-1}
-              onPointerDown={() => {
-                setIsPassShow(true);
-              }}
-              onPointerUp={() => {
-                setIsPassShow(false);
-              }}
-              onPointerOut={() => {
-                setIsPassShow(false);
-              }}
-            >
-              {isPassShow ? <Visibility /> : <VisibilityOff />}
-            </IconButton>
-          </InputAdornment>
-        ),
+      slotProps={{
+        input: {
+          startAdornment: (
+            <InputAdornment position="start">
+              <VpnKey />
+            </InputAdornment>
+          ),
+          endAdornment: (
+            <InputAdornment position="end">
+              <IconButton
+                tabIndex={-1}
+                onPointerDown={() => {
+                  setIsPassShow(true);
+                }}
+                onPointerUp={() => {
+                  setIsPassShow(false);
+                }}
+                onPointerOut={() => {
+                  setIsPassShow(false);
+                }}
+              >
+                {isPassShow ? <Visibility /> : <VisibilityOff />}
+              </IconButton>
+            </InputAdornment>
+          ),
+        },
       }}
     />
   );

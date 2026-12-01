@@ -45,18 +45,20 @@ export const PasswordDialog: React.FC<{ onClose: () => void; user: User }> = ({
             fullWidth
             value={user.defaultPassword}
             startAdornmentIcon={<VpnKey />}
-            InputProps={{
-              endAdornment: (
-                <InputAdornment position="end">
-                  <IconButton
-                    onClick={() => {
-                      onCopy(user.defaultPassword!);
-                    }}
-                  >
-                    <ContentCopy />
-                  </IconButton>
-                </InputAdornment>
-              ),
+            slotProps={{
+              input: {
+                endAdornment: (
+                  <InputAdornment position="end">
+                    <IconButton
+                      onClick={() => {
+                        onCopy(user.defaultPassword!);
+                      }}
+                    >
+                      <ContentCopy />
+                    </IconButton>
+                  </InputAdornment>
+                ),
+              },
             }}
           />
         </Stack>

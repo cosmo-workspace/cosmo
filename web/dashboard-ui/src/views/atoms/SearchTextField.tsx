@@ -15,36 +15,37 @@ export const SearchTextField: React.FC<
 > = ({ search, setSearch, ...props }) => {
   return (
     <TextField
-      InputProps={
-        search !== ""
-          ? {
-              startAdornment: (
-                <InputAdornment position="start">
-                  <SearchTwoTone />
-                </InputAdornment>
-              ),
-              endAdornment: (
-                <InputAdornment position="end">
-                  <IconButton
-                    size="small"
-                    tabIndex={-1}
-                    onClick={() => {
-                      setSearch("");
-                    }}
-                  >
-                    <Clear />
-                  </IconButton>
-                </InputAdornment>
-              ),
-            }
-          : {
-              startAdornment: (
-                <InputAdornment position="start">
-                  <SearchTwoTone />
-                </InputAdornment>
-              ),
-            }
-      }
+      slotProps={{
+        input:
+          search !== ""
+            ? {
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <SearchTwoTone />
+                  </InputAdornment>
+                ),
+                endAdornment: (
+                  <InputAdornment position="end">
+                    <IconButton
+                      size="small"
+                      tabIndex={-1}
+                      onClick={() => {
+                        setSearch("");
+                      }}
+                    >
+                      <Clear />
+                    </IconButton>
+                  </InputAdornment>
+                ),
+              }
+            : {
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <SearchTwoTone />
+                  </InputAdornment>
+                ),
+              },
+      }}
       placeholder="Search"
       size="small"
       value={search}

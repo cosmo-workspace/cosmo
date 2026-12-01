@@ -3,10 +3,18 @@
 exports[`AuthRoute > normal dark 1`] = `
 {
   "alpha": [Function],
+  "applyFocusVisible": [Function],
   "applyStyles": [Function],
   "breakpoints": {
     "between": [Function],
     "down": [Function],
+    "internal_mediaKeys": [
+      "@media (min-width:0px)",
+      "@media (min-width:600px)",
+      "@media (min-width:900px)",
+      "@media (min-width:1200px)",
+      "@media (min-width:1536px)",
+    ],
     "keys": [
       "xs",
       "sm",
@@ -41,6 +49,7 @@ exports[`AuthRoute > normal dark 1`] = `
   "containerQueries": [Function],
   "darken": [Function],
   "direction": "ltr",
+  "internal_cache": {},
   "lighten": [Function],
   "mixins": {
     "toolbar": {
@@ -54,6 +63,9 @@ exports[`AuthRoute > normal dark 1`] = `
       },
       "minHeight": 56,
     },
+  },
+  "motion": {
+    "reducedMotion": "never",
   },
   "palette": {
     "action": {
@@ -623,10 +635,18 @@ exports[`AuthRoute > normal dark 1`] = `
 exports[`AuthRoute > normal light 1`] = `
 {
   "alpha": [Function],
+  "applyFocusVisible": [Function],
   "applyStyles": [Function],
   "breakpoints": {
     "between": [Function],
     "down": [Function],
+    "internal_mediaKeys": [
+      "@media (min-width:0px)",
+      "@media (min-width:600px)",
+      "@media (min-width:900px)",
+      "@media (min-width:1200px)",
+      "@media (min-width:1536px)",
+    ],
     "keys": [
       "xs",
       "sm",
@@ -661,6 +681,7 @@ exports[`AuthRoute > normal light 1`] = `
   "containerQueries": [Function],
   "darken": [Function],
   "direction": "ltr",
+  "internal_cache": {},
   "lighten": [Function],
   "mixins": {
     "toolbar": {
@@ -674,6 +695,9 @@ exports[`AuthRoute > normal light 1`] = `
       },
       "minHeight": 56,
     },
+  },
+  "motion": {
+    "reducedMotion": "never",
   },
   "palette": {
     "action": {

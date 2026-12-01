@@ -176,8 +176,8 @@ export const NetworkRuleUpsertDialog: React.FC<{
             />
             <Typography
               color="text.secondary"
-              display="block"
               variant="caption"
+              sx={{ display: "block" }}
             >
               HTTP Options
               <IconButton
@@ -273,7 +273,7 @@ export const NetworkRuleUpsertDialog: React.FC<{
             </FormControl>
             {openAllowedUsers && (
               <Stack>
-                <Box display="flex" alignItems="center">
+                <Box sx={{ display: "flex", alignItems: "center" }}>
                   <Typography color="text.secondary" variant="caption">
                     Allowed users
                   </Typography>
@@ -286,8 +286,8 @@ export const NetworkRuleUpsertDialog: React.FC<{
                     {openInputAllowedUser ? <ExpandLess /> : <Add />}
                   </IconButton>
                 </Box>
-                <Stack alignItems="center" mb={1}>
-                  <Grid container justifyContent="center" sx={{ width: 300 }}>
+                <Stack sx={{ alignItems: "center", mb: 1 }}>
+                  <Grid container sx={{ justifyContent: "center", width: 300 }}>
                     {fields.map((v, i) => (
                       <Grid key={i}>
                         <Chip
@@ -306,25 +306,27 @@ export const NetworkRuleUpsertDialog: React.FC<{
                   <TextField
                     label="User name"
                     {...register(`inputAllowedUser`)}
-                    InputProps={{
-                      endAdornment: (
-                        <IconButton
-                          size="small"
-                          onClick={() => {
-                            if (!getValues(`inputAllowedUser`)) return;
-                            if (
-                              fields
-                                .map((v) => v.name)
-                                .includes(getValues(`inputAllowedUser`))
-                            )
-                              return;
-                            append({ name: getValues(`inputAllowedUser`) });
-                            setValue(`inputAllowedUser`, "");
-                          }}
-                        >
-                          <Add />
-                        </IconButton>
-                      ),
+                    slotProps={{
+                      input: {
+                        endAdornment: (
+                          <IconButton
+                            size="small"
+                            onClick={() => {
+                              if (!getValues(`inputAllowedUser`)) return;
+                              if (
+                                fields
+                                  .map((v) => v.name)
+                                  .includes(getValues(`inputAllowedUser`))
+                              )
+                                return;
+                              append({ name: getValues(`inputAllowedUser`) });
+                              setValue(`inputAllowedUser`, "");
+                            }}
+                          >
+                            <Add />
+                          </IconButton>
+                        ),
+                      },
                     }}
                   />
                 )}

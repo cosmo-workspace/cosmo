@@ -80,7 +80,7 @@ const UserSelect: React.FC = () => {
           >
             <Stack>
               <Typography>{user.name}</Typography>
-              <Typography color="gray" fontSize="small">
+              <Typography color="gray" sx={{ fontSize: "small" }}>
                 {" "}
                 {user.displayName}
               </Typography>
@@ -106,7 +106,7 @@ const EventList: React.FC = () => {
   return (
     <>
       <Paper sx={{ minWidth: 320, maxWidth: 1200, mb: 1, px: 2, py: 1 }}>
-        <Stack direction="row" alignItems="center" spacing={2}>
+        <Stack direction="row" spacing={2} sx={{ alignItems: "center" }}>
           <SearchTextField search={search} setSearch={setSearch} />
           <Box sx={{ flexGrow: 1 }} />
           {isAdmin && <UserSelect />}
