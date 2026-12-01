@@ -14,6 +14,7 @@ import (
 	"reflect"
 	"time"
 
+	"github.com/go-webauthn/webauthn/protocol"
 	"github.com/go-webauthn/webauthn/webauthn"
 	"github.com/spf13/cobra"
 	traefikv1alpha1 "github.com/traefik/traefik/v3/pkg/provider/kubernetes/crd/traefikio/v1alpha1"
@@ -247,7 +248,12 @@ func (o *options) RunE(cmd *cobra.Command, args []string) error {
 		RPDisplayName: "COSMO Dashboard",
 		RPID:          o.CookieDomain,
 		RPOrigins:     []string{fmt.Sprintf("https://dashboard.%s", o.CookieDomain), fmt.Sprintf("%s://%s", u.Scheme, u.Host)},
-		Debug:         true,
+		// the defaults of go-webauthn up to v0.10, which it no longer sets
+		AuthenticatorSelection: protocol.AuthenticatorSelection{
+			RequireResidentKey: protocol.ResidentKeyNotRequired(),
+			UserVerification:   protocol.VerificationPreferred,
+		},
+		Debug: true,
 	}
 
 	wa, err := webauthn.New(wconfig)

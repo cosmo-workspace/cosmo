@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/go-webauthn/webauthn/protocol"
 	"github.com/go-webauthn/webauthn/webauthn"
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
@@ -164,9 +165,13 @@ var _ = BeforeSuite(func() {
 
 	wconfig := &webauthn.Config{
 		RPDisplayName: "COSMO Dashboard",
-		RPID:          "localhost:8888",
+		RPID:          "localhost", // a domain without the port
 		RPOrigins:     []string{"http://localhost:8888"},
-		Debug:         true,
+		AuthenticatorSelection: protocol.AuthenticatorSelection{
+			RequireResidentKey: protocol.ResidentKeyNotRequired(),
+			UserVerification:   protocol.VerificationPreferred,
+		},
+		Debug: true,
 	}
 	wa, err := webauthn.New(wconfig)
 	Expect(err).NotTo(HaveOccurred())
