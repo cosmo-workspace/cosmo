@@ -9,8 +9,10 @@ metadata:
   labels:
     app.kubernetes.io/name: traefik
     app.kubernetes.io/instance: chartsnap-cosmo-system
-    helm.sh/chart: traefik-28.0.0
+    app.kubernetes.io/version: "v3.8.0"
+    helm.sh/chart: traefik-43.0.0
     app.kubernetes.io/managed-by: Helm
+automountServiceAccountToken: false
 ---
 # Source: cosmo/templates/controller-manager/roles.yaml
 apiVersion: v1
@@ -86,28 +88,33 @@ metadata:
   labels:
     app.kubernetes.io/name: traefik
     app.kubernetes.io/instance: chartsnap-cosmo-system
-    helm.sh/chart: traefik-28.0.0
+    app.kubernetes.io/version: "v3.8.0"
+    helm.sh/chart: traefik-43.0.0
     app.kubernetes.io/managed-by: Helm
 rules:
 - apiGroups:
-  - extensions
-  - networking.k8s.io
+  - ""
   resources:
-  - ingressclasses
-  - ingresses
+  - configmaps
+  - nodes
+  - services
   verbs:
   - get
+  - list
+  - watch
+- apiGroups:
+  - discovery.k8s.io
+  resources:
+  - endpointslices
+  verbs:
   - list
   - watch
 - apiGroups:
   - ""
   resources:
-  - services
-  - endpoints
+  - pods
   verbs:
   - get
-  - list
-  - watch
 - apiGroups:
   - ""
   resources:
@@ -120,9 +127,26 @@ rules:
   - extensions
   - networking.k8s.io
   resources:
+  - ingressclasses
+  - ingresses
+  verbs:
+  - get
+  - list
+  - watch
+- apiGroups:
+  - extensions
+  - networking.k8s.io
+  resources:
   - ingresses/status
   verbs:
   - update
+- apiGroups:
+  - ""
+  resources:
+  - namespaces
+  verbs:
+  - list
+  - watch
 - apiGroups:
   - traefik.io
   resources:
@@ -131,11 +155,11 @@ rules:
   - ingressrouteudps
   - middlewares
   - middlewaretcps
+  - serverstransports
+  - serverstransporttcps
   - tlsoptions
   - tlsstores
   - traefikservices
-  - serverstransports
-  - serverstransporttcps
   verbs:
   - get
   - list
@@ -299,7 +323,8 @@ metadata:
   labels:
     app.kubernetes.io/name: traefik
     app.kubernetes.io/instance: chartsnap-cosmo-system
-    helm.sh/chart: traefik-28.0.0
+    app.kubernetes.io/version: "v3.8.0"
+    helm.sh/chart: traefik-43.0.0
     app.kubernetes.io/managed-by: Helm
 roleRef:
   apiGroup: rbac.authorization.k8s.io
@@ -445,7 +470,8 @@ metadata:
   labels:
     app.kubernetes.io/name: traefik
     app.kubernetes.io/instance: chartsnap-cosmo-system
-    helm.sh/chart: traefik-28.0.0
+    app.kubernetes.io/version: "v3.8.0"
+    helm.sh/chart: traefik-43.0.0
     app.kubernetes.io/managed-by: Helm
 spec:
   type: LoadBalancer
@@ -454,11 +480,11 @@ spec:
     app.kubernetes.io/instance: chartsnap-cosmo-system
   ports:
   - port: 80
-    name: "web"
+    name: web
     targetPort: web
     protocol: TCP
   - port: 443
-    name: "websecure"
+    name: websecure
     targetPort: websecure
     protocol: TCP
 ---
@@ -544,7 +570,8 @@ metadata:
   labels:
     app.kubernetes.io/name: traefik
     app.kubernetes.io/instance: chartsnap-cosmo-system
-    helm.sh/chart: traefik-28.0.0
+    app.kubernetes.io/version: "v3.8.0"
+    helm.sh/chart: traefik-43.0.0
     app.kubernetes.io/managed-by: Helm
 spec:
   replicas: 1
@@ -553,25 +580,114 @@ spec:
       app.kubernetes.io/name: traefik
       app.kubernetes.io/instance: chartsnap-cosmo-system
   strategy:
-    rollingUpdate:
-      maxSurge: 1
-      maxUnavailable: 0
     type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
   minReadySeconds: 0
   template:
     metadata:
       annotations:
-        prometheus.io/scrape: "true"
-        prometheus.io/path: "/metrics"
+        prometheus.io/path: /metrics
         prometheus.io/port: "9100"
+        prometheus.io/scrape: "true"
       labels:
-        app.kubernetes.io/name: traefik
         app.kubernetes.io/instance: chartsnap-cosmo-system
-        helm.sh/chart: traefik-28.0.0
         app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/name: traefik
+        app.kubernetes.io/version: v3.8.0
     spec:
-      serviceAccountName: chartsnap-traefik
-      terminationGracePeriodSeconds: 60
+      automountServiceAccountToken: true
+      containers:
+      - args:
+        - --global.sendAnonymousUsage
+        - --entryPoints.metrics.address=:9100/tcp
+        - --entryPoints.traefik.address=:8080/tcp
+        - --entryPoints.web.address=:8000/tcp
+        - --entryPoints.websecure.address=:8443/tcp
+        - --api.dashboard=true
+        - --ping=true
+        - --metrics.prometheus=true
+        - --metrics.prometheus.entrypoint=metrics
+        - --providers.kubernetescrd
+        - --providers.kubernetescrd.allowCrossNamespace=true
+        - --providers.kubernetescrd.allowEmptyServices=false
+        - --providers.kubernetesingress
+        - --providers.kubernetesingress.allowEmptyServices=false
+        - --providers.kubernetesingress.ingressendpoint.publishedservice=cosmo-system/chartsnap-traefik
+        - --entryPoints.web.transport.lifeCycle.requestAcceptGraceTimeout=5s
+        - --entryPoints.websecure.http.tls=true
+        - --entryPoints.websecure.transport.lifeCycle.requestAcceptGraceTimeout=5s
+        - --log.level=INFO
+        - --experimental.localPlugins.cosmoauth.modulename=github.com/cosmo-workspace/cosmoauth
+        - --serversTransport.insecureSkipVerify=true
+        env:
+        - name: POD_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.name
+        - name: POD_NAMESPACE
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.namespace
+        - name: USER
+          value: traefik
+        envFrom:
+        - secretRef:
+            name: cosmo-auth-env
+        image: docker.io/traefik:v3.8.0
+        imagePullPolicy: IfNotPresent
+        lifecycle: null
+        livenessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: /ping
+            port: 8080
+            scheme: HTTP
+          initialDelaySeconds: 2
+          periodSeconds: 10
+          successThreshold: 1
+          timeoutSeconds: 2
+        name: chartsnap-traefik
+        ports:
+        - containerPort: 9100
+          name: metrics
+          protocol: TCP
+        - containerPort: 8080
+          name: traefik
+          protocol: TCP
+        - containerPort: 8000
+          name: web
+          protocol: TCP
+        - containerPort: 8443
+          name: websecure
+          protocol: TCP
+        readinessProbe:
+          failureThreshold: 1
+          httpGet:
+            path: /ping
+            port: 8080
+            scheme: HTTP
+          initialDelaySeconds: 2
+          periodSeconds: 10
+          successThreshold: 1
+          timeoutSeconds: 2
+        resources: null
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          readOnlyRootFilesystem: true
+        volumeMounts:
+        - mountPath: /data
+          name: data
+        - mountPath: /tmp
+          name: tmp
+        - mountPath: /plugins-local
+          name: local-plugins
+        - mountPath: /plugins-storage
+          name: plugins
       hostNetwork: false
       initContainers:
       - args:
@@ -588,104 +704,23 @@ spec:
         volumeMounts:
         - mountPath: /local-plugins
           name: local-plugins
-      containers:
-      - image: docker.io/traefik:v3.0.0
-        imagePullPolicy: IfNotPresent
-        name: chartsnap-traefik
-        resources:
-        readinessProbe:
-          httpGet:
-            path: /ping
-            port: 9000
-            scheme: HTTP
-          failureThreshold: 1
-          initialDelaySeconds: 2
-          periodSeconds: 10
-          successThreshold: 1
-          timeoutSeconds: 2
-        livenessProbe:
-          httpGet:
-            path: /ping
-            port: 9000
-            scheme: HTTP
-          failureThreshold: 3
-          initialDelaySeconds: 2
-          periodSeconds: 10
-          successThreshold: 1
-          timeoutSeconds: 2
-        lifecycle:
-        ports:
-        - name: "metrics"
-          containerPort: 9100
-          protocol: "TCP"
-        - name: "traefik"
-          containerPort: 9000
-          protocol: "TCP"
-        - name: "web"
-          containerPort: 8000
-          protocol: "TCP"
-        - name: "websecure"
-          containerPort: 8443
-          protocol: "TCP"
-        securityContext:
-          allowPrivilegeEscalation: false
-          capabilities:
-            drop:
-            - ALL
-          readOnlyRootFilesystem: true
-        volumeMounts:
-        - name: data
-          mountPath: /data
-        - name: tmp
-          mountPath: /tmp
-        - mountPath: /plugins-local
-          name: local-plugins
-        - mountPath: /plugins-storage
-          name: plugins
-        args:
-        - "--global.sendanonymoususage"
-        - "--serversTransport.insecureSkipVerify=true"
-        - "--entryPoints.metrics.address=:9100/tcp"
-        - "--entryPoints.traefik.address=:9000/tcp"
-        - "--entryPoints.web.address=:8000/tcp"
-        - "--entryPoints.websecure.address=:8443/tcp"
-        - "--api.dashboard=true"
-        - "--ping=true"
-        - "--metrics.prometheus=true"
-        - "--metrics.prometheus.entrypoint=metrics"
-        - "--providers.kubernetescrd"
-        - "--providers.kubernetescrd.allowCrossNamespace=true"
-        - "--providers.kubernetesingress"
-        - "--providers.kubernetesingress.ingressendpoint.publishedservice=cosmo-system/chartsnap-traefik"
-        - "--entryPoints.websecure.http.tls=true"
-        - "--log.level=INFO"
-        - "--experimental.localPlugins.cosmoauth.modulename=github.com/cosmo-workspace/cosmoauth"
-        env:
-        - name: POD_NAME
-          valueFrom:
-            fieldRef:
-              fieldPath: metadata.name
-        - name: POD_NAMESPACE
-          valueFrom:
-            fieldRef:
-              fieldPath: metadata.namespace
-        envFrom:
-        - secretRef:
-            name: cosmo-auth-env
+      securityContext:
+        runAsGroup: 65532
+        runAsNonRoot: true
+        runAsUser: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      serviceAccountName: chartsnap-traefik
+      terminationGracePeriodSeconds: 60
       volumes:
-      - name: data
-        emptyDir: {}
-      - name: tmp
-        emptyDir: {}
+      - emptyDir: {}
+        name: data
+      - emptyDir: {}
+        name: tmp
       - emptyDir: {}
         name: local-plugins
       - emptyDir: {}
         name: plugins
-      securityContext:
-        fsGroupChangePolicy: OnRootMismatch
-        runAsGroup: 65532
-        runAsNonRoot: true
-        runAsUser: 65532
 ---
 # Source: cosmo/templates/controller-manager/manager.yaml
 apiVersion: apps/v1
@@ -876,7 +911,8 @@ metadata:
   labels:
     app.kubernetes.io/name: traefik
     app.kubernetes.io/instance: chartsnap-cosmo-system
-    helm.sh/chart: traefik-28.0.0
+    app.kubernetes.io/version: "v3.8.0"
+    helm.sh/chart: traefik-43.0.0
     app.kubernetes.io/managed-by: Helm
   name: chartsnap-traefik
 spec:
@@ -924,27 +960,6 @@ spec:
     kind: Issuer
     name: cosmo-selfsigned-issuer
   secretName: dashboard-server-cert
----
-# Source: cosmo/charts/traefik/templates/dashboard-ingressroute.yaml
-apiVersion: traefik.io/v1alpha1
-kind: IngressRoute
-metadata:
-  name: chartsnap-traefik-dashboard
-  namespace: cosmo-system
-  labels:
-    app.kubernetes.io/name: traefik
-    app.kubernetes.io/instance: chartsnap-cosmo-system
-    helm.sh/chart: traefik-28.0.0
-    app.kubernetes.io/managed-by: Helm
-spec:
-  entryPoints:
-  - traefik
-  routes:
-  - match: PathPrefix(`/dashboard`) || PathPrefix(`/api`)
-    kind: Rule
-    services:
-    - name: api@internal
-      kind: TraefikService
 ---
 # Source: cosmo/templates/dashboard/ingressroute.yaml
 apiVersion: traefik.io/v1alpha1

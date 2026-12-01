@@ -255,7 +255,7 @@ traefik:
 
   # ---------- DO NOT EDIT BELOW EXCEPT UNUSUAL USECASE ----------
   # Enable plugins
-  # local plugin is not supported by this options on 28.0.0
+  # local plugin was not supported by this options on the chart 28.0.0 (experimental.localPlugins of later charts is not used yet)
   # so add configs manually via additionalVolumes, additionalVolumeMounts and additionalArguments
   # experimental:
   #   plugins:
@@ -290,6 +290,8 @@ traefik:
   # Load cosmo-auth plugin
   additionalArguments:
     - "--experimental.localPlugins.cosmoauth.modulename=github.com/cosmo-workspace/cosmoauth"
+    # use self signed certificates for backend services
+    - "--serversTransport.insecureSkipVerify=true"
   envFrom:
     - secretRef:
         name: cosmo-auth-env
@@ -298,12 +300,13 @@ traefik:
   providers:
     kubernetesCRD:
       allowCrossNamespace: true
+      # remove the route of a service without endpoints (a stopped workspace), as Traefik does by default (404)
+      allowEmptyServices: false
 
     kubernetesIngress:
       publishedService:
         enabled: true
+      allowEmptyServices: false
 
-  # use self signed certificates for backend services
-  globalArguments:
-    - "--global.sendanonymoususage"
-    - "--serversTransport.insecureSkipVerify=true"
+  global:
+    sendAnonymousUsage: true
