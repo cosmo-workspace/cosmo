@@ -598,6 +598,7 @@ exports[`AuthRoute > normal dark 1`] = `
       "themeKey": "zIndex",
     },
   },
+  "vars": null,
   "zIndex": {
     "appBar": 1100,
     "drawer": 1200,
@@ -1208,6 +1209,7 @@ exports[`AuthRoute > normal light 1`] = `
       "themeKey": "zIndex",
     },
   },
+  "vars": null,
   "zIndex": {
     "appBar": 1100,
     "drawer": 1200,
