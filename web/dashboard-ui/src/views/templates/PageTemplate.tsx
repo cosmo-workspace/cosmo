@@ -38,7 +38,7 @@ import {
   colors,
 } from "@mui/material";
 import MuiAppBar, { AppBarProps } from "@mui/material/AppBar";
-import { experimentalStyled as styled } from "@mui/material/styles";
+import { styled } from "@mui/material/styles";
 import React, { useEffect } from "react";
 import { ErrorBoundary } from "react-error-boundary";
 import { Link as RouterLink } from "react-router-dom";
@@ -155,7 +155,7 @@ export const PageTemplate: React.FC<
             onClick={(e) => setMenuAnchorEl(e.currentTarget)}
             sx={{ mr: 2 }}
           >
-            <MenuIcon />
+            <MenuIcon data-testid="MenuIcon" />
           </IconButton>
           <Menu
             id="basic-menu"
@@ -196,7 +196,7 @@ export const PageTemplate: React.FC<
               >
                 <MenuItem>
                   <ListItemIcon>
-                    <Notifications />
+                    <Notifications data-testid="NotificationsIcon" />
                   </ListItemIcon>
                   <ListItemText primary="Events" />
                 </MenuItem>
@@ -250,7 +250,7 @@ export const PageTemplate: React.FC<
                 variant="dot"
                 color="error"
               >
-                <Notifications />
+                <Notifications data-testid="NotificationsIcon" />
               </Badge>
             </IconButton>
             <Menu
@@ -364,7 +364,7 @@ export const PageTemplate: React.FC<
               onClick={(e) => setAnchorEl(e.currentTarget)}
               disabled={!isSignIn}
             >
-              <AccountCircle fontSize="large" />
+              <AccountCircle data-testid="AccountCircleIcon" fontSize="large" />
             </IconButton>
             <Menu
               id="basic-menu"
@@ -389,7 +389,7 @@ export const PageTemplate: React.FC<
                   {loginUser?.roles &&
                     loginUser.roles.map((v, i) => {
                       return (
-                        <Grid item key={i}>
+                        <Grid key={i}>
                           <Chip
                             color={
                               isPrivilegedRole(v)
