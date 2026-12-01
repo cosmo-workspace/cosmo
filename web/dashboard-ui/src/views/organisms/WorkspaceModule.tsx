@@ -1,4 +1,3 @@
-import useUrlState from "@ahooksjs/use-url-state";
 import {
   clone,
   create,
@@ -12,6 +11,7 @@ import { useEffect, useState } from "react";
 import { ModuleContext } from "../../components/ContextProvider";
 import { useHandleError, useLogin } from "../../components/LoginProvider";
 import { useProgress } from "../../components/ProgressProvider";
+import { useUrlState } from "../../components/useUrlState";
 import { Event } from "../../proto/gen/dashboard/v1alpha1/event_pb";
 import { Template } from "../../proto/gen/dashboard/v1alpha1/template_pb";
 import {

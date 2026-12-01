@@ -1,9 +1,9 @@
-import useUrlState from "@ahooksjs/use-url-state";
 import { create } from "@bufbuild/protobuf";
 import { useSnackbar } from "notistack";
 import { useEffect, useState } from "react";
 import { ModuleContext } from "../../components/ContextProvider";
 import { useHandleError, useLogin } from "../../components/LoginProvider";
+import { useUrlState } from "../../components/useUrlState";
 import { Event } from "../../proto/gen/dashboard/v1alpha1/event_pb";
 import { User, UserSchema } from "../../proto/gen/dashboard/v1alpha1/user_pb";
 import { useUserService } from "../../services/DashboardServices";
