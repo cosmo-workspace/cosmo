@@ -7,6 +7,7 @@ exports[`useTemplates > useTemplates getUserAddonTemplates > error 2`] = `[]`;
 exports[`useTemplates > useTemplates getUserAddonTemplates > normal 1`] = `
 [
   {
+    "$typeName": "dashboard.v1alpha1.Template",
     "description": "",
     "isClusterScope": false,
     "name": "tmpl1",
@@ -15,6 +16,7 @@ exports[`useTemplates > useTemplates getUserAddonTemplates > normal 1`] = `
     "userroles": [],
   },
   {
+    "$typeName": "dashboard.v1alpha1.Template",
     "description": "hoge",
     "isClusterScope": false,
     "isDefaultUserAddon": true,
@@ -22,10 +24,12 @@ exports[`useTemplates > useTemplates getUserAddonTemplates > normal 1`] = `
     "requiredUseraddons": [],
     "requiredVars": [
       {
+        "$typeName": "dashboard.v1alpha1.TemplateRequiredVars",
         "defaultValue": "var1Value",
         "varName": "var1",
       },
       {
+        "$typeName": "dashboard.v1alpha1.TemplateRequiredVars",
         "defaultValue": "",
         "varName": "var2",
       },
@@ -33,6 +37,7 @@ exports[`useTemplates > useTemplates getUserAddonTemplates > normal 1`] = `
     "userroles": [],
   },
   {
+    "$typeName": "dashboard.v1alpha1.Template",
     "description": "",
     "isClusterScope": false,
     "name": "tmpl3",
@@ -61,6 +66,7 @@ exports[`useUserModule > useUserModule createUser > error 2`] = `
 exports[`useUserModule > useUserModule createUser > nomal 1`] = `
 [
   {
+    "$typeName": "dashboard.v1alpha1.User",
     "addons": [],
     "authType": "",
     "defaultPassword": "",
@@ -72,6 +78,7 @@ exports[`useUserModule > useUserModule createUser > nomal 1`] = `
     "status": "",
   },
   {
+    "$typeName": "dashboard.v1alpha1.User",
     "addons": [],
     "authType": "",
     "defaultPassword": "",
@@ -81,6 +88,7 @@ exports[`useUserModule > useUserModule createUser > nomal 1`] = `
     "status": "",
   },
   {
+    "$typeName": "dashboard.v1alpha1.User",
     "addons": [],
     "authType": "",
     "defaultPassword": "",
@@ -119,6 +127,7 @@ exports[`useUserModule > useUserModule deleteUser > error 2`] = `
 exports[`useUserModule > useUserModule deleteUser > nomal 1`] = `
 [
   {
+    "$typeName": "dashboard.v1alpha1.User",
     "addons": [],
     "authType": "",
     "defaultPassword": "",
@@ -130,6 +139,7 @@ exports[`useUserModule > useUserModule deleteUser > nomal 1`] = `
     "status": "",
   },
   {
+    "$typeName": "dashboard.v1alpha1.User",
     "addons": [],
     "authType": "",
     "defaultPassword": "",
@@ -168,6 +178,7 @@ exports[`useUserModule > useUserModule getUsers > error 2`] = `
 exports[`useUserModule > useUserModule getUsers > normal 1`] = `
 [
   {
+    "$typeName": "dashboard.v1alpha1.User",
     "addons": [],
     "authType": "",
     "defaultPassword": "",
@@ -179,6 +190,7 @@ exports[`useUserModule > useUserModule getUsers > normal 1`] = `
     "status": "",
   },
   {
+    "$typeName": "dashboard.v1alpha1.User",
     "addons": [],
     "authType": "",
     "defaultPassword": "",
@@ -188,6 +200,7 @@ exports[`useUserModule > useUserModule getUsers > normal 1`] = `
     "status": "",
   },
   {
+    "$typeName": "dashboard.v1alpha1.User",
     "addons": [],
     "authType": "",
     "defaultPassword": "",
@@ -225,6 +238,7 @@ exports[`useUserModule > useUserModule updateRole > error 2`] = `
 exports[`useUserModule > useUserModule updateRole > nomal after getUsers 1`] = `
 [
   {
+    "$typeName": "dashboard.v1alpha1.User",
     "addons": [],
     "authType": "",
     "defaultPassword": "",
@@ -236,6 +250,7 @@ exports[`useUserModule > useUserModule updateRole > nomal after getUsers 1`] = `
     "status": "",
   },
   {
+    "$typeName": "dashboard.v1alpha1.User",
     "addons": [],
     "authType": "",
     "defaultPassword": "",
@@ -247,6 +262,7 @@ exports[`useUserModule > useUserModule updateRole > nomal after getUsers 1`] = `
     "status": "",
   },
   {
+    "$typeName": "dashboard.v1alpha1.User",
     "addons": [],
     "authType": "",
     "defaultPassword": "",
@@ -272,6 +288,7 @@ exports[`useUserModule > useUserModule updateRole > nomal after getUsers 2`] = `
 exports[`useUserModule > useUserModule updateRole > nomal after getUsers. return value nothing 1`] = `
 [
   {
+    "$typeName": "dashboard.v1alpha1.User",
     "addons": [],
     "authType": "",
     "defaultPassword": "",
@@ -283,6 +300,7 @@ exports[`useUserModule > useUserModule updateRole > nomal after getUsers. return
     "status": "",
   },
   {
+    "$typeName": "dashboard.v1alpha1.User",
     "addons": [],
     "authType": "",
     "defaultPassword": "",
@@ -292,6 +310,7 @@ exports[`useUserModule > useUserModule updateRole > nomal after getUsers. return
     "status": "",
   },
   {
+    "$typeName": "dashboard.v1alpha1.User",
     "addons": [],
     "authType": "",
     "defaultPassword": "",
@@ -343,6 +362,7 @@ exports[`useUserModule > useUserModule updateUserName > error 2`] = `
 exports[`useUserModule > useUserModule updateUserName > nomal after getUsers 1`] = `
 [
   {
+    "$typeName": "dashboard.v1alpha1.User",
     "addons": [],
     "authType": "",
     "defaultPassword": "",
@@ -354,6 +374,7 @@ exports[`useUserModule > useUserModule updateUserName > nomal after getUsers 1`]
     "status": "",
   },
   {
+    "$typeName": "dashboard.v1alpha1.User",
     "addons": [],
     "authType": "",
     "defaultPassword": "",
@@ -363,6 +384,7 @@ exports[`useUserModule > useUserModule updateUserName > nomal after getUsers 1`]
     "status": "",
   },
   {
+    "$typeName": "dashboard.v1alpha1.User",
     "addons": [],
     "authType": "",
     "defaultPassword": "",
@@ -388,6 +410,7 @@ exports[`useUserModule > useUserModule updateUserName > nomal after getUsers 2`]
 exports[`useUserModule > useUserModule updateUserName > nomal after getUsers. return value nothing 1`] = `
 [
   {
+    "$typeName": "dashboard.v1alpha1.User",
     "addons": [],
     "authType": "",
     "defaultPassword": "",
@@ -399,6 +422,7 @@ exports[`useUserModule > useUserModule updateUserName > nomal after getUsers. re
     "status": "",
   },
   {
+    "$typeName": "dashboard.v1alpha1.User",
     "addons": [],
     "authType": "",
     "defaultPassword": "",
@@ -408,6 +432,7 @@ exports[`useUserModule > useUserModule updateUserName > nomal after getUsers. re
     "status": "",
   },
   {
+    "$typeName": "dashboard.v1alpha1.User",
     "addons": [],
     "authType": "",
     "defaultPassword": "",

@@ -34,7 +34,10 @@ import {
 import { enqueueSnackbar } from "notistack";
 import React, { useEffect, useState } from "react";
 import { useLogin } from "../../components/LoginProvider";
-import { Template } from "../../proto/gen/dashboard/v1alpha1/template_pb";
+import {
+  Template,
+  TemplateSchema,
+} from "../../proto/gen/dashboard/v1alpha1/template_pb";
 import { TemplateDialog } from "../organisms/TemplateDialog";
 import {
   isAdminUser,
@@ -42,6 +45,7 @@ import {
 } from "../organisms/UserModule";
 import { useTemplates as useWorkspaceTemplates } from "../organisms/WorkspaceModule";
 import { PageTemplate } from "../templates/PageTemplate";
+import { create } from "@bufbuild/protobuf";
 
 const RotatingRefreshTwoTone = styled(RefreshTwoTone)({
   animation: "rotatingRefresh 1s linear infinite",
@@ -118,7 +122,7 @@ const BaseTemplateDataGrid: React.FC<BaseTemplateDataGridProp> = ({
         }}
       />
       <TemplateDialog
-        template={template || new Template()}
+        template={template || create(TemplateSchema)}
         open={open}
         onClose={() => setOpen(false)}
       ></TemplateDialog>

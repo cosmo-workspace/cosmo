@@ -1,5 +1,5 @@
 import { Code, ConnectError } from "@connectrpc/connect";
-import { Timestamp, protoInt64 } from "@bufbuild/protobuf";
+import { create, protoInt64 } from "@bufbuild/protobuf";
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { useSnackbar } from "notistack";
 import React from "react";
@@ -15,29 +15,50 @@ import {
 } from "vitest";
 import { useLogin } from "../../../components/LoginProvider";
 import { useProgress } from "../../../components/ProgressProvider";
-import { Event } from "../../../proto/gen/dashboard/v1alpha1/event_pb";
-import { Template } from "../../../proto/gen/dashboard/v1alpha1/template_pb";
-import { GetWorkspaceTemplatesResponse } from "../../../proto/gen/dashboard/v1alpha1/template_service_pb";
+import {
+  Event,
+  EventSchema,
+} from "../../../proto/gen/dashboard/v1alpha1/event_pb";
+import {
+  Template,
+  TemplateSchema,
+} from "../../../proto/gen/dashboard/v1alpha1/template_pb";
+import {
+  GetWorkspaceTemplatesResponse,
+  GetWorkspaceTemplatesResponseSchema,
+} from "../../../proto/gen/dashboard/v1alpha1/template_service_pb";
 import {
   DeletePolicy,
   User,
+  UserSchema,
 } from "../../../proto/gen/dashboard/v1alpha1/user_pb";
 import {
   GetEventsResponse,
+  GetEventsResponseSchema,
   GetUsersResponse,
+  GetUsersResponseSchema,
 } from "../../../proto/gen/dashboard/v1alpha1/user_service_pb";
 import {
   NetworkRule,
+  NetworkRuleSchema,
   Workspace,
+  WorkspaceSchema,
 } from "../../../proto/gen/dashboard/v1alpha1/workspace_pb";
 import {
   CreateWorkspaceResponse,
+  CreateWorkspaceResponseSchema,
   DeleteNetworkRuleResponse,
+  DeleteNetworkRuleResponseSchema,
   DeleteWorkspaceResponse,
+  DeleteWorkspaceResponseSchema,
   GetWorkspaceResponse,
+  GetWorkspaceResponseSchema,
   GetWorkspacesResponse,
+  GetWorkspacesResponseSchema,
   UpdateWorkspaceResponse,
+  UpdateWorkspaceResponseSchema,
   UpsertNetworkRuleResponse,
+  UpsertNetworkRuleResponseSchema,
 } from "../../../proto/gen/dashboard/v1alpha1/workspace_service_pb";
 import {
   useTemplateService,
@@ -52,6 +73,7 @@ import {
   useWorkspaceModule,
   wskey,
 } from "../../../views/organisms/WorkspaceModule";
+import { timestampFromDate } from "@bufbuild/protobuf/wkt";
 
 //--------------------------------------------------
 // mock definition
@@ -144,7 +166,7 @@ function newWorkspace(
   phase = "Running",
   network: NetworkRule[] = []
 ): Workspace {
-  return new Workspace({
+  return create(WorkspaceSchema, {
     name: name,
     ownerName: user.name,
     spec: {
@@ -157,27 +179,30 @@ function newWorkspace(
   });
 }
 function newEvent(id: string, wsName: string, minutes: number): Event {
-  return new Event({
+  return create(EventSchema, {
     id: id,
     type: "Normal",
     reason: "Synced",
     regardingWorkspace: wsName,
-    eventTime: Timestamp.fromDate(new Date(2024, 0, 1, 0, minutes)),
+    eventTime: timestampFromDate(new Date(2024, 0, 1, 0, minutes)),
   });
 }
 
-const user1: User = new User({
+const user1: User = create(UserSchema, {
   name: "user1",
   roles: ["cosmo-admin"],
   displayName: "user1 name",
 });
-const user2: User = new User({ name: "user2", displayName: "user2 name" });
-const tmpl1: Template = new Template({ name: "tmpl1" });
-const tmpl2: Template = new Template({
+const user2: User = create(UserSchema, {
+  name: "user2",
+  displayName: "user2 name",
+});
+const tmpl1: Template = create(TemplateSchema, { name: "tmpl1" });
+const tmpl2: Template = create(TemplateSchema, {
   name: "tmpl2",
   requiredVars: [{ varName: "var1" }, { varName: "var2" }],
 });
-const tmpl3: Template = new Template({ name: "tmpl3" });
+const tmpl3: Template = create(TemplateSchema, { name: "tmpl3" });
 const ws11 = newWorkspace("ws11", user1, tmpl1);
 const ws12 = newWorkspace("ws12", user1, tmpl2);
 const ws13 = newWorkspace("ws13", user1, tmpl1);
@@ -191,11 +216,13 @@ function setupMocks(loginUser?: User) {
   useTemplateServiceMock.mockReturnValue(templateMock);
   useLoginMock.mockReturnValue(loginMock(loginUser));
   wsMock.getWorkspaces.mockResolvedValue(
-    new GetWorkspacesResponse({ items: [ws11, ws13, ws12] })
+    create(GetWorkspacesResponseSchema, { items: [ws11, ws13, ws12] })
   );
-  userMock.getEvents.mockResolvedValue(new GetEventsResponse({ items: [] }));
+  userMock.getEvents.mockResolvedValue(
+    create(GetEventsResponseSchema, { items: [] })
+  );
   userMock.getUsers.mockResolvedValue(
-    new GetUsersResponse({ items: [user1, user2] })
+    create(GetUsersResponseSchema, { items: [user1, user2] })
   );
 }
 
@@ -284,7 +311,7 @@ describe("useWorkspace", () => {
     it("normal empty", async () => {
       const { result } = await render();
       wsMock.getWorkspaces.mockResolvedValue(
-        new GetWorkspacesResponse({ items: [] })
+        create(GetWorkspacesResponseSchema, { items: [] })
       );
       await act(async () => {
         await result.current.getWorkspaces(user1.name);
@@ -295,7 +322,7 @@ describe("useWorkspace", () => {
     it("attach events to each workspace in time order", async () => {
       const { result } = await render();
       userMock.getEvents.mockResolvedValue(
-        new GetEventsResponse({
+        create(GetEventsResponseSchema, {
           items: [
             newEvent("e2", "ws11", 2),
             newEvent("e3", "ws13", 3),
@@ -368,17 +395,17 @@ describe("useWorkspace", () => {
       const { result } = await render();
       wsMock.getWorkspace
         .mockResolvedValueOnce(
-          new GetWorkspaceResponse({
+          create(GetWorkspaceResponseSchema, {
             workspace: newWorkspace("ws12", user1, tmpl2, 1, "Creating"),
           })
         )
         .mockResolvedValueOnce(
-          new GetWorkspaceResponse({
+          create(GetWorkspaceResponseSchema, {
             workspace: newWorkspace("ws12", user1, tmpl2, 1, "Pending"),
           })
         )
         .mockResolvedValueOnce(
-          new GetWorkspaceResponse({
+          create(GetWorkspaceResponseSchema, {
             workspace: newWorkspace("ws12", user1, tmpl2, 1, "Running"),
           })
         );
@@ -409,9 +436,11 @@ describe("useWorkspace", () => {
       const { result } = await render();
       const stopping = newWorkspace("ws12", user1, tmpl2, 0, "Running");
       wsMock.getWorkspace
-        .mockResolvedValueOnce(new GetWorkspaceResponse({ workspace: stopping }))
         .mockResolvedValueOnce(
-          new GetWorkspaceResponse({
+          create(GetWorkspaceResponseSchema, { workspace: stopping })
+        )
+        .mockResolvedValueOnce(
+          create(GetWorkspaceResponseSchema, {
             workspace: newWorkspace("ws12", user1, tmpl2, 0, "Stopped"),
           })
         );
@@ -429,24 +458,28 @@ describe("useWorkspace", () => {
     it("keep polling until all network urls are ready", async () => {
       const { result } = await render();
       const rule = (url: string) =>
-        new NetworkRule({ customHostPrefix: "main", portNumber: 8080, url });
+        create(NetworkRuleSchema, {
+          customHostPrefix: "main",
+          portNumber: 8080,
+          url,
+        });
       wsMock.getWorkspace
         .mockResolvedValueOnce(
-          new GetWorkspaceResponse({
+          create(GetWorkspaceResponseSchema, {
             workspace: newWorkspace("ws12", user1, tmpl2, 1, "Running", [
               rule(""),
             ]),
           })
         )
         .mockResolvedValueOnce(
-          new GetWorkspaceResponse({
+          create(GetWorkspaceResponseSchema, {
             workspace: newWorkspace("ws12", user1, tmpl2, 1, "Running", [
               rule(""),
             ]),
           })
         )
         .mockResolvedValueOnce(
-          new GetWorkspaceResponse({
+          create(GetWorkspaceResponseSchema, {
             workspace: newWorkspace("ws12", user1, tmpl2, 1, "Running", [
               rule("https://main-ws12.example.com"),
             ]),
@@ -470,7 +503,7 @@ describe("useWorkspace", () => {
       const { result } = await render();
       const stopping = newWorkspace("ws12", user1, tmpl2, 0, "Running");
       wsMock.getWorkspace.mockResolvedValue(
-        new GetWorkspaceResponse({ workspace: stopping })
+        create(GetWorkspaceResponseSchema, { workspace: stopping })
       );
 
       await act(async () => {
@@ -486,7 +519,9 @@ describe("useWorkspace", () => {
       const { result } = await render();
       const stopping = newWorkspace("ws12", user1, tmpl2, 0, "Running");
       wsMock.getWorkspace
-        .mockResolvedValueOnce(new GetWorkspaceResponse({ workspace: stopping }))
+        .mockResolvedValueOnce(
+          create(GetWorkspaceResponseSchema, { workspace: stopping })
+        )
         .mockRejectedValueOnce(new Error("[mock] getWorkspace error"));
 
       await act(async () => {
@@ -500,9 +535,13 @@ describe("useWorkspace", () => {
       const { result } = await render();
       const creating = newWorkspace("ws12", user1, tmpl2, 1, "Creating");
       wsMock.getWorkspace
-        .mockResolvedValueOnce(new GetWorkspaceResponse({ workspace: creating }))
+        .mockResolvedValueOnce(
+          create(GetWorkspaceResponseSchema, { workspace: creating })
+        )
         .mockRejectedValueOnce(new Error("[mock] getWorkspace error"))
-        .mockResolvedValueOnce(new GetWorkspaceResponse({ workspace: ws12 }));
+        .mockResolvedValueOnce(
+          create(GetWorkspaceResponseSchema, { workspace: ws12 })
+        );
 
       await act(async () => {
         await result.current.pollingWorkspace(creating);
@@ -518,7 +557,7 @@ describe("useWorkspace", () => {
     it("stopAllPolling", async () => {
       const { result } = await render();
       wsMock.getWorkspace.mockResolvedValue(
-        new GetWorkspaceResponse({
+        create(GetWorkspaceResponseSchema, {
           workspace: newWorkspace("ws12", user1, tmpl2, 1, "Creating"),
         })
       );
@@ -537,10 +576,13 @@ describe("useWorkspace", () => {
       vi.useFakeTimers();
       const { result } = await render();
       wsMock.createWorkspace.mockResolvedValueOnce(
-        new CreateWorkspaceResponse({ message: "ok", workspace: ws14 })
+        create(CreateWorkspaceResponseSchema, {
+          message: "ok",
+          workspace: ws14,
+        })
       );
       wsMock.getWorkspace.mockResolvedValue(
-        new GetWorkspaceResponse({
+        create(GetWorkspaceResponseSchema, {
           workspace: newWorkspace("ws14", user1, tmpl1, 1, "Creating"),
         })
       );
@@ -604,10 +646,13 @@ describe("useWorkspace", () => {
       const { result } = await render();
       const updated = newWorkspace("ws11", user1, tmpl1, replicas, "Running");
       wsMock.updateWorkspace.mockResolvedValueOnce(
-        new UpdateWorkspaceResponse({ message: "ok", workspace: updated })
+        create(UpdateWorkspaceResponseSchema, {
+          message: "ok",
+          workspace: updated,
+        })
       );
       wsMock.getWorkspace.mockResolvedValue(
-        new GetWorkspaceResponse({ workspace: updated })
+        create(GetWorkspaceResponseSchema, { workspace: updated })
       );
       await act(async () => {
         await result.current[name](ws11);
@@ -644,9 +689,15 @@ describe("useWorkspace", () => {
       await act(async () => {
         await result.current.getWorkspaces(user1.name);
       });
-      const kept = new Workspace({ ...ws11, deletePolicy: DeletePolicy.keep });
+      const kept = create(WorkspaceSchema, {
+        ...ws11,
+        deletePolicy: DeletePolicy.keep,
+      });
       wsMock.updateWorkspace.mockResolvedValueOnce(
-        new UpdateWorkspaceResponse({ message: "ok", workspace: kept })
+        create(UpdateWorkspaceResponseSchema, {
+          message: "ok",
+          workspace: kept,
+        })
       );
       let ret: Workspace | undefined;
       await act(async () => {
@@ -684,10 +735,13 @@ describe("useWorkspace", () => {
         await result.current.getWorkspaces(user1.name);
       });
       wsMock.deleteWorkspace.mockResolvedValueOnce(
-        new DeleteWorkspaceResponse({ message: "ok", workspace: ws11 })
+        create(DeleteWorkspaceResponseSchema, {
+          message: "ok",
+          workspace: ws11,
+        })
       );
       wsMock.getWorkspaces.mockResolvedValue(
-        new GetWorkspacesResponse({ items: [ws12, ws13] })
+        create(GetWorkspacesResponseSchema, { items: [ws12, ws13] })
       );
       await act(async () => {
         await result.current.deleteWorkspace(ws11);
@@ -721,7 +775,9 @@ describe("useTemplates", () => {
   it("normal sorted by name", async () => {
     const { result } = renderHook(() => useTemplates());
     templateMock.getWorkspaceTemplates.mockResolvedValue(
-      new GetWorkspaceTemplatesResponse({ items: [tmpl1, tmpl3, tmpl2] })
+      create(GetWorkspaceTemplatesResponseSchema, {
+        items: [tmpl1, tmpl3, tmpl2],
+      })
     );
     await act(async () => {
       await result.current.getTemplates();
@@ -736,7 +792,7 @@ describe("useTemplates", () => {
   it("normal empty", async () => {
     const { result } = renderHook(() => useTemplates());
     templateMock.getWorkspaceTemplates.mockResolvedValue(
-      new GetWorkspaceTemplatesResponse({ items: [] })
+      create(GetWorkspaceTemplatesResponseSchema, { items: [] })
     );
     await act(async () => {
       await result.current.getTemplates();
@@ -756,7 +812,7 @@ describe("useTemplates", () => {
   });
 
   describe("hasRequiredAddons", () => {
-    const tmplWithAddon = new Template({
+    const tmplWithAddon = create(TemplateSchema, {
       name: "tmpl-addon",
       requiredUseraddons: ["addon1", "addon2"],
     });
@@ -770,18 +826,24 @@ describe("useTemplates", () => {
       expect(hasRequiredAddons(tmpl1, user1)).toBe(true);
     });
     it("user has one of required addons", () => {
-      const user = new User({ name: "u", addons: [{ template: "addon2" }] });
+      const user = create(UserSchema, {
+        name: "u",
+        addons: [{ template: "addon2" }],
+      });
       expect(hasRequiredAddons(tmplWithAddon, user)).toBe(true);
     });
     it("user does not have required addons", () => {
-      const user = new User({ name: "u", addons: [{ template: "other" }] });
+      const user = create(UserSchema, {
+        name: "u",
+        addons: [{ template: "other" }],
+      });
       expect(hasRequiredAddons(tmplWithAddon, user)).toBe(false);
     });
   });
 });
 
 describe("useNetworkRule", () => {
-  const rule = new NetworkRule({
+  const rule = create(NetworkRuleSchema, {
     customHostPrefix: "nw1",
     httpPath: "/path1",
     portNumber: 1111,
@@ -792,7 +854,7 @@ describe("useNetworkRule", () => {
     setupMocks();
     vi.useFakeTimers();
     wsMock.getWorkspace.mockResolvedValue(
-      new GetWorkspaceResponse({ workspace: ws11 })
+      create(GetWorkspaceResponseSchema, { workspace: ws11 })
     );
   });
   afterEach(teardownMocks);
@@ -803,7 +865,10 @@ describe("useNetworkRule", () => {
     it("normal", async () => {
       const { result } = await render();
       wsMock.upsertNetworkRule.mockResolvedValue(
-        new UpsertNetworkRuleResponse({ message: "ok", networkRule: rule })
+        create(UpsertNetworkRuleResponseSchema, {
+          message: "ok",
+          networkRule: rule,
+        })
       );
       await act(async () => {
         await result.current.upsertNetwork(ws11, rule, 1);
@@ -826,9 +891,9 @@ describe("useNetworkRule", () => {
       wsMock.upsertNetworkRule.mockRejectedValue(
         new Error("[mock] upsertNetworkRule error")
       );
-      await expect(
-        result.current.upsertNetwork(ws11, rule, 1)
-      ).rejects.toThrow("[mock] upsertNetworkRule error");
+      await expect(result.current.upsertNetwork(ws11, rule, 1)).rejects.toThrow(
+        "[mock] upsertNetworkRule error"
+      );
       expect(wsMock.getWorkspace).not.toHaveBeenCalled();
     });
   });
@@ -837,7 +902,10 @@ describe("useNetworkRule", () => {
     it("normal", async () => {
       const { result } = await render();
       wsMock.deleteNetworkRule.mockResolvedValue(
-        new DeleteNetworkRuleResponse({ message: "ok", networkRule: rule })
+        create(DeleteNetworkRuleResponseSchema, {
+          message: "ok",
+          networkRule: rule,
+        })
       );
       await act(async () => {
         await result.current.removeNetwork(ws11, 1);

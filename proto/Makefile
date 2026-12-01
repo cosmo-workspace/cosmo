@@ -23,9 +23,10 @@ generate-go: $(GOBIN)/buf $(GOBIN)/protoc-gen-connect-go $(GOBIN)/protoc-gen-go 
 	-rm -rf ./gen
 	buf generate --template buf.gen/buf.gen.go.yaml
 
-generate-ts: $(GOBIN)/buf $(NODEBIN)/protoc-gen-es $(NODEBIN)/protoc-gen-connect-es
+generate-ts: $(GOBIN)/buf $(NODEBIN)/protoc-gen-es
 	-rm -rf ../web/dashboard-ui/src/proto/gen
-	buf generate ./proto/dashboard-apis  --template buf.gen/buf.gen.ts.dashboard-ui.yaml
+	# protobuf-es 2 loads the imported files at runtime, so generate validate/validate.proto too
+	buf generate ./proto/dashboard-apis --include-imports --template buf.gen/buf.gen.ts.dashboard-ui.yaml
 
 ##---------------------------------------------------------------------
 ##@ Download Binary
@@ -46,7 +47,4 @@ $(GOBIN)/protoc-gen-doc:
 	GOBIN=$(GOBIN) go install github.com/pseudomuto/protoc-gen-doc/cmd/protoc-gen-doc@$(PROTOC_GEN_DOC_VERSION)
 
 $(NODEBIN)/protoc-gen-es:
-	yarn install --frozen-lockfile
-
-$(NODEBIN)/protoc-gen-connect-es:
 	yarn install --frozen-lockfile

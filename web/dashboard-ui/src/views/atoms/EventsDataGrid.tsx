@@ -9,6 +9,7 @@ import {
 import React from "react";
 import { Event } from "../../proto/gen/dashboard/v1alpha1/event_pb";
 import { EventDetailDialogContext } from "../organisms/EventDetailDialog";
+import { timestampDate } from "@bufbuild/protobuf/wkt";
 
 export type EventsDataGridProp = {
   events: Event[];
@@ -32,8 +33,10 @@ export const EventsDataGrid: React.FC<EventsDataGridProp> = ({
     {
       field: "eventTime",
       headerName: "LastSeen",
-      valueGetter: (value, row: Event) =>
-        (row.series?.lastObservedTime || row.eventTime)?.toDate(),
+      valueGetter: (value, row: Event) => {
+        const t = row.series?.lastObservedTime || row.eventTime;
+        return t ? timestampDate(t) : undefined;
+      },
       valueFormatter: (value: Date) =>
         formatTime(clock.getTime() - value.getTime()),
       flex: 0.2,
