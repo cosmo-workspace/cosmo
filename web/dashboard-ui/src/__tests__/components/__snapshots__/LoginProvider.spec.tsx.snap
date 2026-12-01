@@ -198,3 +198,9 @@ exports[`LoginProvider > verify > ❌ ng / id is undefined 2`] = `[]`;
 exports[`LoginProvider > verify > ❌ ng 1`] = `undefined`;
 
 exports[`LoginProvider > verify > ❌ ng 2`] = `[]`;
+
+exports[`LoginProvider > watchMyEvents > ✅ closes the stream when signing out 1`] = `[]`;
+
+exports[`LoginProvider > watchMyEvents > ✅ opens one stream when called twice 1`] = `[]`;
+
+exports[`LoginProvider > watchMyEvents > ✅ opens the stream again after it ends 1`] = `[]`;
