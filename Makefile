@@ -58,6 +58,7 @@ endif
 generate: controller-gen ## Generate code containing DeepCopy, DeepCopyInto, and DeepCopyObject method implementations.
 ifeq ($(QUICK_BUILD),no)
 	$(CONTROLLER_GEN) object:headerFile="hack/boilerplate.go.txt" paths="./api/..."
+	$(CONTROLLER_GEN) object paths="./third_party/..."
 endif
 
 .PHONY: proto-generate 

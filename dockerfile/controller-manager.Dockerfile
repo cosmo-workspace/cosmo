@@ -27,6 +27,7 @@ COPY cmd/ cmd/
 COPY api/ api/
 COPY pkg/ pkg/
 COPY internal/ internal/
+COPY third_party/ third_party/
 
 # Copy traefik-plugins embeded
 COPY --from=traefik-plugin-builder /cosmo/traefik-plugins/traefik-plugins.tar.gz cmd/controller-manager/
