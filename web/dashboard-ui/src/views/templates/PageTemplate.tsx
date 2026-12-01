@@ -486,7 +486,7 @@ export const PageTemplate: React.FC<
                 <Stack sx={{ marginTop: 3, alignItems: "center" }}>
                   <ReportProblem fontSize="large" />
                   <Typography variant="h5">Something went wrong...</Typography>
-                  <p>{error.toString()}</p>
+                  <p>{String(error)}</p>
                   <Alert severity="info" variant="outlined" sx={{ margin: 2 }}>
                     Please contact administrators to report the issue.
                   </Alert>
