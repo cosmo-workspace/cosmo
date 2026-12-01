@@ -164,7 +164,7 @@ ldap: tools ## Deploy an OpenLDAP server for the tests of LDAP authentication.
 images: tools ## Build the images from the local source and import them to the cluster.
 	cd $(ROOT) && DOCKER_BUILDKIT=1 docker build . -f dockerfile/controller-manager.Dockerfile -t cosmo-controller-manager:$(IMAGE_TAG)
 	cd $(ROOT) && DOCKER_BUILDKIT=1 docker build . -f dockerfile/dashboard.Dockerfile -t cosmo-dashboard:$(IMAGE_TAG)
-	k3d image import -c $(CLUSTER_NAME) cosmo-controller-manager:$(IMAGE_TAG) cosmo-dashboard:$(IMAGE_TAG)
+	./hack/import-images.sh $(CLUSTER_NAME) cosmo-controller-manager:$(IMAGE_TAG) cosmo-dashboard:$(IMAGE_TAG)
 
 install: tools ## Install COSMO with the helm chart.
 	helm dependency update $(ROOT)/charts/cosmo
