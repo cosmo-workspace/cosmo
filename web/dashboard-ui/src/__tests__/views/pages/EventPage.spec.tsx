@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { SnackbarProvider } from "notistack";
 import React from "react";
 import { ErrorBoundary } from "react-error-boundary";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter } from "react-router";
 import { MockedFunction, afterEach, describe, expect, it, vi } from "vitest";
 import { LoginProvider } from "../../../components/LoginProvider";
 import { ProgressProvider } from "../../../components/ProgressProvider";

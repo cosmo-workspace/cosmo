@@ -3,7 +3,7 @@ import { create, protoInt64 } from "@bufbuild/protobuf";
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { useSnackbar } from "notistack";
 import React from "react";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter } from "react-router";
 import {
   MockedFunction,
   afterEach,
@@ -82,8 +82,8 @@ vi.mock("notistack");
 vi.mock("../../../components/LoginProvider");
 vi.mock("../../../services/DashboardServices");
 vi.mock("../../../components/ProgressProvider");
-vi.mock("react-router-dom", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("react-router-dom")>()),
+vi.mock("react-router", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("react-router")>()),
   useNavigate: () => vi.fn(),
 }));
 

@@ -41,7 +41,7 @@ import { timestampFromDate } from "@bufbuild/protobuf/wkt";
 vi.mock("notistack");
 vi.mock("../../services/DashboardServices");
 vi.mock("../../components/ProgressProvider");
-vi.mock("react-router-dom", () => ({
+vi.mock("react-router", () => ({
   //useHistory: vi.fn(),
 }));
 
