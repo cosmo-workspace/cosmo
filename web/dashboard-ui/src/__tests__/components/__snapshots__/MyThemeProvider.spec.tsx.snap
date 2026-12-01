@@ -37,6 +37,7 @@ exports[`AuthRoute > normal dark 1`] = `
       },
     },
   },
+  "containerQueries": [Function],
   "direction": "ltr",
   "mixins": {
     "toolbar": {
@@ -197,6 +198,7 @@ exports[`AuthRoute > normal dark 1`] = `
     "borderRadius": 4,
   },
   "spacing": [Function],
+  "toRuntimeSource": [Function],
   "transitions": {
     "create": [Function],
     "duration": {
@@ -402,6 +404,9 @@ exports[`AuthRoute > normal dark 1`] = `
     "flexGrow": {},
     "flexShrink": {},
     "flexWrap": {},
+    "font": {
+      "themeKey": "font",
+    },
     "fontFamily": {
       "themeKey": "typography",
     },
@@ -649,6 +654,7 @@ exports[`AuthRoute > normal light 1`] = `
       },
     },
   },
+  "containerQueries": [Function],
   "direction": "ltr",
   "mixins": {
     "toolbar": {
@@ -808,6 +814,7 @@ exports[`AuthRoute > normal light 1`] = `
     "borderRadius": 4,
   },
   "spacing": [Function],
+  "toRuntimeSource": [Function],
   "transitions": {
     "create": [Function],
     "duration": {
@@ -1013,6 +1020,9 @@ exports[`AuthRoute > normal light 1`] = `
     "flexGrow": {},
     "flexShrink": {},
     "flexWrap": {},
+    "font": {
+      "themeKey": "font",
+    },
     "fontFamily": {
       "themeKey": "typography",
     },
