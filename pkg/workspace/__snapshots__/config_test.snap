@@ -7,7 +7,6 @@
    "workspace.cosmo-workspace.github.io/service": "workspace2",
    "workspace.cosmo-workspace.github.io/service-main-port": "main"
   },
-  "creationTimestamp": null,
   "name": "tmpl"
  },
  "spec": {}
@@ -22,7 +21,6 @@
    "workspace.cosmo-workspace.github.io/service": "workspace2",
    "workspace.cosmo-workspace.github.io/service-main-port": "main"
   },
-  "creationTimestamp": null,
   "name": "tmpl"
  },
  "spec": {}

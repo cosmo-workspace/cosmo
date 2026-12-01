@@ -4,7 +4,6 @@ SnapShot = """
   \"metadata\": {
     \"name\": \"test-pod-inst1-alpine\",
     \"namespace\": \"default\",
-    \"creationTimestamp\": null,
     \"labels\": {
       \"cosmo-workspace.github.io/instance\": \"test-pod-inst1\",
       \"cosmo-workspace.github.io/template\": \"test-pod-tmpl1\"
@@ -71,7 +70,6 @@ SnapShot = """
   \"metadata\": {
     \"name\": \"test-pod-inst1-alpine2\",
     \"namespace\": \"default\",
-    \"creationTimestamp\": null,
     \"labels\": {
       \"cosmo-workspace.github.io/instance\": \"test-pod-inst1\",
       \"cosmo-workspace.github.io/template\": \"test-pod-tmpl1\"
@@ -137,8 +135,7 @@ SnapShot = """
 {
   \"metadata\": {
     \"name\": \"test-pod-inst1\",
-    \"namespace\": \"default\",
-    \"creationTimestamp\": null
+    \"namespace\": \"default\"
   },
   \"spec\": {
     \"template\": {
@@ -172,8 +169,7 @@ SnapShot = """
 SnapShot = """
 {
   \"metadata\": {
-    \"name\": \"test-pod-tmpl1\",
-    \"creationTimestamp\": null
+    \"name\": \"test-pod-tmpl1\"
   },
   \"spec\": {
     \"rawYaml\": \"apiVersion: v1\\nkind: Pod\\nmetadata:\\n  name: alpine\\nspec:\\n  containers:\\n  - image: 'alpine:latest'\\n    name: alpine\\n    command:\\n    - echo\\n    - helloworld\\n---\\napiVersion: v1\\nkind: Pod\\nmetadata:\\n  name: alpine2\\nspec:\\n  containers:\\n  - image: 'alpine:latest'\\n    name: alpine\\n    command:\\n    - echo\\n    - helloworld\\n\"
@@ -187,7 +183,6 @@ SnapShot = """
   \"metadata\": {
     \"name\": \"test-pod-inst1-alpine\",
     \"namespace\": \"default\",
-    \"creationTimestamp\": null,
     \"labels\": {
       \"cosmo-workspace.github.io/instance\": \"test-pod-inst1\",
       \"cosmo-workspace.github.io/template\": \"test-pod-tmpl1\"
@@ -253,8 +248,7 @@ SnapShot = """
 {
   \"metadata\": {
     \"name\": \"test-pod-inst1\",
-    \"namespace\": \"default\",
-    \"creationTimestamp\": null
+    \"namespace\": \"default\"
   },
   \"spec\": {
     \"template\": {

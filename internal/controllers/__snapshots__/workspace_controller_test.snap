@@ -4,7 +4,6 @@ SnapShot = """
   \"metadata\": {
     \"name\": \"ws-test\",
     \"namespace\": \"cosmo-user-wsctltest\",
-    \"creationTimestamp\": null,
     \"labels\": {
       \"cosmo-workspace.github.io/type\": \"workspace\"
     },
@@ -62,7 +61,6 @@ SnapShot = """
   \"metadata\": {
     \"name\": \"ws-test\",
     \"namespace\": \"cosmo-user-wsctltest\",
-    \"creationTimestamp\": null,
     \"labels\": {
       \"cosmo-workspace.github.io/controller-managed\": \"1\"
     },
@@ -93,7 +91,6 @@ SnapShot = """
   \"metadata\": {
     \"name\": \"ws-test\",
     \"namespace\": \"cosmo-user-wsctltest\",
-    \"creationTimestamp\": null,
     \"labels\": {
       \"cosmo-workspace.github.io/type\": \"workspace\"
     },
@@ -151,7 +148,6 @@ SnapShot = """
   \"metadata\": {
     \"name\": \"ws-test\",
     \"namespace\": \"cosmo-user-wsctltest\",
-    \"creationTimestamp\": null,
     \"labels\": {
       \"cosmo-workspace.github.io/controller-managed\": \"1\"
     },

@@ -2,7 +2,6 @@
 [TestTraefikIngressRouteConfig_PatchTraefikIngressRouteAsDesired/ok - 1]
 {
  "metadata": {
-  "creationTimestamp": null,
   "labels": {
    "cosmo-workspace.github.io/controller-managed": "1"
   }

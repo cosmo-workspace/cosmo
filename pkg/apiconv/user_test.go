@@ -129,7 +129,6 @@ func TestC2D_User(t *testing.T) {
 				Raw: ptr.To(`apiVersion: cosmo-workspace.github.io/v1alpha1
 kind: User
 metadata:
-  creationTimestamp: null
   name: testuser
 spec:
   authType: password-secret

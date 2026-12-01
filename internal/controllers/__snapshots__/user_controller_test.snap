@@ -2,8 +2,7 @@
 SnapShot = """
 {
   \"metadata\": {
-    \"name\": \"ua\",
-    \"creationTimestamp\": null
+    \"name\": \"ua\"
   },
   \"spec\": {
     \"displayName\": \"お名前\",
@@ -53,8 +52,7 @@ SnapShot = """
 SnapShot = """
 {
   \"metadata\": {
-    \"name\": \"ua\",
-    \"creationTimestamp\": null
+    \"name\": \"ua\"
   },
   \"spec\": {
     \"displayName\": \"お名前\",
@@ -103,8 +101,7 @@ SnapShot = """
 SnapShot = """
 {
   \"metadata\": {
-    \"name\": \"ua\",
-    \"creationTimestamp\": null
+    \"name\": \"ua\"
   },
   \"spec\": {
     \"displayName\": \"お名前\",

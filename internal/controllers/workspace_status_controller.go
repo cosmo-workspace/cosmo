@@ -96,6 +96,8 @@ func (r *WorkspaceStatusReconciler) Reconcile(ctx context.Context, req ctrl.Requ
 
 func (r *WorkspaceStatusReconciler) SetupWithManager(mgr ctrl.Manager) error {
 	c, err := ctrl.NewControllerManagedBy(mgr).
+		// WorkspaceReconciler is named "workspace" after the kind; controller names must be unique
+		Named("workspacestatus").
 		For(&cosmov1alpha1.Workspace{}).
 		Owns(&cosmov1alpha1.Instance{}).
 		Build(r)
