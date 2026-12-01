@@ -55,8 +55,6 @@ exports[`ProgressProvider > normal 1`] = `
   --variant-outlinedBorder: rgba(25, 118, 210, 0.5);
   --variant-containedColor: #fff;
   --variant-containedBg: #1976d2;
-  -webkit-transition: background-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,box-shadow 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,border-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
-  transition: background-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,box-shadow 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,border-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
 }
 
 .emotion-0::-moz-focus-inner {
@@ -93,12 +91,8 @@ exports[`ProgressProvider > normal 1`] = `
   }
 }
 
-.emotion-0.MuiButton-loading {
-  color: transparent;
-}
-
 <button
-    class="MuiButtonBase-root MuiButton-root MuiButton-text MuiButton-textPrimary MuiButton-sizeMedium MuiButton-textSizeMedium MuiButton-colorPrimary emotion-0"
+    class="MuiButtonBase-root MuiButton-root MuiButton-text MuiButton-sizeMedium MuiButton-colorPrimary emotion-0"
     data-testid="setMask"
     tabindex="0"
     type="button"
@@ -156,8 +150,6 @@ exports[`ProgressProvider > normal 1`] = `
   --variant-outlinedBorder: rgba(25, 118, 210, 0.5);
   --variant-containedColor: #fff;
   --variant-containedBg: #1976d2;
-  -webkit-transition: background-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,box-shadow 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,border-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
-  transition: background-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,box-shadow 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,border-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
 }
 
 .emotion-0::-moz-focus-inner {
@@ -194,12 +186,8 @@ exports[`ProgressProvider > normal 1`] = `
   }
 }
 
-.emotion-0.MuiButton-loading {
-  color: transparent;
-}
-
 <button
-    class="MuiButtonBase-root MuiButton-root MuiButton-text MuiButton-textPrimary MuiButton-sizeMedium MuiButton-textSizeMedium MuiButton-colorPrimary emotion-0"
+    class="MuiButtonBase-root MuiButton-root MuiButton-text MuiButton-sizeMedium MuiButton-colorPrimary emotion-0"
     data-testid="releaseMask"
     tabindex="0"
     type="button"
@@ -280,7 +268,6 @@ exports[`ProgressProvider > normal 1`] = `
 }
 
 <div
-    aria-hidden="true"
     class="MuiBackdrop-root emotion-0"
     style="opacity: 0; visibility: hidden;"
   >
@@ -294,7 +281,7 @@ exports[`ProgressProvider > normal 1`] = `
         viewBox="22 22 44 44"
       >
         <circle
-          class="MuiCircularProgress-circle MuiCircularProgress-circleIndeterminate emotion-3"
+          class="MuiCircularProgress-circle emotion-3"
           cx="44"
           cy="44"
           fill="none"
@@ -362,8 +349,6 @@ exports[`ProgressProvider > normal 2`] = `
   --variant-outlinedBorder: rgba(25, 118, 210, 0.5);
   --variant-containedColor: #fff;
   --variant-containedBg: #1976d2;
-  -webkit-transition: background-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,box-shadow 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,border-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
-  transition: background-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,box-shadow 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,border-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
 }
 
 .emotion-0::-moz-focus-inner {
@@ -400,12 +385,8 @@ exports[`ProgressProvider > normal 2`] = `
   }
 }
 
-.emotion-0.MuiButton-loading {
-  color: transparent;
-}
-
 <button
-    class="MuiButtonBase-root MuiButton-root MuiButton-text MuiButton-textPrimary MuiButton-sizeMedium MuiButton-textSizeMedium MuiButton-colorPrimary emotion-0"
+    class="MuiButtonBase-root MuiButton-root MuiButton-text MuiButton-sizeMedium MuiButton-colorPrimary emotion-0"
     data-testid="setMask"
     tabindex="0"
     type="button"
@@ -463,8 +444,6 @@ exports[`ProgressProvider > normal 2`] = `
   --variant-outlinedBorder: rgba(25, 118, 210, 0.5);
   --variant-containedColor: #fff;
   --variant-containedBg: #1976d2;
-  -webkit-transition: background-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,box-shadow 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,border-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
-  transition: background-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,box-shadow 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,border-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
 }
 
 .emotion-0::-moz-focus-inner {
@@ -501,12 +480,8 @@ exports[`ProgressProvider > normal 2`] = `
   }
 }
 
-.emotion-0.MuiButton-loading {
-  color: transparent;
-}
-
 <button
-    class="MuiButtonBase-root MuiButton-root MuiButton-text MuiButton-textPrimary MuiButton-sizeMedium MuiButton-textSizeMedium MuiButton-colorPrimary emotion-0"
+    class="MuiButtonBase-root MuiButton-root MuiButton-text MuiButton-sizeMedium MuiButton-colorPrimary emotion-0"
     data-testid="releaseMask"
     tabindex="0"
     type="button"
@@ -587,7 +562,6 @@ exports[`ProgressProvider > normal 2`] = `
 }
 
 <div
-    aria-hidden="true"
     class="MuiBackdrop-root emotion-0"
     style="opacity: 1; transition: opacity 225ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;"
   >
@@ -601,7 +575,7 @@ exports[`ProgressProvider > normal 2`] = `
         viewBox="22 22 44 44"
       >
         <circle
-          class="MuiCircularProgress-circle MuiCircularProgress-circleIndeterminate emotion-3"
+          class="MuiCircularProgress-circle emotion-3"
           cx="44"
           cy="44"
           fill="none"
@@ -669,8 +643,6 @@ exports[`ProgressProvider > normal 3`] = `
   --variant-outlinedBorder: rgba(25, 118, 210, 0.5);
   --variant-containedColor: #fff;
   --variant-containedBg: #1976d2;
-  -webkit-transition: background-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,box-shadow 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,border-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
-  transition: background-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,box-shadow 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,border-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
 }
 
 .emotion-0::-moz-focus-inner {
@@ -707,12 +679,8 @@ exports[`ProgressProvider > normal 3`] = `
   }
 }
 
-.emotion-0.MuiButton-loading {
-  color: transparent;
-}
-
 <button
-    class="MuiButtonBase-root MuiButton-root MuiButton-text MuiButton-textPrimary MuiButton-sizeMedium MuiButton-textSizeMedium MuiButton-colorPrimary emotion-0"
+    class="MuiButtonBase-root MuiButton-root MuiButton-text MuiButton-sizeMedium MuiButton-colorPrimary emotion-0"
     data-testid="setMask"
     tabindex="0"
     type="button"
@@ -770,8 +738,6 @@ exports[`ProgressProvider > normal 3`] = `
   --variant-outlinedBorder: rgba(25, 118, 210, 0.5);
   --variant-containedColor: #fff;
   --variant-containedBg: #1976d2;
-  -webkit-transition: background-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,box-shadow 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,border-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
-  transition: background-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,box-shadow 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,border-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
 }
 
 .emotion-0::-moz-focus-inner {
@@ -808,12 +774,8 @@ exports[`ProgressProvider > normal 3`] = `
   }
 }
 
-.emotion-0.MuiButton-loading {
-  color: transparent;
-}
-
 <button
-    class="MuiButtonBase-root MuiButton-root MuiButton-text MuiButton-textPrimary MuiButton-sizeMedium MuiButton-textSizeMedium MuiButton-colorPrimary emotion-0"
+    class="MuiButtonBase-root MuiButton-root MuiButton-text MuiButton-sizeMedium MuiButton-colorPrimary emotion-0"
     data-testid="releaseMask"
     tabindex="0"
     type="button"
@@ -894,7 +856,6 @@ exports[`ProgressProvider > normal 3`] = `
 }
 
 <div
-    aria-hidden="true"
     class="MuiBackdrop-root emotion-0"
     style="opacity: 0; transition: opacity 195ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;"
   >
@@ -908,7 +869,7 @@ exports[`ProgressProvider > normal 3`] = `
         viewBox="22 22 44 44"
       >
         <circle
-          class="MuiCircularProgress-circle MuiCircularProgress-circleIndeterminate emotion-3"
+          class="MuiCircularProgress-circle emotion-3"
           cx="44"
           cy="44"
           fill="none"
@@ -976,8 +937,6 @@ exports[`ProgressProvider > normal 4`] = `
   --variant-outlinedBorder: rgba(25, 118, 210, 0.5);
   --variant-containedColor: #fff;
   --variant-containedBg: #1976d2;
-  -webkit-transition: background-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,box-shadow 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,border-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
-  transition: background-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,box-shadow 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,border-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
 }
 
 .emotion-0::-moz-focus-inner {
@@ -1014,12 +973,8 @@ exports[`ProgressProvider > normal 4`] = `
   }
 }
 
-.emotion-0.MuiButton-loading {
-  color: transparent;
-}
-
 <button
-    class="MuiButtonBase-root MuiButton-root MuiButton-text MuiButton-textPrimary MuiButton-sizeMedium MuiButton-textSizeMedium MuiButton-colorPrimary emotion-0"
+    class="MuiButtonBase-root MuiButton-root MuiButton-text MuiButton-sizeMedium MuiButton-colorPrimary emotion-0"
     data-testid="setMask"
     tabindex="0"
     type="button"
@@ -1077,8 +1032,6 @@ exports[`ProgressProvider > normal 4`] = `
   --variant-outlinedBorder: rgba(25, 118, 210, 0.5);
   --variant-containedColor: #fff;
   --variant-containedBg: #1976d2;
-  -webkit-transition: background-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,box-shadow 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,border-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
-  transition: background-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,box-shadow 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,border-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
 }
 
 .emotion-0::-moz-focus-inner {
@@ -1115,12 +1068,8 @@ exports[`ProgressProvider > normal 4`] = `
   }
 }
 
-.emotion-0.MuiButton-loading {
-  color: transparent;
-}
-
 <button
-    class="MuiButtonBase-root MuiButton-root MuiButton-text MuiButton-textPrimary MuiButton-sizeMedium MuiButton-textSizeMedium MuiButton-colorPrimary emotion-0"
+    class="MuiButtonBase-root MuiButton-root MuiButton-text MuiButton-sizeMedium MuiButton-colorPrimary emotion-0"
     data-testid="releaseMask"
     tabindex="0"
     type="button"
@@ -1201,7 +1150,6 @@ exports[`ProgressProvider > normal 4`] = `
 }
 
 <div
-    aria-hidden="true"
     class="MuiBackdrop-root emotion-0"
     style="opacity: 0; transition: opacity 195ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;"
   >
@@ -1215,7 +1163,7 @@ exports[`ProgressProvider > normal 4`] = `
         viewBox="22 22 44 44"
       >
         <circle
-          class="MuiCircularProgress-circle MuiCircularProgress-circleIndeterminate emotion-3"
+          class="MuiCircularProgress-circle emotion-3"
           cx="44"
           cy="44"
           fill="none"

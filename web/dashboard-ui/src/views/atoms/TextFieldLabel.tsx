@@ -6,7 +6,7 @@ export type TextFieldLabelProps = Omit<TextFieldProps, "focused|valiant"> & {
 };
 
 export const TextFieldLabel: React.FC<TextFieldLabelProps> = ({
-  InputProps,
+  slotProps,
   startAdornmentIcon,
   ...props
 }) => {
@@ -15,13 +15,18 @@ export const TextFieldLabel: React.FC<TextFieldLabelProps> = ({
       {...props}
       focused={false}
       variant="filled"
-      InputProps={{
-        ...InputProps,
-        readOnly: true,
-        inputProps: { tabIndex: -1 },
-        startAdornment: startAdornmentIcon && (
-          <InputAdornment position="start">{startAdornmentIcon}</InputAdornment>
-        ),
+      slotProps={{
+        ...slotProps,
+        input: {
+          ...slotProps?.input,
+          readOnly: true,
+          startAdornment: startAdornmentIcon && (
+            <InputAdornment position="start">
+              {startAdornmentIcon}
+            </InputAdornment>
+          ),
+        },
+        htmlInput: { ...slotProps?.htmlInput, tabIndex: -1 },
       }}
     />
   );

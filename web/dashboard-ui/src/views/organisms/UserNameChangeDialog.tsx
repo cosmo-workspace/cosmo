@@ -75,13 +75,15 @@ export const UserNameChangeDialog: React.FC<{
               )}
               error={Boolean(errors.name)}
               helperText={errors.name && errors.name.message}
-              InputProps={{
-                autoComplete: "off",
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <PersonOutlineTwoTone />
-                  </InputAdornment>
-                ),
+              slotProps={{
+                input: {
+                  autoComplete: "off",
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <PersonOutlineTwoTone />
+                    </InputAdornment>
+                  ),
+                },
               }}
             />
           </Stack>

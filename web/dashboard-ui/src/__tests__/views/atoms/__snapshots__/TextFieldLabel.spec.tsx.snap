@@ -671,7 +671,7 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-5:focus::-ms-input-p
       </div>
       <input
         aria-invalid="false"
-        class="MuiInputBase-input MuiFilledInput-input MuiInputBase-inputAdornedStart Mui-readOnly MuiInputBase-readOnly emotion-5"
+        class="MuiInputBase-input MuiFilledInput-input Mui-readOnly MuiInputBase-readOnly emotion-5"
         id="_r_1_"
         readonly=""
         tabindex="-1"

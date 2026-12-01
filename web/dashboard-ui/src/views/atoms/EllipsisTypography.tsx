@@ -32,8 +32,8 @@ export const EllipsisTypography: React.FC<EllipsisTypographyProps> = (
       <Typography
         ref={paragraph}
         variant="caption"
-        display="block"
         sx={{
+          display: "block",
           textOverflow: "ellipsis",
           whiteSpace: "nowrap",
           overflow: "hidden",
@@ -47,8 +47,8 @@ export const EllipsisTypography: React.FC<EllipsisTypographyProps> = (
     <Typography
       ref={paragraph}
       variant="caption"
-      display="block"
       sx={{
+        display: "block",
         textOverflow: "ellipsis",
         whiteSpace: "nowrap",
         overflow: "hidden",

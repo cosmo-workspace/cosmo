@@ -261,10 +261,12 @@ export const PageTemplate: React.FC<
                 setEventAnchorEl(null);
                 setNewEventsCount(0);
               }}
-              PaperProps={{
-                style: {
-                  maxHeight: 700,
-                  width: 400,
+              slotProps={{
+                paper: {
+                  style: {
+                    maxHeight: 700,
+                    width: 400,
+                  },
                 },
               }}
             >
@@ -287,8 +289,13 @@ export const PageTemplate: React.FC<
                         <ListItemText
                           primary={
                             <Stack>
-                              <Stack direction="row" alignContent="center">
-                                <Box display="flex" alignItems="center">
+                              <Stack
+                                direction="row"
+                                sx={{ alignContent: "center" }}
+                              >
+                                <Box
+                                  sx={{ display: "flex", alignItems: "center" }}
+                                >
                                   <Chip
                                     variant="outlined"
                                     color="primary"
@@ -307,7 +314,10 @@ export const PageTemplate: React.FC<
                                   )}
                                 </Typography>
                               </Stack>
-                              <Stack direction="row" alignContent="center">
+                              <Stack
+                                direction="row"
+                                sx={{ alignContent: "center" }}
+                              >
                                 <Typography variant="body2">
                                   {event.regarding?.name}
                                 </Typography>
@@ -372,7 +382,7 @@ export const PageTemplate: React.FC<
               open={Boolean(anchorEl)}
               onClose={() => setAnchorEl(null)}
             >
-              <Stack alignItems="center" spacing={1} sx={{ mt: 1, mb: 2 }}>
+              <Stack spacing={1} sx={{ alignItems: "center", mt: 1, mb: 2 }}>
                 <NameAvatar
                   name={loginUser?.displayName}
                   sx={{ width: 50, height: 50 }}
@@ -382,10 +392,10 @@ export const PageTemplate: React.FC<
                   }}
                 />
                 <Typography>{loginUser?.displayName}</Typography>
-                <Typography color={colors.grey[700]} fontSize="small">
+                <Typography color={colors.grey[700]} sx={{ fontSize: "small" }}>
                   {loginUser?.name}
                 </Typography>
-                <Grid container justifyContent="center" sx={{ width: 200 }}>
+                <Grid container sx={{ justifyContent: "center", width: 200 }}>
                   {loginUser?.roles &&
                     loginUser.roles.map((v, i) => {
                       return (
@@ -395,8 +405,8 @@ export const PageTemplate: React.FC<
                               isPrivilegedRole(v)
                                 ? "error"
                                 : isAdminRole(v)
-                                ? "warning"
-                                : "default"
+                                  ? "warning"
+                                  : "default"
                             }
                             variant="outlined"
                             size="small"
@@ -499,7 +509,7 @@ export const PageTemplate: React.FC<
           >
             {children}
           </ErrorBoundary>
-          <Box pt={4}>
+          <Box sx={{ pt: 4 }}>
             <Copyright />
           </Box>
         </Container>

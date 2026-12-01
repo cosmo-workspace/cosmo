@@ -74,7 +74,7 @@ export const TemplateDialog: React.FC<{
       maxWidth="md"
     >
       <DialogTitle>
-        <Stack direction="row" alignItems="center" spacing={1}>
+        <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
           <DescriptionOutlined fontSize="large" />
           <span>{template.name}</span>
           <Box sx={{ flexGrow: 1 }} />

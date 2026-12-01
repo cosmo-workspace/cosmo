@@ -356,7 +356,7 @@ const TemplateList: React.FC = () => {
   return (
     <>
       <Paper sx={{ minWidth: 320, maxWidth: 1200, px: 2, py: 1 }}>
-        <Stack direction="row" alignItems="center" spacing={2}>
+        <Stack direction="row" spacing={2} sx={{ alignItems: "center" }}>
           <Box sx={{ flexGrow: 1 }} />
           <FormControl sx={{ m: 1, minWidth: 200 }} size="small">
             <Tooltip title="Choose Template Type" placement="top">

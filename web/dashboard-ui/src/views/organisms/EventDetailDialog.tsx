@@ -40,8 +40,8 @@ const ClipboardTextField = (props: TextFieldProps) => {
       {...props}
       onMouseOver={() => setFocused(true)}
       onMouseLeave={() => setFocused(false)}
-      InputProps={
-        focused
+      slotProps={{
+        input: focused
           ? {
               endAdornment: (
                 <InputAdornment position="end">
@@ -55,8 +55,8 @@ const ClipboardTextField = (props: TextFieldProps) => {
                 </InputAdornment>
               ),
             }
-          : undefined
-      }
+          : undefined,
+      }}
     />
   );
 };
@@ -70,7 +70,7 @@ export const EventDetailDialog: React.FC<{
   return (
     <Dialog open={true} onClose={onClose} fullWidth>
       <DialogTitle>
-        <Box display="flex" alignItems="center">
+        <Box sx={{ display: "flex", alignItems: "center" }}>
           {event.type == "Normal" ? (
             <Info sx={{ marginRight: 1 }} color="success" />
           ) : (
@@ -86,7 +86,11 @@ export const EventDetailDialog: React.FC<{
             label="Event ID"
             value={event.id}
           />
-          <Stack direction="row" spacing={2} justifyContent="space-between">
+          <Stack
+            direction="row"
+            spacing={2}
+            sx={{ justifyContent: "space-between" }}
+          >
             <ClipboardTextField
               variant="standard"
               fullWidth
@@ -103,7 +107,11 @@ export const EventDetailDialog: React.FC<{
               value={event.type}
             />
           </Stack>
-          <Stack direction="row" spacing={2} justifyContent="space-between">
+          <Stack
+            direction="row"
+            spacing={2}
+            sx={{ justifyContent: "space-between" }}
+          >
             <ClipboardTextField
               variant="standard"
               fullWidth

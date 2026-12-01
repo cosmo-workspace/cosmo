@@ -65,6 +65,12 @@ const registerMui = ({ ref, ...rest }: UseFormRegisterReturn) => ({
   ...rest,
 });
 
+// Checkbox has no inputRef since MUI 9; pass the ref to its input slot.
+const registerMuiCheckbox = ({ ref, ...rest }: UseFormRegisterReturn) => ({
+  slotProps: { input: { ref } },
+  ...rest,
+});
+
 /**
  * UserActionDialog
  */
@@ -110,7 +116,7 @@ const UserActionDialog: React.FC<UserActionDialogProps> = ({
       </DialogTitle>
       <DialogContent>
         <Stack spacing={2}>
-          <Stack alignItems="center">
+          <Stack sx={{ alignItems: "center" }}>
             <NameAvatar
               name={user?.displayName}
               sx={{ width: 50, height: 50 }}
@@ -134,11 +140,15 @@ const UserActionDialog: React.FC<UserActionDialogProps> = ({
             value={user.authType}
             startAdornmentIcon={<SecurityOutlined />}
           />
-          <Typography color="text.secondary" display="block" variant="caption">
+          <Typography
+            color="text.secondary"
+            variant="caption"
+            sx={{ display: "block" }}
+          >
             Roles
           </Typography>
-          <Stack alignItems="center">
-            <Grid container justifyContent="center" sx={{ width: 300 }}>
+          <Stack sx={{ alignItems: "center" }}>
+            <Grid container sx={{ justifyContent: "center", width: 300 }}>
               {user?.roles &&
                 user.roles.map((v, i) => {
                   return (
@@ -166,8 +176,8 @@ const UserActionDialog: React.FC<UserActionDialogProps> = ({
             <Stack spacing={1}>
               <Typography
                 color="text.secondary"
-                display="block"
                 variant="caption"
+                sx={{ display: "block" }}
               >
                 User Addons
                 <IconButton
@@ -191,8 +201,8 @@ const UserActionDialog: React.FC<UserActionDialogProps> = ({
                         primary={
                           <Typography
                             color="text.secondary"
-                            display="block"
                             variant="caption"
+                            sx={{ display: "block" }}
                           >
                             * {v.template}
                           </Typography>
@@ -496,13 +506,15 @@ export const UserCreateDialog: React.FC<{ onClose: () => void }> = ({
                 (errors.id && errors.id.message) ||
                 'Lowercase Alphanumeric or "-"'
               }
-              InputProps={{
-                autoComplete: "off",
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <PersonOutlineTwoTone />
-                  </InputAdornment>
-                ),
+              slotProps={{
+                input: {
+                  autoComplete: "off",
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <PersonOutlineTwoTone />
+                    </InputAdornment>
+                  ),
+                },
               }}
             />
             <TextField
@@ -515,13 +527,15 @@ export const UserCreateDialog: React.FC<{ onClose: () => void }> = ({
               )}
               error={Boolean(errors.name)}
               helperText={errors.name && errors.name.message}
-              InputProps={{
-                autoComplete: "off",
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <PersonOutlineTwoTone />
-                  </InputAdornment>
-                ),
+              slotProps={{
+                input: {
+                  autoComplete: "off",
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <PersonOutlineTwoTone />
+                    </InputAdornment>
+                  ),
+                },
               }}
             />
             <TextField
@@ -536,13 +550,15 @@ export const UserCreateDialog: React.FC<{ onClose: () => void }> = ({
               )}
               error={Boolean(errors.authType)}
               helperText={errors.authType && errors.authType.message}
-              InputProps={{
-                autoComplete: "off",
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <SecurityOutlined />
-                  </InputAdornment>
-                ),
+              slotProps={{
+                input: {
+                  autoComplete: "off",
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <SecurityOutlined />
+                    </InputAdornment>
+                  ),
+                },
               }}
             >
               <MenuItem key={"password-secret"} value={"password-secret"}>
@@ -568,8 +584,8 @@ export const UserCreateDialog: React.FC<{ onClose: () => void }> = ({
             </TextField>
             <Typography
               color="text.secondary"
-              display="block"
               variant="caption"
+              sx={{ display: "block" }}
             >
               Roles
             </Typography>
@@ -589,7 +605,7 @@ export const UserCreateDialog: React.FC<{ onClose: () => void }> = ({
             <FormHelperText error={Boolean(errors.roles?.root?.message)}>
               {errors.roles?.root?.message}
             </FormHelperText>
-            <Box display="flex" alignItems="center">
+            <Box sx={{ display: "flex", alignItems: "center" }}>
               <Typography color="text.secondary" variant="caption">
                 Add Custom Role
               </Typography>
@@ -604,33 +620,35 @@ export const UserCreateDialog: React.FC<{ onClose: () => void }> = ({
               <TextField
                 label="Custom Role"
                 {...register(`customRole`)}
-                InputProps={{
-                  endAdornment: (
-                    <IconButton
-                      size="small"
-                      onClick={() => {
-                        if (!getValues(`customRole`)) return;
-                        if (
-                          rolesFields
-                            .map((v) => v.name)
-                            .includes(getValues(`customRole`))
-                        ) {
-                          setError(`customRole`, {
-                            message: "Role already exists",
+                slotProps={{
+                  input: {
+                    endAdornment: (
+                      <IconButton
+                        size="small"
+                        onClick={() => {
+                          if (!getValues(`customRole`)) return;
+                          if (
+                            rolesFields
+                              .map((v) => v.name)
+                              .includes(getValues(`customRole`))
+                          ) {
+                            setError(`customRole`, {
+                              message: "Role already exists",
+                            });
+                            return;
+                          }
+                          appendRoles({
+                            name: getValues(`customRole`),
+                            enabled: true,
                           });
-                          return;
-                        }
-                        appendRoles({
-                          name: getValues(`customRole`),
-                          enabled: true,
-                        });
-                        setValue(`customRole`, "");
-                        setError(`customRole`, {});
-                      }}
-                    >
-                      <Add />
-                    </IconButton>
-                  ),
+                          setValue(`customRole`, "");
+                          setError(`customRole`, {});
+                        }}
+                      >
+                        <Add />
+                      </IconButton>
+                    ),
+                  },
                 }}
               />
             )}
@@ -644,8 +662,8 @@ export const UserCreateDialog: React.FC<{ onClose: () => void }> = ({
               {Boolean(templ.templates.length) && (
                 <Typography
                   color="text.secondary"
-                  display="block"
                   variant="caption"
+                  sx={{ display: "block" }}
                 >
                   Enable User Addons
                 </Typography>
@@ -666,7 +684,7 @@ export const UserCreateDialog: React.FC<{ onClose: () => void }> = ({
                             field.template.isDefaultUserAddon || false
                           }
                           disabled={field.template.isDefaultUserAddon || false}
-                          {...registerMui(
+                          {...registerMuiCheckbox(
                             register(`addons.${index}.enable` as const, {})
                           )}
                         />

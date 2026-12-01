@@ -279,7 +279,7 @@ export const UserDataGrid: React.FC<UserDataGridProp> = ({ users }) => {
       renderCell: (params: GridRenderCellParams<any, DeletePolicy>) => (
         <>
           {params.hasFocus ? (
-            <Stack alignItems="flex-start" spacing={1}>
+            <Stack spacing={1} sx={{ alignItems: "flex-start" }}>
               <Chip
                 size="small"
                 variant="outlined"
@@ -325,7 +325,7 @@ export const UserDataGrid: React.FC<UserDataGridProp> = ({ users }) => {
       renderCell: (params: GridRenderCellParams<any, string>) => (
         <>
           {params.hasFocus ? (
-            <Stack direction="row" alignItems="center" spacing={1}>
+            <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
               <Box
                 component="div"
                 sx={{
@@ -378,8 +378,8 @@ export const UserDataGrid: React.FC<UserDataGridProp> = ({ users }) => {
                 isPrivilegedRole(v)
                   ? "error"
                   : isAdminRole(v)
-                  ? "warning"
-                  : "default"
+                    ? "warning"
+                    : "default"
               }
               variant="outlined"
               size="small"
@@ -440,7 +440,7 @@ export const UserDataGrid: React.FC<UserDataGridProp> = ({ users }) => {
             </Tooltip>
           ))}
           {params.hasFocus && (
-            <Stack direction="row" alignItems="center" spacing={2}>
+            <Stack direction="row" spacing={2} sx={{ alignItems: "center" }}>
               <IconButton
                 size="small"
                 onClick={() =>
@@ -449,7 +449,7 @@ export const UserDataGrid: React.FC<UserDataGridProp> = ({ users }) => {
               >
                 <Edit />
               </IconButton>
-              <Box flex={1} />
+              <Box sx={{ flex: 1 }} />
             </Stack>
           )}
         </Stack>
@@ -525,7 +525,7 @@ const UserList: React.FC = () => {
   return (
     <>
       <Paper sx={{ minWidth: 320, maxWidth: 1200, mb: 1, px: 2, py: 1 }}>
-        <Stack direction="row" alignItems="center" spacing={2}>
+        <Stack direction="row" spacing={2} sx={{ alignItems: "center" }}>
           <SearchTextField search={search} setSearch={setSearch} />
           <Box sx={{ flexGrow: 1 }} />
           <Tooltip title="Refresh" placement="top">
@@ -600,8 +600,8 @@ const UserList: React.FC = () => {
                     isPrivilegedRole(v)
                       ? "error"
                       : v.endsWith("-admin")
-                      ? "warning"
-                      : "primary"
+                        ? "warning"
+                        : "primary"
                   }
                   checked={filterRoles?.includes(v)}
                   onChecked={(checked) => {
@@ -627,7 +627,7 @@ const UserList: React.FC = () => {
               ) ||
               Boolean(
                 us.addons.filter((v) => v.template.match(searchRegExp)).length >
-                  0
+                0
               )
           )
           .filter((us) => {

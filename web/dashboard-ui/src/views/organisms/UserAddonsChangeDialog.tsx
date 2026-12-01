@@ -32,6 +32,12 @@ const registerMui = ({ ref, ...rest }: UseFormRegisterReturn) => ({
   ...rest,
 });
 
+// Checkbox has no inputRef since MUI 9; pass the ref to its input slot.
+const registerMuiCheckbox = ({ ref, ...rest }: UseFormRegisterReturn) => ({
+  slotProps: { input: { ref } },
+  ...rest,
+});
+
 /**
  * view
  */
@@ -151,8 +157,8 @@ export const UserAddonChangeDialog: React.FC<{
               {Boolean(templ.templates.length) && (
                 <Typography
                   color="text.secondary"
-                  display="block"
                   variant="caption"
+                  sx={{ display: "block" }}
                 >
                   Enable User Addons
                 </Typography>
@@ -175,7 +181,7 @@ export const UserAddonChangeDialog: React.FC<{
                             false
                           }
                           disabled={field.template.isDefaultUserAddon || false}
-                          {...registerMui(
+                          {...registerMuiCheckbox(
                             register(`addons.${index}.enable` as const, {})
                           )}
                         />

@@ -158,12 +158,14 @@ const SignInContent: React.FC = () => {
           autoComplete="username"
           autoFocus
           defaultValue={loginUser?.name}
-          InputProps={{
-            startAdornment: (
-              <InputAdornment position="start">
-                <Person />
-              </InputAdornment>
-            ),
+          slotProps={{
+            input: {
+              startAdornment: (
+                <InputAdornment position="start">
+                  <Person />
+                </InputAdornment>
+              ),
+            },
           }}
           {...registerMui(
             register("username", {
