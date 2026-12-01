@@ -4,7 +4,7 @@
 
 ### ✓ Kubernetes Version
   
-Version ≥ 1.19
+Version ≥ 1.33
 
 COSMO is targeting to run on any Kubernetes distribution.
 
