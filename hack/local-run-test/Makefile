@@ -38,10 +38,6 @@ TRAEFIK_DASHBOARD_HOST := traefik-dashboard-$(K3D_URLBASE)
 TRAEFIK_DASHBOARD_URL := https://$(TRAEFIK_DASHBOARD_HOST)/
 ARGOCD_HOST := argocd-$(K3D_URLBASE)
 ARGOCD_URL := https://$(ARGOCD_HOST)
-LDAP_SSL_HOST := ssl-ldap2-$(K3D_URLBASE)
-LDAP_SSL_URL := https://ssl-ldap2-$(K3D_URLBASE)
-PHPLDAPADMIN_HOST := phpldapadmin-$(K3D_URLBASE)
-PHPLDAPADMIN_URL := https://phpldapadmin-$(K3D_URLBASE)
 AUTHENTIK_HOST := authentik-$(K3D_URLBASE)
 AUTHENTIK_URL := https://$(AUTHENTIK_HOST)
 
@@ -54,8 +50,6 @@ show-url: ## show-url
 	@echo "SIGNIN_URL            : $(SIGNIN_URL)"
 	@echo "TRAEFIK_DASHBOARD_URL : $(TRAEFIK_DASHBOARD_URL)"
 	@echo "ARGOCD_URL            : $(ARGOCD_URL)"
-	@echo "LDAP_SSL_URL          : $(LDAP_SSL_URL)"
-	@echo "PHPLDAPADMIN_URL      : $(PHPLDAPADMIN_URL)"
 	@echo "AUTHENTIK_URL         : $(AUTHENTIK_URL)"
 	@echo ----------------------------------------------------
 
@@ -153,23 +147,29 @@ undeploy-argocd: ## Undeploy argocd.
 	helm uninstall -n argocd argocd
 
 
-install-openldap: deploy-argocd ## Install openldap.
+install-openldap: kubectl ## Install openldap (manifests/openldap.yaml, the image of hack/openldap).
 	@echo ====== $@ ======
+	docker build ../openldap -t localhost:5000/cosmo-openldap:local
+	docker push localhost:5000/cosmo-openldap:local
 	kubectl get ns cosmo-system || kubectl create ns cosmo-system
 	kubectl apply -f ./manifests/openldap.cert.yaml
-	kubectl apply -f <(sed \
-		-e 's/$${LDAP_SSL_HOST}/$(LDAP_SSL_HOST)/g' \
-		-e 's/$${PHPLDAPADMIN_HOST}/$(PHPLDAPADMIN_HOST)/g' \
-		./manifests/openldap.app.yaml )
-	@echo ====== wait openldap ======
-	until (kubectl get po -n cosmo-system -l app.kubernetes.io/name=openldap-stack-ha | grep open-ldap) do sleep 1; done
-	kubectl wait po -n cosmo-system -l app.kubernetes.io/name=openldap-stack-ha --for condition=Ready --timeout=90s
-	kubectl get po -n cosmo-system
+	kubectl apply -f ./manifests/openldap.yaml
+	kubectl rollout restart deploy -n cosmo-system open-ldap
+	kubectl rollout status deploy -n cosmo-system open-ldap --timeout=180s
 	@echo ----------------------------------------------------
-	@echo "url  : $(PHPLDAPADMIN_URL)"
-	@echo "user : admin"
-	@echo "pass : vvvvvvvv"
+	@echo "url   : ldap://localhost:389, ldaps://localhost:636"
+	@echo "admin : cn=admin,dc=cosmows,dc=dev"
+	@echo "users : ldapuser1, ldapuser2 (cn=<user>,ou=users,dc=cosmows,dc=dev)"
 	@echo ----------------------------------------------------
+
+
+# For a cluster created before the chart openldap-stack-ha was replaced with manifests/openldap.yaml.
+remove-openldap-chart: kubectl ## Remove the OpenLDAP of the old chart (openldap-stack-ha by Argo CD). Run install-openldap next.
+	-kubectl delete application -n argocd open-ldap
+	-kubectl delete -n cosmo-system statefulset/open-ldap service/open-ldap service/open-ldap-headless \
+		deployment/open-ldap-phpldapadmin service/open-ldap-phpldapadmin ingress/open-ldap-phpldapadmin \
+		configmap/open-ldap-phpldapadmin configmap/open-ldap-replication-acls configmap/open-ldap-env \
+		secret/open-ldap secret/open-ldap-ltb-passwd --ignore-not-found
 
 
 install-authentik: deploy-argocd ## Install authentik. (optional)
