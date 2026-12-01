@@ -32,7 +32,6 @@
     "react-error-boundary": "6.1.6",
     "react-hook-form": "7.92.0",
     "react-router": "8.5.3",
-    "web-vitals": "3.5.2",
     "yaml": "^2.9.1"
   },
   "devDependencies": {
