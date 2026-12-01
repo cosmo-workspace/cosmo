@@ -1,15 +1,15 @@
-import { createPromiseClient } from "@bufbuild/connect";
+import { createPromiseClient } from "@connectrpc/connect";
 import {
   createConnectTransport,
   createGrpcWebTransport,
-} from "@bufbuild/connect-web";
+} from "@connectrpc/connect-web";
 import { useMemo } from "react";
-import { AuthService } from "../proto/gen/dashboard/v1alpha1/auth_service_connectweb";
-import { StreamService } from "../proto/gen/dashboard/v1alpha1/event_service_connectweb";
-import { TemplateService } from "../proto/gen/dashboard/v1alpha1/template_service_connectweb";
-import { UserService } from "../proto/gen/dashboard/v1alpha1/user_service_connectweb";
-import { WebAuthnService } from "../proto/gen/dashboard/v1alpha1/webauthn_connectweb";
-import { WorkspaceService } from "../proto/gen/dashboard/v1alpha1/workspace_service_connectweb";
+import { AuthService } from "../proto/gen/dashboard/v1alpha1/auth_service_connect";
+import { StreamService } from "../proto/gen/dashboard/v1alpha1/event_service_connect";
+import { TemplateService } from "../proto/gen/dashboard/v1alpha1/template_service_connect";
+import { UserService } from "../proto/gen/dashboard/v1alpha1/user_service_connect";
+import { WebAuthnService } from "../proto/gen/dashboard/v1alpha1/webauthn_connect";
+import { WorkspaceService } from "../proto/gen/dashboard/v1alpha1/workspace_service_connect";
 
 const transportX = createConnectTransport({
   baseUrl: import.meta.env.BASE_URL,

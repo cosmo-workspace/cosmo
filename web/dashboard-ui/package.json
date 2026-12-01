@@ -14,8 +14,9 @@
   },
   "dependencies": {
     "@ahooksjs/use-url-state": "3.5.1",
-    "@bufbuild/connect-web": "0.13.0",
-    "@bufbuild/protobuf": "1.7.2",
+    "@bufbuild/protobuf": "1.10.1",
+    "@connectrpc/connect": "1.7.0",
+    "@connectrpc/connect-web": "1.7.0",
     "@emotion/react": "11.14.0",
     "@emotion/styled": "11.14.1",
     "@mui/icons-material": "5.18.0",

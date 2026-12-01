@@ -23,7 +23,7 @@ generate-go: $(GOBIN)/buf $(GOBIN)/protoc-gen-connect-go $(GOBIN)/protoc-gen-go 
 	-rm -rf ./gen
 	buf generate --template buf.gen/buf.gen.go.yaml
 
-generate-ts: $(GOBIN)/buf $(NODEBIN)/protoc-gen-es $(NODEBIN)/protoc-gen-connect-web
+generate-ts: $(GOBIN)/buf $(NODEBIN)/protoc-gen-es $(NODEBIN)/protoc-gen-connect-es
 	-rm -rf ../web/dashboard-ui/src/proto/gen
 	buf generate ./proto/dashboard-apis  --template buf.gen/buf.gen.ts.dashboard-ui.yaml
 
@@ -46,7 +46,7 @@ $(GOBIN)/protoc-gen-doc:
 	GOBIN=$(GOBIN) go install github.com/pseudomuto/protoc-gen-doc/cmd/protoc-gen-doc@$(PROTOC_GEN_DOC_VERSION)
 
 $(NODEBIN)/protoc-gen-es:
-	yarn install
+	yarn install --frozen-lockfile
 
-$(NODEBIN)/protoc-gen-connect-web:
-	yarn install
+$(NODEBIN)/protoc-gen-connect-es:
+	yarn install --frozen-lockfile
