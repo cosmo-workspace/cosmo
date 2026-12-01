@@ -6,7 +6,7 @@ toolchain go1.27.4
 
 require (
 	github.com/cosmo-workspace/cosmo v0.0.0 // from this go workspace
-	github.com/gorilla/sessions v1.2.2
+	github.com/gorilla/sessions v1.4.0
 )
 
 require github.com/gkampitakis/go-snaps v0.5.26

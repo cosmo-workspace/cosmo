@@ -28,7 +28,7 @@
                 timeFunc: func() int64 {...},
             },
         },
-        Options: &sessions.Options{Path:"/", Domain:"", MaxAge:2592000, Secure:false, HttpOnly:false, SameSite:0},
+        Options: &sessions.Options{Path:"/", Domain:"", MaxAge:2592000, Secure:true, HttpOnly:false, Partitioned:false, SameSite:4},
     },
 }
 ---
