@@ -450,26 +450,40 @@ $(GO):
 	$(GO) download
 
 
-k3d: bin bin/k3d ## k3d
-bin/k3d:
+# Pinned versions, downloaded from the releases and checked with their checksums.
+# Each version is kept as bin/<tool>-<version> and bin/<tool> links to it, so a new version is downloaded.
+K3D_VERSION ?= v5.9.0
+HELM_VERSION ?= v3.22.0
+KUBECTL_VERSION ?= v1.31.0
+ARCH := $(shell uname -m | sed -e 's/x86_64/amd64/' -e 's/aarch64/arm64/')
+# retry when GitHub or the other servers refuse a download for a moment
+CURL := curl -fsSL --retry 5 --retry-delay 3 --retry-all-errors
+
+k3d: bin bin/k3d-$(K3D_VERSION) ## k3d
+bin/k3d-$(K3D_VERSION):
 	@echo ====== $@ ======
-	export K3D_INSTALL_DIR=$(BIN) && \
-	curl -s https://raw.githubusercontent.com/k3d-io/k3d/main/install.sh | bash
+	$(CURL) -o $@.download https://github.com/k3d-io/k3d/releases/download/$(K3D_VERSION)/k3d-linux-$(ARCH)
+	echo "$$($(CURL) https://github.com/k3d-io/k3d/releases/download/$(K3D_VERSION)/checksums.txt | \
+		awk '$$2 == "_dist/k3d-linux-$(ARCH)" {print $$1}')  $@.download" | sha256sum -c -
+	chmod +x $@.download && mv $@.download $@ && ln -sfn $(notdir $@) bin/k3d
 
 
-helm: bin bin/helm ## helm
-bin/helm:
+# the archive is kept as bin/helm-<version>.tar.gz
+helm: bin bin/helm-$(HELM_VERSION) ## helm
+bin/helm-$(HELM_VERSION):
 	@echo ====== $@ ======
-	export HELM_INSTALL_DIR=$(BIN) && \
-	curl -s curl https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
+	$(CURL) -o $@.tar.gz https://get.helm.sh/helm-$(HELM_VERSION)-linux-$(ARCH).tar.gz
+	echo "$$($(CURL) https://get.helm.sh/helm-$(HELM_VERSION)-linux-$(ARCH).tar.gz.sha256sum | cut -d ' ' -f 1)  $@.tar.gz" | sha256sum -c -
+	tar -xzf $@.tar.gz -O linux-$(ARCH)/helm > $@.download
+	chmod +x $@.download && mv $@.download $@ && ln -sfn $(notdir $@) bin/helm
 
 
-kubectl: bin bin/kubectl ## kubectl
-bin/kubectl:
+kubectl: bin bin/kubectl-$(KUBECTL_VERSION) ## kubectl
+bin/kubectl-$(KUBECTL_VERSION):
 	@echo ====== $@ ======
-	$(eval KUBE_VER := $(shell curl -s https://storage.googleapis.com/kubernetes-release/release/stable.txt))
-	curl -L -o $@ "https://storage.googleapis.com/kubernetes-release/release/$(KUBE_VER)/bin/linux/amd64/kubectl"
-	chmod +x $@
+	$(CURL) -o $@.download https://dl.k8s.io/release/$(KUBECTL_VERSION)/bin/linux/$(ARCH)/kubectl
+	echo "$$($(CURL) https://dl.k8s.io/release/$(KUBECTL_VERSION)/bin/linux/$(ARCH)/kubectl.sha256)  $@.download" | sha256sum -c -
+	chmod +x $@.download && mv $@.download $@ && ln -sfn $(notdir $@) bin/kubectl
 
 argocd: bin bin/argocd ## argocd
 bin/argocd:

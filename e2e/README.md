@@ -15,7 +15,8 @@ rules of the tests, the users and the templates of the tests.
 - The ports 80 and 443 of 127.0.0.1 are free. The dashboard and the workspaces are served there,
   on the hosts under `cosmo-e2e.test`. The browser of the tests resolves them to 127.0.0.1, so no DNS setup is needed.
 
-k3d, kubectl and helm are downloaded by the Makefile (shared with [`hack/local-run-test`](../hack/local-run-test)).
+k3d, kubectl and helm are downloaded by the Makefile of [`hack/local-run-test`](../hack/local-run-test), at the versions
+`K3D_VERSION`, `KUBECTL_VERSION` and `HELM_VERSION` in it, and checked with their checksums.
 
 The datastore of k3s is kept in memory (a tmpfs Docker volume, `cosmo-e2e-db`, up to 1 GB), because it writes a lot
 and the tests time out on a slow disk. It is lost when the machine restarts: run `make down up` then.
