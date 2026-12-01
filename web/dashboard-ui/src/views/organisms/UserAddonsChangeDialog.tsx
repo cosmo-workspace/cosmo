@@ -18,9 +18,14 @@ import { UseFormRegisterReturn, useFieldArray, useForm } from "react-hook-form";
 import { DialogContext } from "../../components/ContextProvider";
 import { useLogin } from "../../components/LoginProvider";
 import { Template } from "../../proto/gen/dashboard/v1alpha1/template_pb";
-import { User, UserAddon } from "../../proto/gen/dashboard/v1alpha1/user_pb";
+import {
+  User,
+  UserAddon,
+  UserAddonSchema,
+} from "../../proto/gen/dashboard/v1alpha1/user_pb";
 import { TextFieldLabel } from "../atoms/TextFieldLabel";
 import { useTemplates, useUserModule } from "./UserModule";
+import { create } from "@bufbuild/protobuf";
 
 const registerMui = ({ ref, ...rest }: UseFormRegisterReturn) => ({
   inputRef: ref,
@@ -122,7 +127,9 @@ export const UserAddonChangeDialog: React.FC<{
               clusterScoped: inpAddon.template.isClusterScope,
             };
           });
-          const protoUserAddons = userAddons.map((ua) => new UserAddon(ua));
+          const protoUserAddons = userAddons.map((ua) =>
+            create(UserAddonSchema, ua)
+          );
           console.log("protoUserAddons", protoUserAddons);
 
           // call API

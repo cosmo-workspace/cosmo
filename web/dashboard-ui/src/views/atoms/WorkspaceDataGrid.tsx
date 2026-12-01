@@ -1,4 +1,3 @@
-import { Timestamp } from "@bufbuild/protobuf";
 import { SxProps, useMediaQuery, useTheme } from "@mui/material";
 import {
   DataGrid,
@@ -11,6 +10,7 @@ import React from "react";
 import { Workspace } from "../../proto/gen/dashboard/v1alpha1/workspace_pb";
 import { WorkspaceInfoDialogContext } from "../organisms/WorkspaceInfoDialog";
 import { StatusChip } from "./StatusChip";
+import { Timestamp, timestampDate } from "@bufbuild/protobuf/wkt";
 
 export type WorkspaceDataGridProp = {
   workspaces: Workspace[];
@@ -44,7 +44,7 @@ export const WorkspaceDataGrid: React.FC<WorkspaceDataGridProp> = ({
       field: "lastStartedAt",
       headerName: "LastStartedAt",
       valueGetter: (value: Timestamp | undefined) =>
-        value?.toDate().toLocaleString() || "-",
+        (value && timestampDate(value).toLocaleString()) || "-",
       flex: 1,
     },
   ];

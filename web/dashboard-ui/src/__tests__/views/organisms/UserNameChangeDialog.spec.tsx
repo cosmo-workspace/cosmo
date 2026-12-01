@@ -14,12 +14,16 @@ import {
   vi,
 } from "vitest";
 import { useLogin } from "../../../components/LoginProvider";
-import { User } from "../../../proto/gen/dashboard/v1alpha1/user_pb";
+import {
+  User,
+  UserSchema,
+} from "../../../proto/gen/dashboard/v1alpha1/user_pb";
 import { useUserModule } from "../../../views/organisms/UserModule";
 import {
   UserNameChangeDialog,
   UserNameChangeDialogContext,
 } from "../../../views/organisms/UserNameChangeDialog";
+import { create } from "@bufbuild/protobuf";
 
 //--------------------------------------------------
 // mock definition
@@ -78,7 +82,7 @@ describe("UserNameChangeDialog", () => {
 
   describe("render", () => {
     it("render", async () => {
-      const user1: User = new User({
+      const user1: User = create(UserSchema, {
         name: "user1",
         roles: ["CosmoAdmin"],
         displayName: "user1 name",
@@ -91,7 +95,7 @@ describe("UserNameChangeDialog", () => {
   });
 
   describe("behavior", () => {
-    const user1: User = new User({
+    const user1: User = create(UserSchema, {
       name: "user1",
       roles: ["CosmoAdmin"],
       displayName: "user1 name",
@@ -221,7 +225,7 @@ describe("UserNameChangeDialog", () => {
     it("open/close", async () => {
       const Stub = () => {
         const dispatch = UserNameChangeDialogContext.useDispatch();
-        const user1: User = new User({
+        const user1: User = create(UserSchema, {
           name: "user1",
           displayName: "user1name",
         });

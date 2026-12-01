@@ -2,14 +2,21 @@ import "@testing-library/jest-dom";
 import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MockedFunction, afterEach, describe, expect, it, vi } from "vitest";
-import { Template } from "../../../proto/gen/dashboard/v1alpha1/template_pb";
-import { User } from "../../../proto/gen/dashboard/v1alpha1/user_pb";
+import {
+  Template,
+  TemplateSchema,
+} from "../../../proto/gen/dashboard/v1alpha1/template_pb";
+import {
+  User,
+  UserSchema,
+} from "../../../proto/gen/dashboard/v1alpha1/user_pb";
 import { WorkspaceCreateDialog } from "../../../views/organisms/WorkspaceActionDialog";
 import {
   useTemplates,
   useWorkspaceModule,
 } from "../../../views/organisms/WorkspaceModule";
 import { check, step } from "../../testcase";
+import { create } from "@bufbuild/protobuf";
 
 //--------------------------------------------------
 // mock definition
@@ -18,14 +25,14 @@ vi.mock("../../../views/organisms/WorkspaceModule");
 
 const renderCreateDialog = () => {
   const workspaceModuleMock = {
-    user: new User({ name: "tom" }),
+    user: create(UserSchema, { name: "tom" }),
     createWorkspace: vi.fn().mockResolvedValue(undefined),
   };
   (
     useWorkspaceModule as MockedFunction<typeof useWorkspaceModule>
   ).mockReturnValue(workspaceModuleMock as any);
   (useTemplates as MockedFunction<typeof useTemplates>).mockReturnValue({
-    templates: [new Template({ name: "template1" })],
+    templates: [create(TemplateSchema, { name: "template1" })],
     getTemplates: vi.fn(),
     hasRequiredAddons: () => true,
   } as any);

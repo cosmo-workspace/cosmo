@@ -8,7 +8,10 @@ import { MemoryRouter } from "react-router-dom";
 import { MockedFunction, afterEach, describe, expect, it, vi } from "vitest";
 import { LoginProvider } from "../../../components/LoginProvider";
 import { ProgressProvider } from "../../../components/ProgressProvider";
-import { User } from "../../../proto/gen/dashboard/v1alpha1/user_pb";
+import {
+  User,
+  UserSchema,
+} from "../../../proto/gen/dashboard/v1alpha1/user_pb";
 import {
   useAuthService,
   useStreamService,
@@ -18,6 +21,7 @@ import { UserContext } from "../../../views/organisms/UserModule";
 import { UserNameChangeDialogContext } from "../../../views/organisms/UserNameChangeDialog";
 import { UserPage } from "../../../views/pages/UserPage";
 import { check, step } from "../../testcase";
+import { create } from "@bufbuild/protobuf";
 
 //--------------------------------------------------
 // mock definition
@@ -43,7 +47,7 @@ vi.mock("@mui/x-data-grid", async (importOriginal) => ({
 
 /** the dashboard server, where the admin has signed in */
 const mockServer = (users: User[]) => {
-  const admin = new User({ name: "admin", roles: ["cosmo-admin"] });
+  const admin = create(UserSchema, { name: "admin", roles: ["cosmo-admin"] });
   (useAuthService as MockedFunction<typeof useAuthService>).mockReturnValue({
     verify: vi.fn().mockResolvedValue({ userName: "admin" }),
   } as any);
@@ -94,10 +98,10 @@ describe("UserPage", () => {
   it("USER-11 filter users by role", async () => {
     const user = userEvent.setup();
     mockServer([
-      new User({ name: "alice", roles: ["team-a"] }),
-      new User({ name: "bob", roles: ["team-b"] }),
-      new User({ name: "carol", roles: ["team-a", "team-b"] }),
-      new User({ name: "dave" }),
+      create(UserSchema, { name: "alice", roles: ["team-a"] }),
+      create(UserSchema, { name: "bob", roles: ["team-b"] }),
+      create(UserSchema, { name: "carol", roles: ["team-a", "team-b"] }),
+      create(UserSchema, { name: "dave" }),
     ]);
 
     await step("1", async () => {
@@ -133,7 +137,7 @@ describe("UserPage", () => {
 
   it("USER-16 search users with a character of regular expressions", async () => {
     const user = userEvent.setup();
-    mockServer([new User({ name: "alice" })]);
+    mockServer([create(UserSchema, { name: "alice" })]);
 
     await step("1", async () => {
       renderPage();

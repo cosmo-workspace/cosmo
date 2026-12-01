@@ -17,10 +17,14 @@ import {
 import { useEffect, useState } from "react";
 import { UseFormRegisterReturn, useForm } from "react-hook-form";
 import { DialogContext } from "../../components/ContextProvider";
-import { Template } from "../../proto/gen/dashboard/v1alpha1/template_pb";
+import {
+  Template,
+  TemplateSchema,
+} from "../../proto/gen/dashboard/v1alpha1/template_pb";
 import { Workspace } from "../../proto/gen/dashboard/v1alpha1/workspace_pb";
 import { TextFieldLabel } from "../atoms/TextFieldLabel";
 import { useTemplates, useWorkspaceModule } from "./WorkspaceModule";
+import { create } from "@bufbuild/protobuf";
 
 const registerMui = ({ ref, ...rest }: UseFormRegisterReturn) => ({
   inputRef: ref,
@@ -218,7 +222,7 @@ export const WorkspaceCreateDialog: React.VFC<{ onClose: () => void }> = ({
   console.log("WorkspaceCreateDialog");
   const hooks = useWorkspaceModule();
   const { user } = useWorkspaceModule();
-  const [template, setTemplate] = useState<Template>(new Template());
+  const [template, setTemplate] = useState<Template>(create(TemplateSchema));
   const {
     register,
     handleSubmit,

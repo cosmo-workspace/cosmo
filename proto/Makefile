@@ -15,7 +15,7 @@ GOBIN = $(CURDIR)/bin
 NODEBIN = node_modules/.bin
 export PATH := $(GOBIN):$(NODEBIN):$(PATH)
 
-.PHONY: all generate-go generate-ts
+.PHONY: all generate-go generate-ts node-modules
 
 all: generate-go generate-ts
 
@@ -23,9 +23,10 @@ generate-go: $(GOBIN)/buf $(GOBIN)/protoc-gen-connect-go $(GOBIN)/protoc-gen-go 
 	-rm -rf ./gen
 	buf generate --template buf.gen/buf.gen.go.yaml
 
-generate-ts: $(GOBIN)/buf $(NODEBIN)/protoc-gen-es $(NODEBIN)/protoc-gen-connect-es
+generate-ts: $(GOBIN)/buf node-modules
 	-rm -rf ../web/dashboard-ui/src/proto/gen
-	buf generate ./proto/dashboard-apis  --template buf.gen/buf.gen.ts.dashboard-ui.yaml
+	# protobuf-es 2 loads the imported files at runtime, so generate validate/validate.proto too
+	buf generate ./proto/dashboard-apis --include-imports --template buf.gen/buf.gen.ts.dashboard-ui.yaml
 
 ##---------------------------------------------------------------------
 ##@ Download Binary
@@ -45,8 +46,7 @@ $(GOBIN)/protoc-gen-validate:
 $(GOBIN)/protoc-gen-doc:
 	GOBIN=$(GOBIN) go install github.com/pseudomuto/protoc-gen-doc/cmd/protoc-gen-doc@$(PROTOC_GEN_DOC_VERSION)
 
-$(NODEBIN)/protoc-gen-es:
-	yarn install --frozen-lockfile
-
-$(NODEBIN)/protoc-gen-connect-es:
+# Install protoc-gen-es from yarn.lock every time: node_modules of an earlier checkout may have an older version,
+# which would generate code of another major version of protobuf-es.
+node-modules:
 	yarn install --frozen-lockfile

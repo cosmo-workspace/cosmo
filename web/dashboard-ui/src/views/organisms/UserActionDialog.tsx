@@ -42,7 +42,12 @@ import React, { useEffect, useState } from "react";
 import { UseFormRegisterReturn, useFieldArray, useForm } from "react-hook-form";
 import { DialogContext } from "../../components/ContextProvider";
 import { Template } from "../../proto/gen/dashboard/v1alpha1/template_pb";
-import { User, UserAddon } from "../../proto/gen/dashboard/v1alpha1/user_pb";
+import {
+  User,
+  UserAddon,
+  UserAddonSchema,
+  UserSchema,
+} from "../../proto/gen/dashboard/v1alpha1/user_pb";
 import { NameAvatar } from "../atoms/NameAvatar";
 import { FormSelectableChip } from "../atoms/SelectableChips";
 import { TextFieldLabel } from "../atoms/TextFieldLabel";
@@ -53,6 +58,7 @@ import {
   useTemplates,
   useUserModule,
 } from "./UserModule";
+import { create } from "@bufbuild/protobuf";
 
 const registerMui = ({ ref, ...rest }: UseFormRegisterReturn) => ({
   inputRef: ref,
@@ -142,8 +148,8 @@ const UserActionDialog: React.FC<UserActionDialogProps> = ({
                           isPrivilegedRole(v)
                             ? "error"
                             : isAdminRole(v)
-                            ? "warning"
-                            : "default"
+                              ? "warning"
+                              : "default"
                         }
                         size="small"
                         key={i}
@@ -442,7 +448,9 @@ export const UserCreateDialog: React.VFC<{ onClose: () => void }> = ({
               clusterScoped: inpAddon.template.isClusterScope,
             };
           });
-          const protoUserAddons = userAddons.map((ua) => new UserAddon(ua));
+          const protoUserAddons = userAddons.map((ua) =>
+            create(UserAddonSchema, ua)
+          );
           console.log("protoUserAddons", protoUserAddons);
 
           let protoRoles = inp.roles
@@ -455,7 +463,7 @@ export const UserCreateDialog: React.VFC<{ onClose: () => void }> = ({
             onConfirm: () => {
               onClose();
             },
-            user: new User({
+            user: create(UserSchema, {
               name: inp.id,
               displayName: inp.name,
               roles: protoRoles,

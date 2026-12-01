@@ -8,8 +8,14 @@ import { MemoryRouter } from "react-router-dom";
 import { MockedFunction, afterEach, describe, expect, it, vi } from "vitest";
 import { LoginProvider } from "../../../components/LoginProvider";
 import { ProgressProvider } from "../../../components/ProgressProvider";
-import { User } from "../../../proto/gen/dashboard/v1alpha1/user_pb";
-import { Workspace } from "../../../proto/gen/dashboard/v1alpha1/workspace_pb";
+import {
+  User,
+  UserSchema,
+} from "../../../proto/gen/dashboard/v1alpha1/user_pb";
+import {
+  Workspace,
+  WorkspaceSchema,
+} from "../../../proto/gen/dashboard/v1alpha1/workspace_pb";
 import {
   useAuthService,
   useStreamService,
@@ -18,6 +24,7 @@ import {
 } from "../../../services/DashboardServices";
 import { WorkspacePage } from "../../../views/pages/WorkspacePage";
 import { check, step } from "../../testcase";
+import { create } from "@bufbuild/protobuf";
 
 //--------------------------------------------------
 // mock definition
@@ -30,7 +37,7 @@ vi.mock("../../../views/templates/PageTemplate", () => ({
 }));
 
 const workspace = (name: string) =>
-  new Workspace({
+  create(WorkspaceSchema, {
     name,
     ownerName: "tom",
     spec: { template: "template1", network: [] },
@@ -39,7 +46,7 @@ const workspace = (name: string) =>
 
 /** the dashboard server, where the user "tom" has signed in and has the workspaces */
 const mockServer = (workspaces: Workspace[]) => {
-  const tom = new User({ name: "tom" });
+  const tom = create(UserSchema, { name: "tom" });
   (useAuthService as MockedFunction<typeof useAuthService>).mockReturnValue({
     verify: vi.fn().mockResolvedValue({ userName: "tom" }),
   } as any);

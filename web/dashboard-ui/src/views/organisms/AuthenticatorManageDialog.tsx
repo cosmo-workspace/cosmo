@@ -23,6 +23,7 @@ import { Credential } from "../../proto/gen/dashboard/v1alpha1/webauthn_pb";
 import { useWebAuthnService } from "../../services/DashboardServices";
 import { EditableTypography } from "../atoms/EditableTypography";
 import { EllipsisTypography } from "../atoms/EllipsisTypography";
+import { timestampDate } from "@bufbuild/protobuf/wkt";
 /**
  * view
  */
@@ -245,10 +246,12 @@ export const AuthenticatorManageDialog: React.VFC<{
                       sx={{ m: "auto", textAlign: "end" }}
                     >
                       <Typography variant="caption" display="block">
-                        {field.timestamp?.toDate().toLocaleDateString()}
+                        {field.timestamp &&
+                          timestampDate(field.timestamp).toLocaleDateString()}
                       </Typography>
                       <Typography variant="caption" display="block">
-                        {field.timestamp?.toDate().toLocaleTimeString()}
+                        {field.timestamp &&
+                          timestampDate(field.timestamp).toLocaleTimeString()}
                       </Typography>
                     </Grid>
                     <Grid item xs={8} sm={9} sx={{ m: "auto", p: 2 }}>
