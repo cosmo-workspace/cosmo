@@ -9,9 +9,9 @@
 package dashboardv1alpha1connect
 
 import (
+	connect "connectrpc.com/connect"
 	context "context"
 	errors "errors"
-	connect_go "github.com/bufbuild/connect-go"
 	v1alpha1 "github.com/cosmo-workspace/cosmo/proto/gen/dashboard/v1alpha1"
 	http "net/http"
 	strings "strings"
@@ -22,7 +22,7 @@ import (
 // generated with a version of connect newer than the one compiled into your binary. You can fix the
 // problem by either regenerating this code with an older version of connect or updating the connect
 // version compiled into your binary.
-const _ = connect_go.IsAtLeastVersion0_1_0
+const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// TemplateServiceName is the fully-qualified name of the TemplateService service.
@@ -48,9 +48,9 @@ const (
 // TemplateServiceClient is a client for the dashboard.v1alpha1.TemplateService service.
 type TemplateServiceClient interface {
 	// List templates typed useraddon
-	GetUserAddonTemplates(context.Context, *connect_go.Request[v1alpha1.GetUserAddonTemplatesRequest]) (*connect_go.Response[v1alpha1.GetUserAddonTemplatesResponse], error)
+	GetUserAddonTemplates(context.Context, *connect.Request[v1alpha1.GetUserAddonTemplatesRequest]) (*connect.Response[v1alpha1.GetUserAddonTemplatesResponse], error)
 	// List templates typed workspace
-	GetWorkspaceTemplates(context.Context, *connect_go.Request[v1alpha1.GetWorkspaceTemplatesRequest]) (*connect_go.Response[v1alpha1.GetWorkspaceTemplatesResponse], error)
+	GetWorkspaceTemplates(context.Context, *connect.Request[v1alpha1.GetWorkspaceTemplatesRequest]) (*connect.Response[v1alpha1.GetWorkspaceTemplatesResponse], error)
 }
 
 // NewTemplateServiceClient constructs a client for the dashboard.v1alpha1.TemplateService service.
@@ -60,44 +60,47 @@ type TemplateServiceClient interface {
 //
 // The URL supplied here should be the base URL for the Connect or gRPC server (for example,
 // http://api.acme.com or https://acme.com/grpc).
-func NewTemplateServiceClient(httpClient connect_go.HTTPClient, baseURL string, opts ...connect_go.ClientOption) TemplateServiceClient {
+func NewTemplateServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) TemplateServiceClient {
 	baseURL = strings.TrimRight(baseURL, "/")
+	templateServiceMethods := v1alpha1.File_dashboard_v1alpha1_template_service_proto.Services().ByName("TemplateService").Methods()
 	return &templateServiceClient{
-		getUserAddonTemplates: connect_go.NewClient[v1alpha1.GetUserAddonTemplatesRequest, v1alpha1.GetUserAddonTemplatesResponse](
+		getUserAddonTemplates: connect.NewClient[v1alpha1.GetUserAddonTemplatesRequest, v1alpha1.GetUserAddonTemplatesResponse](
 			httpClient,
 			baseURL+TemplateServiceGetUserAddonTemplatesProcedure,
-			opts...,
+			connect.WithSchema(templateServiceMethods.ByName("GetUserAddonTemplates")),
+			connect.WithClientOptions(opts...),
 		),
-		getWorkspaceTemplates: connect_go.NewClient[v1alpha1.GetWorkspaceTemplatesRequest, v1alpha1.GetWorkspaceTemplatesResponse](
+		getWorkspaceTemplates: connect.NewClient[v1alpha1.GetWorkspaceTemplatesRequest, v1alpha1.GetWorkspaceTemplatesResponse](
 			httpClient,
 			baseURL+TemplateServiceGetWorkspaceTemplatesProcedure,
-			opts...,
+			connect.WithSchema(templateServiceMethods.ByName("GetWorkspaceTemplates")),
+			connect.WithClientOptions(opts...),
 		),
 	}
 }
 
 // templateServiceClient implements TemplateServiceClient.
 type templateServiceClient struct {
-	getUserAddonTemplates *connect_go.Client[v1alpha1.GetUserAddonTemplatesRequest, v1alpha1.GetUserAddonTemplatesResponse]
-	getWorkspaceTemplates *connect_go.Client[v1alpha1.GetWorkspaceTemplatesRequest, v1alpha1.GetWorkspaceTemplatesResponse]
+	getUserAddonTemplates *connect.Client[v1alpha1.GetUserAddonTemplatesRequest, v1alpha1.GetUserAddonTemplatesResponse]
+	getWorkspaceTemplates *connect.Client[v1alpha1.GetWorkspaceTemplatesRequest, v1alpha1.GetWorkspaceTemplatesResponse]
 }
 
 // GetUserAddonTemplates calls dashboard.v1alpha1.TemplateService.GetUserAddonTemplates.
-func (c *templateServiceClient) GetUserAddonTemplates(ctx context.Context, req *connect_go.Request[v1alpha1.GetUserAddonTemplatesRequest]) (*connect_go.Response[v1alpha1.GetUserAddonTemplatesResponse], error) {
+func (c *templateServiceClient) GetUserAddonTemplates(ctx context.Context, req *connect.Request[v1alpha1.GetUserAddonTemplatesRequest]) (*connect.Response[v1alpha1.GetUserAddonTemplatesResponse], error) {
 	return c.getUserAddonTemplates.CallUnary(ctx, req)
 }
 
 // GetWorkspaceTemplates calls dashboard.v1alpha1.TemplateService.GetWorkspaceTemplates.
-func (c *templateServiceClient) GetWorkspaceTemplates(ctx context.Context, req *connect_go.Request[v1alpha1.GetWorkspaceTemplatesRequest]) (*connect_go.Response[v1alpha1.GetWorkspaceTemplatesResponse], error) {
+func (c *templateServiceClient) GetWorkspaceTemplates(ctx context.Context, req *connect.Request[v1alpha1.GetWorkspaceTemplatesRequest]) (*connect.Response[v1alpha1.GetWorkspaceTemplatesResponse], error) {
 	return c.getWorkspaceTemplates.CallUnary(ctx, req)
 }
 
 // TemplateServiceHandler is an implementation of the dashboard.v1alpha1.TemplateService service.
 type TemplateServiceHandler interface {
 	// List templates typed useraddon
-	GetUserAddonTemplates(context.Context, *connect_go.Request[v1alpha1.GetUserAddonTemplatesRequest]) (*connect_go.Response[v1alpha1.GetUserAddonTemplatesResponse], error)
+	GetUserAddonTemplates(context.Context, *connect.Request[v1alpha1.GetUserAddonTemplatesRequest]) (*connect.Response[v1alpha1.GetUserAddonTemplatesResponse], error)
 	// List templates typed workspace
-	GetWorkspaceTemplates(context.Context, *connect_go.Request[v1alpha1.GetWorkspaceTemplatesRequest]) (*connect_go.Response[v1alpha1.GetWorkspaceTemplatesResponse], error)
+	GetWorkspaceTemplates(context.Context, *connect.Request[v1alpha1.GetWorkspaceTemplatesRequest]) (*connect.Response[v1alpha1.GetWorkspaceTemplatesResponse], error)
 }
 
 // NewTemplateServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -105,28 +108,39 @@ type TemplateServiceHandler interface {
 //
 // By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
 // and JSON codecs. They also support gzip compression.
-func NewTemplateServiceHandler(svc TemplateServiceHandler, opts ...connect_go.HandlerOption) (string, http.Handler) {
-	mux := http.NewServeMux()
-	mux.Handle(TemplateServiceGetUserAddonTemplatesProcedure, connect_go.NewUnaryHandler(
+func NewTemplateServiceHandler(svc TemplateServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
+	templateServiceMethods := v1alpha1.File_dashboard_v1alpha1_template_service_proto.Services().ByName("TemplateService").Methods()
+	templateServiceGetUserAddonTemplatesHandler := connect.NewUnaryHandler(
 		TemplateServiceGetUserAddonTemplatesProcedure,
 		svc.GetUserAddonTemplates,
-		opts...,
-	))
-	mux.Handle(TemplateServiceGetWorkspaceTemplatesProcedure, connect_go.NewUnaryHandler(
+		connect.WithSchema(templateServiceMethods.ByName("GetUserAddonTemplates")),
+		connect.WithHandlerOptions(opts...),
+	)
+	templateServiceGetWorkspaceTemplatesHandler := connect.NewUnaryHandler(
 		TemplateServiceGetWorkspaceTemplatesProcedure,
 		svc.GetWorkspaceTemplates,
-		opts...,
-	))
-	return "/dashboard.v1alpha1.TemplateService/", mux
+		connect.WithSchema(templateServiceMethods.ByName("GetWorkspaceTemplates")),
+		connect.WithHandlerOptions(opts...),
+	)
+	return "/dashboard.v1alpha1.TemplateService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case TemplateServiceGetUserAddonTemplatesProcedure:
+			templateServiceGetUserAddonTemplatesHandler.ServeHTTP(w, r)
+		case TemplateServiceGetWorkspaceTemplatesProcedure:
+			templateServiceGetWorkspaceTemplatesHandler.ServeHTTP(w, r)
+		default:
+			http.NotFound(w, r)
+		}
+	})
 }
 
 // UnimplementedTemplateServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedTemplateServiceHandler struct{}
 
-func (UnimplementedTemplateServiceHandler) GetUserAddonTemplates(context.Context, *connect_go.Request[v1alpha1.GetUserAddonTemplatesRequest]) (*connect_go.Response[v1alpha1.GetUserAddonTemplatesResponse], error) {
-	return nil, connect_go.NewError(connect_go.CodeUnimplemented, errors.New("dashboard.v1alpha1.TemplateService.GetUserAddonTemplates is not implemented"))
+func (UnimplementedTemplateServiceHandler) GetUserAddonTemplates(context.Context, *connect.Request[v1alpha1.GetUserAddonTemplatesRequest]) (*connect.Response[v1alpha1.GetUserAddonTemplatesResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("dashboard.v1alpha1.TemplateService.GetUserAddonTemplates is not implemented"))
 }
 
-func (UnimplementedTemplateServiceHandler) GetWorkspaceTemplates(context.Context, *connect_go.Request[v1alpha1.GetWorkspaceTemplatesRequest]) (*connect_go.Response[v1alpha1.GetWorkspaceTemplatesResponse], error) {
-	return nil, connect_go.NewError(connect_go.CodeUnimplemented, errors.New("dashboard.v1alpha1.TemplateService.GetWorkspaceTemplates is not implemented"))
+func (UnimplementedTemplateServiceHandler) GetWorkspaceTemplates(context.Context, *connect.Request[v1alpha1.GetWorkspaceTemplatesRequest]) (*connect.Response[v1alpha1.GetWorkspaceTemplatesResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("dashboard.v1alpha1.TemplateService.GetWorkspaceTemplates is not implemented"))
 }

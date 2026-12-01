@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"slices"
 
-	connect_go "github.com/bufbuild/connect-go"
+	connect_go "connectrpc.com/connect"
 	traefikv1 "github.com/cosmo-workspace/cosmo/third_party/traefik/v1alpha1"
 	apierrs "k8s.io/apimachinery/pkg/api/errors"
 	"k8s.io/apimachinery/pkg/types"

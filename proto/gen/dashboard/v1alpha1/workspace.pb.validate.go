@@ -89,7 +89,7 @@ type NetworkRuleMultiError []error
 
 // Error returns a concatenation of all the error messages it wraps.
 func (m NetworkRuleMultiError) Error() string {
-	var msgs []string
+	msgs := make([]string, 0, len(m))
 	for _, err := range m {
 		msgs = append(msgs, err.Error())
 	}
@@ -229,7 +229,7 @@ type WorkspaceSpecMultiError []error
 
 // Error returns a concatenation of all the error messages it wraps.
 func (m WorkspaceSpecMultiError) Error() string {
-	var msgs []string
+	msgs := make([]string, 0, len(m))
 	for _, err := range m {
 		msgs = append(msgs, err.Error())
 	}
@@ -362,7 +362,7 @@ type WorkspaceStatusMultiError []error
 
 // Error returns a concatenation of all the error messages it wraps.
 func (m WorkspaceStatusMultiError) Error() string {
-	var msgs []string
+	msgs := make([]string, 0, len(m))
 	for _, err := range m {
 		msgs = append(msgs, err.Error())
 	}
@@ -550,7 +550,7 @@ type WorkspaceMultiError []error
 
 // Error returns a concatenation of all the error messages it wraps.
 func (m WorkspaceMultiError) Error() string {
-	var msgs []string
+	msgs := make([]string, 0, len(m))
 	for _, err := range m {
 		msgs = append(msgs, err.Error())
 	}

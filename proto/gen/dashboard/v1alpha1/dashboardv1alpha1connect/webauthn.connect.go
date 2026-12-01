@@ -8,9 +8,9 @@
 package dashboardv1alpha1connect
 
 import (
+	connect "connectrpc.com/connect"
 	context "context"
 	errors "errors"
-	connect_go "github.com/bufbuild/connect-go"
 	v1alpha1 "github.com/cosmo-workspace/cosmo/proto/gen/dashboard/v1alpha1"
 	http "net/http"
 	strings "strings"
@@ -21,7 +21,7 @@ import (
 // generated with a version of connect newer than the one compiled into your binary. You can fix the
 // problem by either regenerating this code with an older version of connect or updating the connect
 // version compiled into your binary.
-const _ = connect_go.IsAtLeastVersion0_1_0
+const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// WebAuthnServiceName is the fully-qualified name of the WebAuthnService service.
@@ -62,25 +62,25 @@ const (
 // WebAuthnServiceClient is a client for the dashboard.v1alpha1.WebAuthnService service.
 type WebAuthnServiceClient interface {
 	// BeginRegistration returns CredentialCreateOptions to window.navigator.create() which is serialized as JSON string
-	// Also `publicKey.user.id“ and `publicKey.challenge` are base64url encoded
-	BeginRegistration(context.Context, *connect_go.Request[v1alpha1.BeginRegistrationRequest]) (*connect_go.Response[v1alpha1.BeginRegistrationResponse], error)
+	// Also `publicKey.user.id`` and `publicKey.challenge` are base64url encoded
+	BeginRegistration(context.Context, *connect.Request[v1alpha1.BeginRegistrationRequest]) (*connect.Response[v1alpha1.BeginRegistrationResponse], error)
 	// FinishRegistration check the result of window.navigator.create()
 	// `rawId`, `response.clientDataJSON` and `response.attestationObject` in the result must be base64url encoded
 	// and all JSON must be serialized as string
-	FinishRegistration(context.Context, *connect_go.Request[v1alpha1.FinishRegistrationRequest]) (*connect_go.Response[v1alpha1.FinishRegistrationResponse], error)
+	FinishRegistration(context.Context, *connect.Request[v1alpha1.FinishRegistrationRequest]) (*connect.Response[v1alpha1.FinishRegistrationResponse], error)
 	// BeginLogin returns CredentialRequestOptions to window.navigator.get() which is serialized as JSON string
 	// Also `publicKey.allowCredentials[*].id` and `publicKey.challenge` are base64url encoded
-	BeginLogin(context.Context, *connect_go.Request[v1alpha1.BeginLoginRequest]) (*connect_go.Response[v1alpha1.BeginLoginResponse], error)
+	BeginLogin(context.Context, *connect.Request[v1alpha1.BeginLoginRequest]) (*connect.Response[v1alpha1.BeginLoginResponse], error)
 	// FinishLogin check the result of window.navigator.get()
 	// `rawId`, `response.clientDataJSON`, `response.authenticatorData`, `response.signature`, `response.userHandle`
 	// in the result must be base64url encoded and all JSON must be serialized as string
-	FinishLogin(context.Context, *connect_go.Request[v1alpha1.FinishLoginRequest]) (*connect_go.Response[v1alpha1.FinishLoginResponse], error)
+	FinishLogin(context.Context, *connect.Request[v1alpha1.FinishLoginRequest]) (*connect.Response[v1alpha1.FinishLoginResponse], error)
 	// ListCredentials returns registered credential ID list
-	ListCredentials(context.Context, *connect_go.Request[v1alpha1.ListCredentialsRequest]) (*connect_go.Response[v1alpha1.ListCredentialsResponse], error)
+	ListCredentials(context.Context, *connect.Request[v1alpha1.ListCredentialsRequest]) (*connect.Response[v1alpha1.ListCredentialsResponse], error)
 	// UpdateCredential updates registed credential's human readable infomations
-	UpdateCredential(context.Context, *connect_go.Request[v1alpha1.UpdateCredentialRequest]) (*connect_go.Response[v1alpha1.UpdateCredentialResponse], error)
+	UpdateCredential(context.Context, *connect.Request[v1alpha1.UpdateCredentialRequest]) (*connect.Response[v1alpha1.UpdateCredentialResponse], error)
 	// DeleteCredential remove registered credential
-	DeleteCredential(context.Context, *connect_go.Request[v1alpha1.DeleteCredentialRequest]) (*connect_go.Response[v1alpha1.DeleteCredentialResponse], error)
+	DeleteCredential(context.Context, *connect.Request[v1alpha1.DeleteCredentialRequest]) (*connect.Response[v1alpha1.DeleteCredentialResponse], error)
 }
 
 // NewWebAuthnServiceClient constructs a client for the dashboard.v1alpha1.WebAuthnService service.
@@ -90,115 +90,123 @@ type WebAuthnServiceClient interface {
 //
 // The URL supplied here should be the base URL for the Connect or gRPC server (for example,
 // http://api.acme.com or https://acme.com/grpc).
-func NewWebAuthnServiceClient(httpClient connect_go.HTTPClient, baseURL string, opts ...connect_go.ClientOption) WebAuthnServiceClient {
+func NewWebAuthnServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) WebAuthnServiceClient {
 	baseURL = strings.TrimRight(baseURL, "/")
+	webAuthnServiceMethods := v1alpha1.File_dashboard_v1alpha1_webauthn_proto.Services().ByName("WebAuthnService").Methods()
 	return &webAuthnServiceClient{
-		beginRegistration: connect_go.NewClient[v1alpha1.BeginRegistrationRequest, v1alpha1.BeginRegistrationResponse](
+		beginRegistration: connect.NewClient[v1alpha1.BeginRegistrationRequest, v1alpha1.BeginRegistrationResponse](
 			httpClient,
 			baseURL+WebAuthnServiceBeginRegistrationProcedure,
-			opts...,
+			connect.WithSchema(webAuthnServiceMethods.ByName("BeginRegistration")),
+			connect.WithClientOptions(opts...),
 		),
-		finishRegistration: connect_go.NewClient[v1alpha1.FinishRegistrationRequest, v1alpha1.FinishRegistrationResponse](
+		finishRegistration: connect.NewClient[v1alpha1.FinishRegistrationRequest, v1alpha1.FinishRegistrationResponse](
 			httpClient,
 			baseURL+WebAuthnServiceFinishRegistrationProcedure,
-			opts...,
+			connect.WithSchema(webAuthnServiceMethods.ByName("FinishRegistration")),
+			connect.WithClientOptions(opts...),
 		),
-		beginLogin: connect_go.NewClient[v1alpha1.BeginLoginRequest, v1alpha1.BeginLoginResponse](
+		beginLogin: connect.NewClient[v1alpha1.BeginLoginRequest, v1alpha1.BeginLoginResponse](
 			httpClient,
 			baseURL+WebAuthnServiceBeginLoginProcedure,
-			opts...,
+			connect.WithSchema(webAuthnServiceMethods.ByName("BeginLogin")),
+			connect.WithClientOptions(opts...),
 		),
-		finishLogin: connect_go.NewClient[v1alpha1.FinishLoginRequest, v1alpha1.FinishLoginResponse](
+		finishLogin: connect.NewClient[v1alpha1.FinishLoginRequest, v1alpha1.FinishLoginResponse](
 			httpClient,
 			baseURL+WebAuthnServiceFinishLoginProcedure,
-			opts...,
+			connect.WithSchema(webAuthnServiceMethods.ByName("FinishLogin")),
+			connect.WithClientOptions(opts...),
 		),
-		listCredentials: connect_go.NewClient[v1alpha1.ListCredentialsRequest, v1alpha1.ListCredentialsResponse](
+		listCredentials: connect.NewClient[v1alpha1.ListCredentialsRequest, v1alpha1.ListCredentialsResponse](
 			httpClient,
 			baseURL+WebAuthnServiceListCredentialsProcedure,
-			opts...,
+			connect.WithSchema(webAuthnServiceMethods.ByName("ListCredentials")),
+			connect.WithClientOptions(opts...),
 		),
-		updateCredential: connect_go.NewClient[v1alpha1.UpdateCredentialRequest, v1alpha1.UpdateCredentialResponse](
+		updateCredential: connect.NewClient[v1alpha1.UpdateCredentialRequest, v1alpha1.UpdateCredentialResponse](
 			httpClient,
 			baseURL+WebAuthnServiceUpdateCredentialProcedure,
-			opts...,
+			connect.WithSchema(webAuthnServiceMethods.ByName("UpdateCredential")),
+			connect.WithClientOptions(opts...),
 		),
-		deleteCredential: connect_go.NewClient[v1alpha1.DeleteCredentialRequest, v1alpha1.DeleteCredentialResponse](
+		deleteCredential: connect.NewClient[v1alpha1.DeleteCredentialRequest, v1alpha1.DeleteCredentialResponse](
 			httpClient,
 			baseURL+WebAuthnServiceDeleteCredentialProcedure,
-			opts...,
+			connect.WithSchema(webAuthnServiceMethods.ByName("DeleteCredential")),
+			connect.WithClientOptions(opts...),
 		),
 	}
 }
 
 // webAuthnServiceClient implements WebAuthnServiceClient.
 type webAuthnServiceClient struct {
-	beginRegistration  *connect_go.Client[v1alpha1.BeginRegistrationRequest, v1alpha1.BeginRegistrationResponse]
-	finishRegistration *connect_go.Client[v1alpha1.FinishRegistrationRequest, v1alpha1.FinishRegistrationResponse]
-	beginLogin         *connect_go.Client[v1alpha1.BeginLoginRequest, v1alpha1.BeginLoginResponse]
-	finishLogin        *connect_go.Client[v1alpha1.FinishLoginRequest, v1alpha1.FinishLoginResponse]
-	listCredentials    *connect_go.Client[v1alpha1.ListCredentialsRequest, v1alpha1.ListCredentialsResponse]
-	updateCredential   *connect_go.Client[v1alpha1.UpdateCredentialRequest, v1alpha1.UpdateCredentialResponse]
-	deleteCredential   *connect_go.Client[v1alpha1.DeleteCredentialRequest, v1alpha1.DeleteCredentialResponse]
+	beginRegistration  *connect.Client[v1alpha1.BeginRegistrationRequest, v1alpha1.BeginRegistrationResponse]
+	finishRegistration *connect.Client[v1alpha1.FinishRegistrationRequest, v1alpha1.FinishRegistrationResponse]
+	beginLogin         *connect.Client[v1alpha1.BeginLoginRequest, v1alpha1.BeginLoginResponse]
+	finishLogin        *connect.Client[v1alpha1.FinishLoginRequest, v1alpha1.FinishLoginResponse]
+	listCredentials    *connect.Client[v1alpha1.ListCredentialsRequest, v1alpha1.ListCredentialsResponse]
+	updateCredential   *connect.Client[v1alpha1.UpdateCredentialRequest, v1alpha1.UpdateCredentialResponse]
+	deleteCredential   *connect.Client[v1alpha1.DeleteCredentialRequest, v1alpha1.DeleteCredentialResponse]
 }
 
 // BeginRegistration calls dashboard.v1alpha1.WebAuthnService.BeginRegistration.
-func (c *webAuthnServiceClient) BeginRegistration(ctx context.Context, req *connect_go.Request[v1alpha1.BeginRegistrationRequest]) (*connect_go.Response[v1alpha1.BeginRegistrationResponse], error) {
+func (c *webAuthnServiceClient) BeginRegistration(ctx context.Context, req *connect.Request[v1alpha1.BeginRegistrationRequest]) (*connect.Response[v1alpha1.BeginRegistrationResponse], error) {
 	return c.beginRegistration.CallUnary(ctx, req)
 }
 
 // FinishRegistration calls dashboard.v1alpha1.WebAuthnService.FinishRegistration.
-func (c *webAuthnServiceClient) FinishRegistration(ctx context.Context, req *connect_go.Request[v1alpha1.FinishRegistrationRequest]) (*connect_go.Response[v1alpha1.FinishRegistrationResponse], error) {
+func (c *webAuthnServiceClient) FinishRegistration(ctx context.Context, req *connect.Request[v1alpha1.FinishRegistrationRequest]) (*connect.Response[v1alpha1.FinishRegistrationResponse], error) {
 	return c.finishRegistration.CallUnary(ctx, req)
 }
 
 // BeginLogin calls dashboard.v1alpha1.WebAuthnService.BeginLogin.
-func (c *webAuthnServiceClient) BeginLogin(ctx context.Context, req *connect_go.Request[v1alpha1.BeginLoginRequest]) (*connect_go.Response[v1alpha1.BeginLoginResponse], error) {
+func (c *webAuthnServiceClient) BeginLogin(ctx context.Context, req *connect.Request[v1alpha1.BeginLoginRequest]) (*connect.Response[v1alpha1.BeginLoginResponse], error) {
 	return c.beginLogin.CallUnary(ctx, req)
 }
 
 // FinishLogin calls dashboard.v1alpha1.WebAuthnService.FinishLogin.
-func (c *webAuthnServiceClient) FinishLogin(ctx context.Context, req *connect_go.Request[v1alpha1.FinishLoginRequest]) (*connect_go.Response[v1alpha1.FinishLoginResponse], error) {
+func (c *webAuthnServiceClient) FinishLogin(ctx context.Context, req *connect.Request[v1alpha1.FinishLoginRequest]) (*connect.Response[v1alpha1.FinishLoginResponse], error) {
 	return c.finishLogin.CallUnary(ctx, req)
 }
 
 // ListCredentials calls dashboard.v1alpha1.WebAuthnService.ListCredentials.
-func (c *webAuthnServiceClient) ListCredentials(ctx context.Context, req *connect_go.Request[v1alpha1.ListCredentialsRequest]) (*connect_go.Response[v1alpha1.ListCredentialsResponse], error) {
+func (c *webAuthnServiceClient) ListCredentials(ctx context.Context, req *connect.Request[v1alpha1.ListCredentialsRequest]) (*connect.Response[v1alpha1.ListCredentialsResponse], error) {
 	return c.listCredentials.CallUnary(ctx, req)
 }
 
 // UpdateCredential calls dashboard.v1alpha1.WebAuthnService.UpdateCredential.
-func (c *webAuthnServiceClient) UpdateCredential(ctx context.Context, req *connect_go.Request[v1alpha1.UpdateCredentialRequest]) (*connect_go.Response[v1alpha1.UpdateCredentialResponse], error) {
+func (c *webAuthnServiceClient) UpdateCredential(ctx context.Context, req *connect.Request[v1alpha1.UpdateCredentialRequest]) (*connect.Response[v1alpha1.UpdateCredentialResponse], error) {
 	return c.updateCredential.CallUnary(ctx, req)
 }
 
 // DeleteCredential calls dashboard.v1alpha1.WebAuthnService.DeleteCredential.
-func (c *webAuthnServiceClient) DeleteCredential(ctx context.Context, req *connect_go.Request[v1alpha1.DeleteCredentialRequest]) (*connect_go.Response[v1alpha1.DeleteCredentialResponse], error) {
+func (c *webAuthnServiceClient) DeleteCredential(ctx context.Context, req *connect.Request[v1alpha1.DeleteCredentialRequest]) (*connect.Response[v1alpha1.DeleteCredentialResponse], error) {
 	return c.deleteCredential.CallUnary(ctx, req)
 }
 
 // WebAuthnServiceHandler is an implementation of the dashboard.v1alpha1.WebAuthnService service.
 type WebAuthnServiceHandler interface {
 	// BeginRegistration returns CredentialCreateOptions to window.navigator.create() which is serialized as JSON string
-	// Also `publicKey.user.id“ and `publicKey.challenge` are base64url encoded
-	BeginRegistration(context.Context, *connect_go.Request[v1alpha1.BeginRegistrationRequest]) (*connect_go.Response[v1alpha1.BeginRegistrationResponse], error)
+	// Also `publicKey.user.id`` and `publicKey.challenge` are base64url encoded
+	BeginRegistration(context.Context, *connect.Request[v1alpha1.BeginRegistrationRequest]) (*connect.Response[v1alpha1.BeginRegistrationResponse], error)
 	// FinishRegistration check the result of window.navigator.create()
 	// `rawId`, `response.clientDataJSON` and `response.attestationObject` in the result must be base64url encoded
 	// and all JSON must be serialized as string
-	FinishRegistration(context.Context, *connect_go.Request[v1alpha1.FinishRegistrationRequest]) (*connect_go.Response[v1alpha1.FinishRegistrationResponse], error)
+	FinishRegistration(context.Context, *connect.Request[v1alpha1.FinishRegistrationRequest]) (*connect.Response[v1alpha1.FinishRegistrationResponse], error)
 	// BeginLogin returns CredentialRequestOptions to window.navigator.get() which is serialized as JSON string
 	// Also `publicKey.allowCredentials[*].id` and `publicKey.challenge` are base64url encoded
-	BeginLogin(context.Context, *connect_go.Request[v1alpha1.BeginLoginRequest]) (*connect_go.Response[v1alpha1.BeginLoginResponse], error)
+	BeginLogin(context.Context, *connect.Request[v1alpha1.BeginLoginRequest]) (*connect.Response[v1alpha1.BeginLoginResponse], error)
 	// FinishLogin check the result of window.navigator.get()
 	// `rawId`, `response.clientDataJSON`, `response.authenticatorData`, `response.signature`, `response.userHandle`
 	// in the result must be base64url encoded and all JSON must be serialized as string
-	FinishLogin(context.Context, *connect_go.Request[v1alpha1.FinishLoginRequest]) (*connect_go.Response[v1alpha1.FinishLoginResponse], error)
+	FinishLogin(context.Context, *connect.Request[v1alpha1.FinishLoginRequest]) (*connect.Response[v1alpha1.FinishLoginResponse], error)
 	// ListCredentials returns registered credential ID list
-	ListCredentials(context.Context, *connect_go.Request[v1alpha1.ListCredentialsRequest]) (*connect_go.Response[v1alpha1.ListCredentialsResponse], error)
+	ListCredentials(context.Context, *connect.Request[v1alpha1.ListCredentialsRequest]) (*connect.Response[v1alpha1.ListCredentialsResponse], error)
 	// UpdateCredential updates registed credential's human readable infomations
-	UpdateCredential(context.Context, *connect_go.Request[v1alpha1.UpdateCredentialRequest]) (*connect_go.Response[v1alpha1.UpdateCredentialResponse], error)
+	UpdateCredential(context.Context, *connect.Request[v1alpha1.UpdateCredentialRequest]) (*connect.Response[v1alpha1.UpdateCredentialResponse], error)
 	// DeleteCredential remove registered credential
-	DeleteCredential(context.Context, *connect_go.Request[v1alpha1.DeleteCredentialRequest]) (*connect_go.Response[v1alpha1.DeleteCredentialResponse], error)
+	DeleteCredential(context.Context, *connect.Request[v1alpha1.DeleteCredentialRequest]) (*connect.Response[v1alpha1.DeleteCredentialResponse], error)
 }
 
 // NewWebAuthnServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -206,73 +214,99 @@ type WebAuthnServiceHandler interface {
 //
 // By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
 // and JSON codecs. They also support gzip compression.
-func NewWebAuthnServiceHandler(svc WebAuthnServiceHandler, opts ...connect_go.HandlerOption) (string, http.Handler) {
-	mux := http.NewServeMux()
-	mux.Handle(WebAuthnServiceBeginRegistrationProcedure, connect_go.NewUnaryHandler(
+func NewWebAuthnServiceHandler(svc WebAuthnServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
+	webAuthnServiceMethods := v1alpha1.File_dashboard_v1alpha1_webauthn_proto.Services().ByName("WebAuthnService").Methods()
+	webAuthnServiceBeginRegistrationHandler := connect.NewUnaryHandler(
 		WebAuthnServiceBeginRegistrationProcedure,
 		svc.BeginRegistration,
-		opts...,
-	))
-	mux.Handle(WebAuthnServiceFinishRegistrationProcedure, connect_go.NewUnaryHandler(
+		connect.WithSchema(webAuthnServiceMethods.ByName("BeginRegistration")),
+		connect.WithHandlerOptions(opts...),
+	)
+	webAuthnServiceFinishRegistrationHandler := connect.NewUnaryHandler(
 		WebAuthnServiceFinishRegistrationProcedure,
 		svc.FinishRegistration,
-		opts...,
-	))
-	mux.Handle(WebAuthnServiceBeginLoginProcedure, connect_go.NewUnaryHandler(
+		connect.WithSchema(webAuthnServiceMethods.ByName("FinishRegistration")),
+		connect.WithHandlerOptions(opts...),
+	)
+	webAuthnServiceBeginLoginHandler := connect.NewUnaryHandler(
 		WebAuthnServiceBeginLoginProcedure,
 		svc.BeginLogin,
-		opts...,
-	))
-	mux.Handle(WebAuthnServiceFinishLoginProcedure, connect_go.NewUnaryHandler(
+		connect.WithSchema(webAuthnServiceMethods.ByName("BeginLogin")),
+		connect.WithHandlerOptions(opts...),
+	)
+	webAuthnServiceFinishLoginHandler := connect.NewUnaryHandler(
 		WebAuthnServiceFinishLoginProcedure,
 		svc.FinishLogin,
-		opts...,
-	))
-	mux.Handle(WebAuthnServiceListCredentialsProcedure, connect_go.NewUnaryHandler(
+		connect.WithSchema(webAuthnServiceMethods.ByName("FinishLogin")),
+		connect.WithHandlerOptions(opts...),
+	)
+	webAuthnServiceListCredentialsHandler := connect.NewUnaryHandler(
 		WebAuthnServiceListCredentialsProcedure,
 		svc.ListCredentials,
-		opts...,
-	))
-	mux.Handle(WebAuthnServiceUpdateCredentialProcedure, connect_go.NewUnaryHandler(
+		connect.WithSchema(webAuthnServiceMethods.ByName("ListCredentials")),
+		connect.WithHandlerOptions(opts...),
+	)
+	webAuthnServiceUpdateCredentialHandler := connect.NewUnaryHandler(
 		WebAuthnServiceUpdateCredentialProcedure,
 		svc.UpdateCredential,
-		opts...,
-	))
-	mux.Handle(WebAuthnServiceDeleteCredentialProcedure, connect_go.NewUnaryHandler(
+		connect.WithSchema(webAuthnServiceMethods.ByName("UpdateCredential")),
+		connect.WithHandlerOptions(opts...),
+	)
+	webAuthnServiceDeleteCredentialHandler := connect.NewUnaryHandler(
 		WebAuthnServiceDeleteCredentialProcedure,
 		svc.DeleteCredential,
-		opts...,
-	))
-	return "/dashboard.v1alpha1.WebAuthnService/", mux
+		connect.WithSchema(webAuthnServiceMethods.ByName("DeleteCredential")),
+		connect.WithHandlerOptions(opts...),
+	)
+	return "/dashboard.v1alpha1.WebAuthnService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case WebAuthnServiceBeginRegistrationProcedure:
+			webAuthnServiceBeginRegistrationHandler.ServeHTTP(w, r)
+		case WebAuthnServiceFinishRegistrationProcedure:
+			webAuthnServiceFinishRegistrationHandler.ServeHTTP(w, r)
+		case WebAuthnServiceBeginLoginProcedure:
+			webAuthnServiceBeginLoginHandler.ServeHTTP(w, r)
+		case WebAuthnServiceFinishLoginProcedure:
+			webAuthnServiceFinishLoginHandler.ServeHTTP(w, r)
+		case WebAuthnServiceListCredentialsProcedure:
+			webAuthnServiceListCredentialsHandler.ServeHTTP(w, r)
+		case WebAuthnServiceUpdateCredentialProcedure:
+			webAuthnServiceUpdateCredentialHandler.ServeHTTP(w, r)
+		case WebAuthnServiceDeleteCredentialProcedure:
+			webAuthnServiceDeleteCredentialHandler.ServeHTTP(w, r)
+		default:
+			http.NotFound(w, r)
+		}
+	})
 }
 
 // UnimplementedWebAuthnServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedWebAuthnServiceHandler struct{}
 
-func (UnimplementedWebAuthnServiceHandler) BeginRegistration(context.Context, *connect_go.Request[v1alpha1.BeginRegistrationRequest]) (*connect_go.Response[v1alpha1.BeginRegistrationResponse], error) {
-	return nil, connect_go.NewError(connect_go.CodeUnimplemented, errors.New("dashboard.v1alpha1.WebAuthnService.BeginRegistration is not implemented"))
+func (UnimplementedWebAuthnServiceHandler) BeginRegistration(context.Context, *connect.Request[v1alpha1.BeginRegistrationRequest]) (*connect.Response[v1alpha1.BeginRegistrationResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("dashboard.v1alpha1.WebAuthnService.BeginRegistration is not implemented"))
 }
 
-func (UnimplementedWebAuthnServiceHandler) FinishRegistration(context.Context, *connect_go.Request[v1alpha1.FinishRegistrationRequest]) (*connect_go.Response[v1alpha1.FinishRegistrationResponse], error) {
-	return nil, connect_go.NewError(connect_go.CodeUnimplemented, errors.New("dashboard.v1alpha1.WebAuthnService.FinishRegistration is not implemented"))
+func (UnimplementedWebAuthnServiceHandler) FinishRegistration(context.Context, *connect.Request[v1alpha1.FinishRegistrationRequest]) (*connect.Response[v1alpha1.FinishRegistrationResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("dashboard.v1alpha1.WebAuthnService.FinishRegistration is not implemented"))
 }
 
-func (UnimplementedWebAuthnServiceHandler) BeginLogin(context.Context, *connect_go.Request[v1alpha1.BeginLoginRequest]) (*connect_go.Response[v1alpha1.BeginLoginResponse], error) {
-	return nil, connect_go.NewError(connect_go.CodeUnimplemented, errors.New("dashboard.v1alpha1.WebAuthnService.BeginLogin is not implemented"))
+func (UnimplementedWebAuthnServiceHandler) BeginLogin(context.Context, *connect.Request[v1alpha1.BeginLoginRequest]) (*connect.Response[v1alpha1.BeginLoginResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("dashboard.v1alpha1.WebAuthnService.BeginLogin is not implemented"))
 }
 
-func (UnimplementedWebAuthnServiceHandler) FinishLogin(context.Context, *connect_go.Request[v1alpha1.FinishLoginRequest]) (*connect_go.Response[v1alpha1.FinishLoginResponse], error) {
-	return nil, connect_go.NewError(connect_go.CodeUnimplemented, errors.New("dashboard.v1alpha1.WebAuthnService.FinishLogin is not implemented"))
+func (UnimplementedWebAuthnServiceHandler) FinishLogin(context.Context, *connect.Request[v1alpha1.FinishLoginRequest]) (*connect.Response[v1alpha1.FinishLoginResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("dashboard.v1alpha1.WebAuthnService.FinishLogin is not implemented"))
 }
 
-func (UnimplementedWebAuthnServiceHandler) ListCredentials(context.Context, *connect_go.Request[v1alpha1.ListCredentialsRequest]) (*connect_go.Response[v1alpha1.ListCredentialsResponse], error) {
-	return nil, connect_go.NewError(connect_go.CodeUnimplemented, errors.New("dashboard.v1alpha1.WebAuthnService.ListCredentials is not implemented"))
+func (UnimplementedWebAuthnServiceHandler) ListCredentials(context.Context, *connect.Request[v1alpha1.ListCredentialsRequest]) (*connect.Response[v1alpha1.ListCredentialsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("dashboard.v1alpha1.WebAuthnService.ListCredentials is not implemented"))
 }
 
-func (UnimplementedWebAuthnServiceHandler) UpdateCredential(context.Context, *connect_go.Request[v1alpha1.UpdateCredentialRequest]) (*connect_go.Response[v1alpha1.UpdateCredentialResponse], error) {
-	return nil, connect_go.NewError(connect_go.CodeUnimplemented, errors.New("dashboard.v1alpha1.WebAuthnService.UpdateCredential is not implemented"))
+func (UnimplementedWebAuthnServiceHandler) UpdateCredential(context.Context, *connect.Request[v1alpha1.UpdateCredentialRequest]) (*connect.Response[v1alpha1.UpdateCredentialResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("dashboard.v1alpha1.WebAuthnService.UpdateCredential is not implemented"))
 }
 
-func (UnimplementedWebAuthnServiceHandler) DeleteCredential(context.Context, *connect_go.Request[v1alpha1.DeleteCredentialRequest]) (*connect_go.Response[v1alpha1.DeleteCredentialResponse], error) {
-	return nil, connect_go.NewError(connect_go.CodeUnimplemented, errors.New("dashboard.v1alpha1.WebAuthnService.DeleteCredential is not implemented"))
+func (UnimplementedWebAuthnServiceHandler) DeleteCredential(context.Context, *connect.Request[v1alpha1.DeleteCredentialRequest]) (*connect.Response[v1alpha1.DeleteCredentialResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("dashboard.v1alpha1.WebAuthnService.DeleteCredential is not implemented"))
 }

@@ -3,7 +3,7 @@ package dashboard
 import (
 	"context"
 
-	connect_go "github.com/bufbuild/connect-go"
+	connect_go "connectrpc.com/connect"
 	apierrs "k8s.io/apimachinery/pkg/api/errors"
 
 	"github.com/cosmo-workspace/cosmo/pkg/clog"

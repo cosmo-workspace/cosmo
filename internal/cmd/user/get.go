@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	connect_go "github.com/bufbuild/connect-go"
+	connect_go "connectrpc.com/connect"
 	"github.com/fatih/color"
 	"github.com/spf13/cobra"
 	"k8s.io/utils/ptr"

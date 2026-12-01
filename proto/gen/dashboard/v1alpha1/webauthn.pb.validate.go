@@ -82,7 +82,7 @@ type BeginRegistrationRequestMultiError []error
 
 // Error returns a concatenation of all the error messages it wraps.
 func (m BeginRegistrationRequestMultiError) Error() string {
-	var msgs []string
+	msgs := make([]string, 0, len(m))
 	for _, err := range m {
 		msgs = append(msgs, err.Error())
 	}
@@ -186,7 +186,7 @@ type BeginRegistrationResponseMultiError []error
 
 // Error returns a concatenation of all the error messages it wraps.
 func (m BeginRegistrationResponseMultiError) Error() string {
-	var msgs []string
+	msgs := make([]string, 0, len(m))
 	for _, err := range m {
 		msgs = append(msgs, err.Error())
 	}
@@ -310,7 +310,7 @@ type FinishRegistrationRequestMultiError []error
 
 // Error returns a concatenation of all the error messages it wraps.
 func (m FinishRegistrationRequestMultiError) Error() string {
-	var msgs []string
+	msgs := make([]string, 0, len(m))
 	for _, err := range m {
 		msgs = append(msgs, err.Error())
 	}
@@ -414,7 +414,7 @@ type FinishRegistrationResponseMultiError []error
 
 // Error returns a concatenation of all the error messages it wraps.
 func (m FinishRegistrationResponseMultiError) Error() string {
-	var msgs []string
+	msgs := make([]string, 0, len(m))
 	for _, err := range m {
 		msgs = append(msgs, err.Error())
 	}
@@ -527,7 +527,7 @@ type BeginLoginRequestMultiError []error
 
 // Error returns a concatenation of all the error messages it wraps.
 func (m BeginLoginRequestMultiError) Error() string {
-	var msgs []string
+	msgs := make([]string, 0, len(m))
 	for _, err := range m {
 		msgs = append(msgs, err.Error())
 	}
@@ -631,7 +631,7 @@ type BeginLoginResponseMultiError []error
 
 // Error returns a concatenation of all the error messages it wraps.
 func (m BeginLoginResponseMultiError) Error() string {
-	var msgs []string
+	msgs := make([]string, 0, len(m))
 	for _, err := range m {
 		msgs = append(msgs, err.Error())
 	}
@@ -755,7 +755,7 @@ type FinishLoginRequestMultiError []error
 
 // Error returns a concatenation of all the error messages it wraps.
 func (m FinishLoginRequestMultiError) Error() string {
-	var msgs []string
+	msgs := make([]string, 0, len(m))
 	for _, err := range m {
 		msgs = append(msgs, err.Error())
 	}
@@ -888,7 +888,7 @@ type FinishLoginResponseMultiError []error
 
 // Error returns a concatenation of all the error messages it wraps.
 func (m FinishLoginResponseMultiError) Error() string {
-	var msgs []string
+	msgs := make([]string, 0, len(m))
 	for _, err := range m {
 		msgs = append(msgs, err.Error())
 	}
@@ -1001,7 +1001,7 @@ type ListCredentialsRequestMultiError []error
 
 // Error returns a concatenation of all the error messages it wraps.
 func (m ListCredentialsRequestMultiError) Error() string {
-	var msgs []string
+	msgs := make([]string, 0, len(m))
 	for _, err := range m {
 		msgs = append(msgs, err.Error())
 	}
@@ -1139,7 +1139,7 @@ type ListCredentialsResponseMultiError []error
 
 // Error returns a concatenation of all the error messages it wraps.
 func (m ListCredentialsResponseMultiError) Error() string {
-	var msgs []string
+	msgs := make([]string, 0, len(m))
 	for _, err := range m {
 		msgs = append(msgs, err.Error())
 	}
@@ -1273,7 +1273,7 @@ type CredentialMultiError []error
 
 // Error returns a concatenation of all the error messages it wraps.
 func (m CredentialMultiError) Error() string {
-	var msgs []string
+	msgs := make([]string, 0, len(m))
 	for _, err := range m {
 		msgs = append(msgs, err.Error())
 	}
@@ -1395,7 +1395,7 @@ type DeleteCredentialRequestMultiError []error
 
 // Error returns a concatenation of all the error messages it wraps.
 func (m DeleteCredentialRequestMultiError) Error() string {
-	var msgs []string
+	msgs := make([]string, 0, len(m))
 	for _, err := range m {
 		msgs = append(msgs, err.Error())
 	}
@@ -1499,7 +1499,7 @@ type DeleteCredentialResponseMultiError []error
 
 // Error returns a concatenation of all the error messages it wraps.
 func (m DeleteCredentialResponseMultiError) Error() string {
-	var msgs []string
+	msgs := make([]string, 0, len(m))
 	for _, err := range m {
 		msgs = append(msgs, err.Error())
 	}
@@ -1625,7 +1625,7 @@ type UpdateCredentialRequestMultiError []error
 
 // Error returns a concatenation of all the error messages it wraps.
 func (m UpdateCredentialRequestMultiError) Error() string {
-	var msgs []string
+	msgs := make([]string, 0, len(m))
 	for _, err := range m {
 		msgs = append(msgs, err.Error())
 	}
@@ -1729,7 +1729,7 @@ type UpdateCredentialResponseMultiError []error
 
 // Error returns a concatenation of all the error messages it wraps.
 func (m UpdateCredentialResponseMultiError) Error() string {
-	var msgs []string
+	msgs := make([]string, 0, len(m))
 	for _, err := range m {
 		msgs = append(msgs, err.Error())
 	}
