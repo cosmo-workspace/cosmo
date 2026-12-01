@@ -1,5 +1,8 @@
-import { Fingerprint, Person } from "@mui/icons-material";
-import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
+import {
+  Fingerprint,
+  LockOutlined as LockOutlinedIcon,
+  Person,
+} from "@mui/icons-material";
 import {
   Avatar,
   Button,
