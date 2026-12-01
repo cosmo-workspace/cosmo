@@ -1,4 +1,10 @@
-import { Add, Close, ExpandLess, ExpandMore } from "@mui/icons-material";
+import {
+  Add,
+  Cancel,
+  Close,
+  ExpandLess,
+  ExpandMore,
+} from "@mui/icons-material";
 import {
   Alert,
   Box,
@@ -283,13 +289,14 @@ export const NetworkRuleUpsertDialog: React.FC<{
                 <Stack alignItems="center" mb={1}>
                   <Grid container justifyContent="center" sx={{ width: 300 }}>
                     {fields.map((v, i) => (
-                      <Grid item key={i}>
+                      <Grid key={i}>
                         <Chip
                           color="secondary"
                           key={i}
                           label={v.name}
                           sx={{ m: 0.05 }}
                           onDelete={() => remove(i)}
+                          deleteIcon={<Cancel data-testid="CancelIcon" />}
                         />
                       </Grid>
                     ))}

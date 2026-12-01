@@ -2,6 +2,7 @@
 
 exports[`AuthRoute > normal dark 1`] = `
 {
+  "alpha": [Function],
   "applyStyles": [Function],
   "breakpoints": {
     "between": [Function],
@@ -38,7 +39,9 @@ exports[`AuthRoute > normal dark 1`] = `
     },
   },
   "containerQueries": [Function],
+  "darken": [Function],
   "direction": "ltr",
+  "lighten": [Function],
   "mixins": {
     "toolbar": {
       "@media (min-width:0px)": {
@@ -619,6 +622,7 @@ exports[`AuthRoute > normal dark 1`] = `
 
 exports[`AuthRoute > normal light 1`] = `
 {
+  "alpha": [Function],
   "applyStyles": [Function],
   "breakpoints": {
     "between": [Function],
@@ -655,7 +659,9 @@ exports[`AuthRoute > normal light 1`] = `
     },
   },
   "containerQueries": [Function],
+  "darken": [Function],
   "direction": "ltr",
+  "lighten": [Function],
   "mixins": {
     "toolbar": {
       "@media (min-width:0px)": {

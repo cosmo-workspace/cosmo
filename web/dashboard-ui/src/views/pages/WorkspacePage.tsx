@@ -187,7 +187,7 @@ const WorkspaceMenu: React.FC<{ workspace: WorkspaceWrapper; user: User }> = ({
         }}
         disabled={workspace.readonlyFor(user)}
       >
-        <MoreVertTwoTone />
+        <MoreVertTwoTone data-testid="MoreVertTwoToneIcon" />
       </IconButton>
       <Menu
         anchorEl={anchorEl}
@@ -248,7 +248,7 @@ const WorkspaceMenu: React.FC<{ workspace: WorkspaceWrapper; user: User }> = ({
           }
         >
           <ListItemIcon>
-            <DeleteTwoTone fontSize="small" />
+            <DeleteTwoTone data-testid="DeleteTwoToneIcon" fontSize="small" />
           </ListItemIcon>
           <ListItemText>Remove workspace...</ListItemText>
         </MenuItem>
@@ -357,7 +357,7 @@ const NetworkRuleList: React.FC<{
                     });
                   }}
                 >
-                  <AddTwoTone />
+                  <AddTwoTone data-testid="AddTwoToneIcon" />
                 </IconButton>
               }
             </TableCell>
@@ -372,7 +372,7 @@ const NetworkRuleList: React.FC<{
                   <TableCell align="center">
                     {networkRule.public ? (
                       <Tooltip title="No authentication is required for this URL">
-                        <PublicOutlined />
+                        <PublicOutlined data-testid="PublicOutlinedIcon" />
                       </Tooltip>
                     ) : networkRule.allowedUsers.length == 0 ? (
                       <Tooltip title="Private URL">
@@ -444,7 +444,7 @@ const NetworkRuleList: React.FC<{
                             });
                           }}
                         >
-                          <EditTwoTone />
+                          <EditTwoTone data-testid="EditTwoToneIcon" />
                         </IconButton>
                         <IconButton
                           disabled={
@@ -459,7 +459,7 @@ const NetworkRuleList: React.FC<{
                             });
                           }}
                         >
-                          <DeleteTwoTone />
+                          <DeleteTwoTone data-testid="DeleteTwoToneIcon" />
                         </IconButton>
                       </>
                     }
@@ -514,7 +514,7 @@ const WorkspaceItem: React.FC<{
   const wsInfoDialogDispatch = WorkspaceInfoDialogContext.useDispatch();
 
   return (
-    <Grid item key={ws.name} xs={12}>
+    <Grid size={12} key={ws.name}>
       <Card>
         <CardHeader
           sx={{
@@ -590,7 +590,7 @@ const WorkspaceItem: React.FC<{
             rowSpacing={1}
             columnSpacing={{ xs: 1, sm: 2, md: 2 }}
           >
-            <Grid item xs={12}>
+            <Grid size={12}>
               <Stack direction="row">
                 <Box display="flex" alignItems="center">
                   <IconButton
@@ -599,7 +599,7 @@ const WorkspaceItem: React.FC<{
                     {networkRuleExpanded ? (
                       <KeyboardArrowUpTwoTone />
                     ) : (
-                      <KeyboardArrowDownTwoTone />
+                      <KeyboardArrowDownTwoTone data-testid="KeyboardArrowDownTwoToneIcon" />
                     )}
                   </IconButton>
                   <Typography variant="body2">Network Rules</Typography>
@@ -612,7 +612,7 @@ const WorkspaceItem: React.FC<{
                       {eventExpanded ? (
                         <KeyboardArrowUpTwoTone />
                       ) : (
-                        <KeyboardArrowDownTwoTone />
+                        <KeyboardArrowDownTwoTone data-testid="KeyboardArrowDownTwoToneIcon" />
                       )}
                     </IconButton>
                     <Typography variant="body2">Events</Typography>
@@ -621,7 +621,7 @@ const WorkspaceItem: React.FC<{
               </Stack>
             </Grid>
             {networkRuleExpanded && (
-              <Grid item xs={12} mb={2}>
+              <Grid size={12} sx={{ mb: 2 }}>
                 <NetworkRuleList workspace={ws} user={user} />
               </Grid>
             )}
@@ -788,7 +788,7 @@ const WorkspaceList: React.FC = () => {
               }}
               sx={{ flexShrink: 0 }}
             >
-              <AddTwoTone />
+              <AddTwoTone data-testid="AddTwoToneIcon" />
             </Fab>
           </Tooltip>
         </Stack>

@@ -142,7 +142,7 @@ const UserActionDialog: React.FC<UserActionDialogProps> = ({
               {user?.roles &&
                 user.roles.map((v, i) => {
                   return (
-                    <Grid item key={i}>
+                    <Grid key={i}>
                       <Chip
                         color={
                           isPrivilegedRole(v)

@@ -136,7 +136,7 @@ const UserInfoDialog: React.FC<{
     >
       <DialogTitle>
         <Stack direction="row" alignItems="center" spacing={1}>
-          <AccountCircle fontSize="large" />
+          <AccountCircle data-testid="AccountCircleIcon" fontSize="large" />
           <span>{userName}</span>
           <Box sx={{ flexGrow: 1 }} />
           <IconButton

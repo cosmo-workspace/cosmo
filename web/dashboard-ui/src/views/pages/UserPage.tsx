@@ -105,7 +105,7 @@ const UserMenu: React.FC<{ user: User }> = ({ user: us }) => {
           color="inherit"
           onClick={(e) => setAnchorEl(e.currentTarget)}
         >
-          <MoreVert fontSize="small" />
+          <MoreVert data-testid="MoreVertIcon" fontSize="small" />
         </IconButton>
         <Menu
           anchorEl={anchorEl}
@@ -118,7 +118,7 @@ const UserMenu: React.FC<{ user: User }> = ({ user: us }) => {
             }}
           >
             <ListItemIcon>
-              <Notifications fontSize="small" />
+              <Notifications data-testid="NotificationsIcon" fontSize="small" />
             </ListItemIcon>
             <ListItemText>
               Open Events...
@@ -549,7 +549,7 @@ const UserList: React.FC = () => {
               onClick={() => userCreateDialogDispatch(true)}
               sx={{ flexShrink: 0 }}
             >
-              <AddTwoTone />
+              <AddTwoTone data-testid="AddTwoToneIcon" />
             </Fab>
           </Tooltip>
         </Stack>

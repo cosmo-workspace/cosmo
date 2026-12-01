@@ -198,20 +198,20 @@ export const AuthenticatorManageDialog: React.FC<{
             <Typography>No credentials</Typography>
           ) : (
             <Grid container sx={{ p: 1 }}>
-              <Grid item xs={0} sm={0.5}></Grid>
-              <Grid item xs={3} sm={1.5} sx={{ textAlign: "end" }}>
+              <Grid size={{ xs: 0, sm: 0.5 }}></Grid>
+              <Grid size={{ xs: 3, sm: 1.5 }} sx={{ textAlign: "end" }}>
                 {" "}
                 <Typography variant="caption" display="block">
                   Created
                 </Typography>
               </Grid>
-              <Grid item xs={8} sm={9}>
+              <Grid size={{ xs: 8, sm: 9 }}>
                 <Typography variant="caption" display="block" sx={{ pl: 2 }}>
                   Credential ID & Name
                 </Typography>
               </Grid>
-              <Grid item xs={1}></Grid>
-              <Grid item xs={12}>
+              <Grid size={1}></Grid>
+              <Grid size={12}>
                 <Divider />
               </Grid>
               {credentials.map((field, index) => {
@@ -219,11 +219,8 @@ export const AuthenticatorManageDialog: React.FC<{
                   <>
                     {sm && (
                       <Grid
-                        item
-                        xs={0}
-                        sm={0.5}
-                        zeroMinWidth
-                        sx={{ m: "auto", textAlign: "center" }}
+                        size={{ xs: 0, sm: 0.5 }}
+                        sx={{ m: "auto", textAlign: "center", minWidth: 0 }}
                       >
                         {(registerdCredId === field.id && (
                           <Tooltip
@@ -240,9 +237,7 @@ export const AuthenticatorManageDialog: React.FC<{
                       </Grid>
                     )}
                     <Grid
-                      item
-                      xs={3}
-                      sm={1.5}
+                      size={{ xs: 3, sm: 1.5 }}
                       sx={{ m: "auto", textAlign: "end" }}
                     >
                       <Typography variant="caption" display="block">
@@ -254,7 +249,7 @@ export const AuthenticatorManageDialog: React.FC<{
                           timestampDate(field.timestamp).toLocaleTimeString()}
                       </Typography>
                     </Grid>
-                    <Grid item xs={8} sm={9} sx={{ m: "auto", p: 2 }}>
+                    <Grid size={{ xs: 8, sm: 9 }} sx={{ m: "auto", p: 2 }}>
                       <EllipsisTypography placement="top">
                         {field.id}
                       </EllipsisTypography>
@@ -266,7 +261,7 @@ export const AuthenticatorManageDialog: React.FC<{
                         {field.displayName}
                       </EditableTypography>
                     </Grid>
-                    <Grid item xs={1} sx={{ m: "auto", textAlign: "center" }}>
+                    <Grid size={1} sx={{ m: "auto", textAlign: "center" }}>
                       <IconButton
                         edge="end"
                         aria-label="delete"

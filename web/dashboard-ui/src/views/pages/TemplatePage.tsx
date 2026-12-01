@@ -65,7 +65,7 @@ const TemplateMenu: React.FC<{ template: Template }> = ({ template }) => {
           color="inherit"
           onClick={(e) => setAnchorEl(e.currentTarget)}
         >
-          <MoreVert fontSize="small" />
+          <MoreVert data-testid="MoreVertIcon" fontSize="small" />
         </IconButton>
         <Menu
           anchorEl={anchorEl}
