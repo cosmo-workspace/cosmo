@@ -65,3 +65,27 @@ func TestNewRootCmd(t *testing.T) {
 		})
 	}
 }
+
+func Test_options_newLdapAuthorizer_ServerName(t *testing.T) {
+	tests := []struct {
+		url  string
+		want string
+	}{
+		{url: "ldaps://ldap.example.com", want: "ldap.example.com"},
+		{url: "ldaps://ldap.example.com:1636", want: "ldap.example.com"},
+		{url: "ldap://ldap.example.com:389", want: "ldap.example.com"},
+		{url: "ldaps://[::1]:636", want: "::1"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.url, func(t *testing.T) {
+			o := &options{LdapURL: tt.url}
+			a, err := o.newLdapAuthorizer()
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := a.TlsConfig.ServerName; got != tt.want {
+				t.Errorf("ServerName = %q, want %q", got, tt.want)
+			}
+		})
+	}
+}

@@ -53,7 +53,7 @@ LDAP_MODE ?= search
 SESSION_MAX_MINUTES ?=
 
 LDAP_URL := --set dashboard.auth.ldap.url=ldap://openldap.e2e-ldap.svc.cluster.local:1389
-# URLs with TLS have no port number, because of a known issue (LDAP-12)
+# The URLs with TLS use the default ports (636, 389) of the service, except for LDAP-12 (ldaps-port)
 LDAPS_URL := --set dashboard.auth.ldap.url=ldaps://openldap.e2e-ldap.svc.cluster.local
 LDAPS_PORT_URL := --set dashboard.auth.ldap.url=ldaps://openldap.e2e-ldap.svc.cluster.local:1636
 STARTTLS_URL := --set dashboard.auth.ldap.url=ldap://openldap.e2e-ldap.svc.cluster.local

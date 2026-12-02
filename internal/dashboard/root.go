@@ -169,7 +169,7 @@ func (o *options) newLdapAuthorizer() (*auth.LdapAuthorizer, error) {
 	u, _ := url.Parse(o.LdapURL)
 	tlsConfig := &tls.Config{
 		InsecureSkipVerify: o.LdapInsecureSkipVerify,
-		ServerName:         u.Host,
+		ServerName:         u.Hostname(), // without the port: the certificate has only the host
 	}
 	if o.LdapCaCertPath != "" {
 		caCert, err := os.ReadFile(o.LdapCaCertPath)
