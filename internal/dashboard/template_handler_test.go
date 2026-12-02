@@ -35,6 +35,7 @@ var _ = Describe("Dashboard server [Template]", func() {
 		clientMock.Clear()
 		testUtil.DeleteCosmoUserAll()
 		testUtil.DeleteTemplateAll()
+		waitTemplatesSynced()
 	})
 
 	Describe("[GetWorkspaceTemplates]", func() {
@@ -44,6 +45,7 @@ var _ = Describe("Dashboard server [Template]", func() {
 				testUtil.CreateTemplate(cosmov1alpha1.TemplateLabelEnumTypeWorkspace, "template1")
 				testUtil.CreateTemplate(cosmov1alpha1.TemplateLabelEnumTypeWorkspace, "template2")
 				testUtil.CreateTemplateForUserRole(cosmov1alpha1.TemplateLabelEnumTypeWorkspace, "template3", "my-role")
+				waitTemplatesSynced()
 			}
 			session := userSession
 			if loginUser == "admin-user" {
@@ -88,6 +90,7 @@ var _ = Describe("Dashboard server [Template]", func() {
 			if testCase == "not empty" {
 				testUtil.CreateTemplate(cosmov1alpha1.TemplateLabelEnumTypeUserAddon, "useraddon1")
 				testUtil.CreateTemplate(cosmov1alpha1.TemplateLabelEnumTypeUserAddon, "useraddon2")
+				waitTemplatesSynced()
 			}
 			session := userSession
 			if loginUser == "admin-user" {

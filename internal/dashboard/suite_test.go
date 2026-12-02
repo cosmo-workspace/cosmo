@@ -245,3 +245,32 @@ func waitWorkspaceSynced(userName, wsName string) {
 		return got.ResourceVersion, nil
 	}, time.Second*10).Should(Equal(want.ResourceVersion))
 }
+
+// waitTemplatesSynced waits until the cache of the server has the same templates and
+// cluster templates as the API server, after creating or deleting them in a test.
+func waitTemplatesSynced() {
+	ctx := context.Background()
+	versions := func(c kosmo.Client) (map[string]string, error) {
+		m := map[string]string{}
+		var tmpls cosmov1alpha1.TemplateList
+		if err := c.List(ctx, &tmpls); err != nil {
+			return nil, err
+		}
+		for _, t := range tmpls.Items {
+			m["Template/"+t.Name] = t.ResourceVersion
+		}
+		var ctmpls cosmov1alpha1.ClusterTemplateList
+		if err := c.List(ctx, &ctmpls); err != nil {
+			return nil, err
+		}
+		for _, t := range ctmpls.Items {
+			m["ClusterTemplate/"+t.Name] = t.ResourceVersion
+		}
+		return m, nil
+	}
+	want, err := versions(k8sClient)
+	Expect(err).NotTo(HaveOccurred())
+	Eventually(func() (map[string]string, error) {
+		return versions(serverKlient)
+	}, time.Second*10).Should(Equal(want))
+}
