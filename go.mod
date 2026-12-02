@@ -1,8 +1,6 @@
 module github.com/cosmo-workspace/cosmo
 
-go 1.22.0
-
-toolchain go1.22.3
+go 1.24.0
 
 require (
 	github.com/bufbuild/connect-go v1.10.0
@@ -58,7 +56,7 @@ require (
 	github.com/go-acme/lego/v4 v4.16.1 // indirect
 	github.com/go-asn1-ber/asn1-ber v1.5.7 // indirect
 	github.com/go-errors/errors v1.5.1 // indirect
-	github.com/go-jose/go-jose/v4 v4.0.1 // indirect
+	github.com/go-jose/go-jose/v4 v4.1.6 // indirect
 	github.com/go-kit/kit v0.10.1-0.20200915143503-439c4d2ed3ea // indirect
 	github.com/go-logfmt/logfmt v0.5.1 // indirect
 	github.com/go-logr/zapr v1.3.0 // indirect

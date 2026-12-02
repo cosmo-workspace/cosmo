@@ -1,8 +1,6 @@
 module github.com/cosmo-workspace/cosmoauth
 
-go 1.22.0
-
-toolchain go1.22.3
+go 1.24.0
 
 require (
 	github.com/cosmo-workspace/cosmo v0.0.0 // from this go workspace
