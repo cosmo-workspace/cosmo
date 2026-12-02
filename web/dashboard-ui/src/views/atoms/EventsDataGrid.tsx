@@ -9,7 +9,7 @@ import {
 import React from "react";
 import { Event } from "../../proto/gen/dashboard/v1alpha1/event_pb";
 import { EventDetailDialogContext } from "../organisms/EventDetailDialog";
-import { timestampDate } from "@bufbuild/protobuf/wkt";
+import { latestTime } from "../organisms/EventModule";
 
 export type EventsDataGridProp = {
   events: Event[];
@@ -33,12 +33,8 @@ export const EventsDataGrid: React.FC<EventsDataGridProp> = ({
     {
       field: "eventTime",
       headerName: "LastSeen",
-      valueGetter: (value, row: Event) => {
-        const t = row.series?.lastObservedTime || row.eventTime;
-        return t ? timestampDate(t) : undefined;
-      },
-      valueFormatter: (value: Date) =>
-        formatTime(clock.getTime() - value.getTime()),
+      valueGetter: (value, row: Event) => latestTime(row),
+      valueFormatter: (value: number) => formatTimeSince(clock, value),
       flex: 0.2,
       minWidth: 80,
     },
@@ -101,10 +97,17 @@ export const EventsDataGrid: React.FC<EventsDataGridProp> = ({
   );
 };
 
+/** The time since the given time (in milliseconds, from latestTime), or "-" if there is no time (0) */
+export function formatTimeSince(clock: Date, time: number): string {
+  return time ? formatTime(clock.getTime() - time) : "-";
+}
+
 export function formatTime(milisec: number): string {
   const sec = Math.floor(milisec / 1000) % 60;
   const min = Math.floor(milisec / 1000 / 60) % 60;
   const hours = Math.floor(milisec / 1000 / 60 / 60) % 24;
+  const days = Math.floor(milisec / 1000 / 60 / 60 / 24);
+  if (days > 0) return `${days}d${hours}h`;
   if (hours > 0) return `${hours}h${min}m${sec}s`;
   if (min > 0) return `${min}m${sec}s`;
   return `${sec}s`;

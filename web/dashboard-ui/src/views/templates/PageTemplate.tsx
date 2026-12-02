@@ -44,7 +44,7 @@ import { ErrorBoundary } from "react-error-boundary";
 import { Link as RouterLink } from "react-router";
 import { useLogin } from "../../components/LoginProvider";
 import logo from "../../logo-with-name-small.png";
-import { formatTime } from "../atoms/EventsDataGrid";
+import { formatTimeSince } from "../atoms/EventsDataGrid";
 import { NameAvatar } from "../atoms/NameAvatar";
 import { AuthenticatorManageDialogContext } from "../organisms/AuthenticatorManageDialog";
 import { EventDetailDialogContext } from "../organisms/EventDetailDialog";
@@ -309,9 +309,7 @@ export const PageTemplate: React.FC<
                                 </Box>
                                 <Box sx={{ flex: "1 1 auto" }} />
                                 <Typography variant="body2">
-                                  {formatTime(
-                                    clock.getTime() - latestTime(event)
-                                  )}
+                                  {formatTimeSince(clock, latestTime(event))}
                                 </Typography>
                               </Stack>
                               <Stack

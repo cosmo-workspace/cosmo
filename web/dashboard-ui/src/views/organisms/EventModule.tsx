@@ -90,13 +90,18 @@ const useEvent = () => {
   };
 };
 
+/** The seconds of the zero time of Go (0001-01-01), which the server sends for no time */
+const zeroTimeSeconds = -62135596800n;
+
+/** The time in milliseconds, or 0 if there is no time (no timestamp, or the zero time of Go) */
 export function getTime(timestamp?: Timestamp): number {
-  if (!timestamp) {
+  if (!timestamp || timestamp.seconds <= zeroTimeSeconds) {
     return 0;
   }
   return timestampDate(timestamp).getTime();
 }
 
+/** The time when the event was seen last, in milliseconds, or 0 if the event has no time */
 export function latestTime(event?: Event): number {
   if (!event) {
     return 0;

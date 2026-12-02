@@ -68,3 +68,17 @@ cases:
         expect:
           - ui: The page is not broken ("Something went wrong..." is not shown), and the search box has `(`.
           - ui: Only `event1`, whose note has `(`, is listed.
+
+  - id: EVT-07
+    title: LastSeen of old events and events with no time
+    priority: P3
+    status: vitest
+    preconditions:
+      - >-
+        The events grid of the UI, at 2024-01-03 00:00, with 6 events: `event1` of 30 minutes ago, `event2` of 25
+        hours ago, `event3` of 2 days ago, `event4` with the zero time 0001-01-01 (sent by the server for an event with
+        no time), `event5` with no time, and `event6` of 3 hours ago with the zero time as the last observed time.
+    steps:
+      - do: Show the grid.
+        expect:
+          - ui: The LastSeen of the events are `30m0s`, `1d1h`, `2d0h`, `-`, `-` and `3h0m0s`.
