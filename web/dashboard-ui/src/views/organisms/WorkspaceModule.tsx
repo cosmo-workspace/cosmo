@@ -82,13 +82,6 @@ export class WorkspaceWrapper extends Workspace {
     const canUpdate = main?.allowedUsers.includes(user.name);
     return !canUpdate;
   }
-  networkRules(user: User): NetworkRule[] {
-    const rules = this.spec?.network || [];
-    if (this.isSharedFor(user)) {
-      rules.filter((r) => r.allowedUsers.includes(user.name));
-    }
-    return rules;
-  }
   key(): string {
     return wskey(this);
   }
