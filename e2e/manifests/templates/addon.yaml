@@ -1,0 +1,22 @@
+# A user addon that creates a ConfigMap in the namespace of the user (USER-02, USER-08).
+apiVersion: cosmo-workspace.github.io/v1alpha1
+kind: Template
+metadata:
+  annotations:
+    cosmo-workspace.github.io/disable-nameprefix: "true"
+  labels:
+    cosmo-workspace.github.io/type: useraddon
+  name: e2e-addon
+spec:
+  description: user addon for E2E tests
+  rawYaml: |
+    apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      labels:
+        cosmo-workspace.github.io/instance: '{{INSTANCE}}'
+        cosmo-workspace.github.io/template: '{{TEMPLATE}}'
+      name: e2e-addon
+      namespace: '{{NAMESPACE}}'
+    data:
+      user: '{{USER_NAME}}'

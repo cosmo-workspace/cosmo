@@ -38,10 +38,6 @@ TRAEFIK_DASHBOARD_HOST := traefik-dashboard-$(K3D_URLBASE)
 TRAEFIK_DASHBOARD_URL := https://$(TRAEFIK_DASHBOARD_HOST)/
 ARGOCD_HOST := argocd-$(K3D_URLBASE)
 ARGOCD_URL := https://$(ARGOCD_HOST)
-LDAP_SSL_HOST := ssl-ldap2-$(K3D_URLBASE)
-LDAP_SSL_URL := https://ssl-ldap2-$(K3D_URLBASE)
-PHPLDAPADMIN_HOST := phpldapadmin-$(K3D_URLBASE)
-PHPLDAPADMIN_URL := https://phpldapadmin-$(K3D_URLBASE)
 AUTHENTIK_HOST := authentik-$(K3D_URLBASE)
 AUTHENTIK_URL := https://$(AUTHENTIK_HOST)
 
@@ -54,8 +50,6 @@ show-url: ## show-url
 	@echo "SIGNIN_URL            : $(SIGNIN_URL)"
 	@echo "TRAEFIK_DASHBOARD_URL : $(TRAEFIK_DASHBOARD_URL)"
 	@echo "ARGOCD_URL            : $(ARGOCD_URL)"
-	@echo "LDAP_SSL_URL          : $(LDAP_SSL_URL)"
-	@echo "PHPLDAPADMIN_URL      : $(PHPLDAPADMIN_URL)"
 	@echo "AUTHENTIK_URL         : $(AUTHENTIK_URL)"
 	@echo ----------------------------------------------------
 
@@ -153,23 +147,29 @@ undeploy-argocd: ## Undeploy argocd.
 	helm uninstall -n argocd argocd
 
 
-install-openldap: deploy-argocd ## Install openldap.
+install-openldap: kubectl ## Install openldap (manifests/openldap.yaml, the image of hack/openldap).
 	@echo ====== $@ ======
+	docker build ../openldap -t localhost:5000/cosmo-openldap:local
+	docker push localhost:5000/cosmo-openldap:local
 	kubectl get ns cosmo-system || kubectl create ns cosmo-system
 	kubectl apply -f ./manifests/openldap.cert.yaml
-	kubectl apply -f <(sed \
-		-e 's/$${LDAP_SSL_HOST}/$(LDAP_SSL_HOST)/g' \
-		-e 's/$${PHPLDAPADMIN_HOST}/$(PHPLDAPADMIN_HOST)/g' \
-		./manifests/openldap.app.yaml )
-	@echo ====== wait openldap ======
-	until (kubectl get po -n cosmo-system -l app.kubernetes.io/name=openldap-stack-ha | grep open-ldap) do sleep 1; done
-	kubectl wait po -n cosmo-system -l app.kubernetes.io/name=openldap-stack-ha --for condition=Ready --timeout=90s
-	kubectl get po -n cosmo-system
+	kubectl apply -f ./manifests/openldap.yaml
+	kubectl rollout restart deploy -n cosmo-system open-ldap
+	kubectl rollout status deploy -n cosmo-system open-ldap --timeout=180s
 	@echo ----------------------------------------------------
-	@echo "url  : $(PHPLDAPADMIN_URL)"
-	@echo "user : admin"
-	@echo "pass : vvvvvvvv"
+	@echo "url   : ldap://localhost:389, ldaps://localhost:636"
+	@echo "admin : cn=admin,dc=cosmows,dc=dev"
+	@echo "users : ldapuser1, ldapuser2 (cn=<user>,ou=users,dc=cosmows,dc=dev)"
 	@echo ----------------------------------------------------
+
+
+# For a cluster created before the chart openldap-stack-ha was replaced with manifests/openldap.yaml.
+remove-openldap-chart: kubectl ## Remove the OpenLDAP of the old chart (openldap-stack-ha by Argo CD). Run install-openldap next.
+	-kubectl delete application -n argocd open-ldap
+	-kubectl delete -n cosmo-system statefulset/open-ldap service/open-ldap service/open-ldap-headless \
+		deployment/open-ldap-phpldapadmin service/open-ldap-phpldapadmin ingress/open-ldap-phpldapadmin \
+		configmap/open-ldap-phpldapadmin configmap/open-ldap-replication-acls configmap/open-ldap-env \
+		secret/open-ldap secret/open-ldap-ltb-passwd --ignore-not-found
 
 
 install-authentik: deploy-argocd ## Install authentik. (optional)
@@ -450,26 +450,40 @@ $(GO):
 	$(GO) download
 
 
-k3d: bin bin/k3d ## k3d
-bin/k3d:
+# Pinned versions, downloaded from the releases and checked with their checksums.
+# Each version is kept as bin/<tool>-<version> and bin/<tool> links to it, so a new version is downloaded.
+K3D_VERSION ?= v5.9.0
+HELM_VERSION ?= v3.22.0
+KUBECTL_VERSION ?= v1.31.0
+ARCH := $(shell uname -m | sed -e 's/x86_64/amd64/' -e 's/aarch64/arm64/')
+# retry when GitHub or the other servers refuse a download for a moment
+CURL := curl -fsSL --retry 5 --retry-delay 3 --retry-all-errors
+
+k3d: bin bin/k3d-$(K3D_VERSION) ## k3d
+bin/k3d-$(K3D_VERSION):
 	@echo ====== $@ ======
-	export K3D_INSTALL_DIR=$(BIN) && \
-	curl -s https://raw.githubusercontent.com/k3d-io/k3d/main/install.sh | bash
+	$(CURL) -o $@.download https://github.com/k3d-io/k3d/releases/download/$(K3D_VERSION)/k3d-linux-$(ARCH)
+	echo "$$($(CURL) https://github.com/k3d-io/k3d/releases/download/$(K3D_VERSION)/checksums.txt | \
+		awk '$$2 == "_dist/k3d-linux-$(ARCH)" {print $$1}')  $@.download" | sha256sum -c -
+	chmod +x $@.download && mv $@.download $@ && ln -sfn $(notdir $@) bin/k3d
 
 
-helm: bin bin/helm ## helm
-bin/helm:
+# the archive is kept as bin/helm-<version>.tar.gz
+helm: bin bin/helm-$(HELM_VERSION) ## helm
+bin/helm-$(HELM_VERSION):
 	@echo ====== $@ ======
-	export HELM_INSTALL_DIR=$(BIN) && \
-	curl -s curl https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
+	$(CURL) -o $@.tar.gz https://get.helm.sh/helm-$(HELM_VERSION)-linux-$(ARCH).tar.gz
+	echo "$$($(CURL) https://get.helm.sh/helm-$(HELM_VERSION)-linux-$(ARCH).tar.gz.sha256sum | cut -d ' ' -f 1)  $@.tar.gz" | sha256sum -c -
+	tar -xzf $@.tar.gz -O linux-$(ARCH)/helm > $@.download
+	chmod +x $@.download && mv $@.download $@ && ln -sfn $(notdir $@) bin/helm
 
 
-kubectl: bin bin/kubectl ## kubectl
-bin/kubectl:
+kubectl: bin bin/kubectl-$(KUBECTL_VERSION) ## kubectl
+bin/kubectl-$(KUBECTL_VERSION):
 	@echo ====== $@ ======
-	$(eval KUBE_VER := $(shell curl -s https://storage.googleapis.com/kubernetes-release/release/stable.txt))
-	curl -L -o $@ "https://storage.googleapis.com/kubernetes-release/release/$(KUBE_VER)/bin/linux/amd64/kubectl"
-	chmod +x $@
+	$(CURL) -o $@.download https://dl.k8s.io/release/$(KUBECTL_VERSION)/bin/linux/$(ARCH)/kubectl
+	echo "$$($(CURL) https://dl.k8s.io/release/$(KUBECTL_VERSION)/bin/linux/$(ARCH)/kubectl.sha256)  $@.download" | sha256sum -c -
+	chmod +x $@.download && mv $@.download $@ && ln -sfn $(notdir $@) bin/kubectl
 
 argocd: bin bin/argocd ## argocd
 bin/argocd:

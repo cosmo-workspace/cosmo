@@ -1,0 +1,69 @@
+# yaml-language-server: $schema=./schema.json
+
+area: RES
+title: Resilience
+description: >-
+  Restart the components of COSMO while they are used. The tests run one by one, after the other tests
+  (the Playwright project `resilience`, which depends on the project `chromium`), because they affect the other tests.
+
+cases:
+  - id: RES-01
+    title: Restart the dashboard
+    priority: P2
+    status: done
+    preconditions: [workspace-a]
+    steps:
+      - do: Sign in as user A.
+      - do: Restart the dashboard (`kubectl rollout restart deploy/cosmo-dashboard`), and reload the page until it is shown.
+        expect:
+          - access: User A is still signed in. The workspace page is shown within a minute, without signing in again.
+          - ui: The workspace is listed.
+
+  - id: RES-02
+    title: Restart the controller-manager
+    priority: P2
+    status: done
+    preconditions: [workspace-a]
+    steps:
+      - do: Sign in as user A, and open the main URL of the workspace.
+        expect:
+          - access: The URL reaches the workspace (whoami "main").
+      - do: Restart the controller-manager (`kubectl rollout restart deploy/cosmo-controller-manager`).
+        expect:
+          - access: The workspace keeps responding on the main URL.
+      - do: After the new controller-manager gets the leader lease, stop the workspace from its menu.
+        expect:
+          - ui: The status of the workspace becomes "Stopped".
+          - cluster: The phase of the Workspace is `Stopped`.
+      - do: Start the workspace from its menu.
+        expect:
+          - ui: The status of the workspace becomes "Running".
+          - cluster: The phase of the Workspace is `Running`, and its Deployment is available.
+
+  - id: RES-03
+    title: Restart Traefik
+    priority: P2
+    status: done
+    preconditions: [workspace-a]
+    steps:
+      - do: Sign in as user A, and open the main URL of the workspace.
+        expect:
+          - access: The URL reaches the workspace, with the name of user A in `X-Cosmo-Username`.
+      - do: Restart Traefik (`kubectl rollout restart deploy/cosmo-traefik`).
+        expect:
+          - access: The main URL works again with the same session, without signing in again.
+
+  - id: RES-04
+    title: Delete the pod of a workspace
+    priority: P3
+    status: done
+    preconditions: [workspace-a]
+    steps:
+      - do: Sign in as user A.
+      - do: Delete the pod of the workspace with `kubectl`.
+        expect:
+          - cluster: >-
+              A new pod (another UID than the deleted one) is ready. The phase of the Workspace is `Running`,
+              and its Deployment is available.
+          - ui: The status of the workspace is "Running".
+          - access: The main URL reaches the workspace (whoami "main").

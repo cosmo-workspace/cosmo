@@ -1,0 +1,75 @@
+# yaml-language-server: $schema=./schema.json
+
+area: EVT
+title: Events
+description: >-
+  The events of the resources of the workspaces of the user (Kubernetes events), on the events page and in the
+  menu of the bell in the header. A new workspace causes events of its Workspace, Deployment, ReplicaSet and Pod.
+
+cases:
+  - id: EVT-01
+    title: Events of a workspace
+    priority: P3
+    status: done
+    preconditions: [workspace-a]
+    steps:
+      - do: Sign in as user A, and open the events page.
+        expect:
+          - ui: Events of the workspace are listed.
+
+  - id: EVT-02
+    title: Event detail dialog
+    priority: P3
+    status: done
+    preconditions: [workspace-a]
+    steps:
+      - do: Sign in as user A, open the events page, and click an event of the workspace.
+        expect:
+          - ui: >-
+              The detail dialog shows the event: "Object.Name" has the name of the workspace,
+              "Object.Namespace" is `cosmo-user-<user A>`, and "Reason" is not empty.
+
+  - id: EVT-03
+    title: New events in the header
+    priority: P3
+    status: done
+    steps:
+      - do: Sign in as a new user, created with `cosmoctl` for the test (no events of the other tests).
+      - do: Create a workspace of the user with `cosmoctl`, while the dashboard is open.
+        expect:
+          - ui: A red dot (not the count) is shown on the bell in the header, within a minute.
+      - do: Click the bell.
+        expect:
+          - ui: The menu lists the new events of the workspace (`<workspace>-workspace`).
+
+  - id: EVT-04
+    title: Events of other users are not shown
+    priority: P2
+    status: done
+    preconditions: [workspace-a]
+    steps:
+      - do: Sign in as user A, and open the events page.
+        expect:
+          - ui: Events of the workspace are listed.
+      - do: Sign in as user B in another browser, open the events page, and wait for 3 seconds after the list is shown.
+        expect:
+          - ui: No events of user A's workspace are listed.
+
+  - id: EVT-05
+    title: Search events with a character of regular expressions
+    priority: P3
+    status: known-issue
+    preconditions:
+      - >-
+        The events page of the UI with 2 events: `event1` with the note "Back-off pulling image (retry)", and `event2`
+        with the note "Started container". The calls to the server are replaced with mocks.
+    steps:
+      - do: Type `(` in the search box.
+        expect:
+          - ui: The page is not broken ("Something went wrong..." is not shown), and the search box has `(`.
+            known_issue: true
+          - ui: Only `event1`, whose note has `(`, is listed.
+    known_issue: >-
+      The search text is used as a regular expression (`new RegExp(search)`), so `(` throws an error and the page
+      shows "Something went wrong...".
+    notes: The test is a vitest test of the UI, marked with `it.fails()`.

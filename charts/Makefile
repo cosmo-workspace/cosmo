@@ -12,8 +12,20 @@ helm-dependency-update:
 
 CHARTSNAP_VERSION ?= v0.6.0
 
+# Installed with the command in the README of chartsnap (for Helm 3). Its install hook downloads the binary
+# from the GitHub releases without retrying, and a failed hook leaves the plugin without the binary.
+# So skip a working install of the version, and otherwise remove a broken one and retry.
 chartsnap:
-	-helm plugin install https://github.com/jlandowner/helm-chartsnap --version $(CHARTSNAP_VERSION)
+	@if [ "$$(helm plugin list | awk '$$1 == "chartsnap" {print "v" $$2}')" = "$(CHARTSNAP_VERSION)" ] && \
+		[ -x "$$(helm env HELM_PLUGINS)/helm-chartsnap/bin/chartsnap" ]; then \
+		echo "chartsnap $(CHARTSNAP_VERSION) is installed"; exit 0; \
+	fi; \
+	for i in 1 2 3 4 5; do \
+		helm plugin uninstall chartsnap >/dev/null 2>&1 || true; \
+		helm plugin install https://github.com/jlandowner/helm-chartsnap --version $(CHARTSNAP_VERSION) && exit 0; \
+		echo "failed to install chartsnap ($$i/5)"; sleep 5; \
+	done; \
+	exit 1
 
 TEST_VALUES ?= cosmo/test
 

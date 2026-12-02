@@ -1,0 +1,69 @@
+# yaml-language-server: $schema=./schema.json
+
+area: UPG
+title: Upgrade
+description: >-
+  Install a released version of COSMO first (`UPGRADE_FROM` of the Makefile), prepare data with it, and then upgrade
+  it to the version built from the local source. Run with `make test-upgrade`, which recreates the cluster, because
+  the tests need a fresh install of the old version. The data is prepared and COSMO is upgraded before the cases
+  (`beforeAll`), and the cases run one by one.
+
+cases:
+  - id: UPG-01
+    title: Data of the old version remains after the upgrade
+    priority: P2
+    status: done
+    install: upgrade
+    preconditions:
+      - >-
+        With the old version: user A has a running workspace with a public rule (host prefix `pub`, port 8081) and a
+        rule shared with user B (host prefix `shared`, port 8081), and a stopped workspace.
+        A user with the addon `e2e-addon` has the ConfigMap of the addon.
+      - COSMO is upgraded to the local source (`make install`).
+    steps:
+      - do: Read the resources in the cluster.
+        expect:
+          - cluster: The phase of the running workspace is `Running`, and the phase of the stopped workspace is `Stopped`.
+          - cluster: The ConfigMap of the addon `e2e-addon` remains in the namespace of the user.
+      - do: Sign in as user A, and open the main URL of the running workspace.
+        expect:
+          - ui: The running workspace is "Running", and the stopped workspace is "Stopped".
+          - access: The main URL reaches the workspace (whoami "main"), with the name of user A in `X-Cosmo-Username`.
+      - do: An anonymous user opens the URL of the public rule.
+        expect:
+          - access: The URL reaches port 8081 of the workspace without signing in.
+      - do: Sign in as user B in another browser, and open the URL of the shared rule.
+        expect:
+          - access: The URL reaches port 8081 of the workspace.
+
+  - id: UPG-02
+    title: Session of the old version after the upgrade
+    priority: P2
+    status: done
+    install: upgrade
+    preconditions:
+      - User A signed in to the dashboard of the old version in a browser, before the upgrade.
+      - COSMO is upgraded to the local source (`make install`).
+    steps:
+      - do: Open the dashboard in the browser.
+        expect:
+          - access: User A is still signed in. The workspace page is shown without signing in again.
+          - ui: The running workspace of UPG-01 is listed.
+
+  - id: UPG-03
+    title: Start and create workspaces after the upgrade
+    priority: P2
+    status: done
+    install: upgrade
+    preconditions:
+      - The stopped workspace of UPG-01, created with the old version.
+      - COSMO is upgraded to the local source (`make install`).
+    steps:
+      - do: Sign in as user A, and start the stopped workspace from its menu.
+        expect:
+          - ui: The status of the workspace becomes "Running".
+          - cluster: The phase of the Workspace is `Running`, and its Deployment is available.
+      - do: Create a workspace `upg-new` of the template `e2e-whoami` from the create workspace dialog.
+        expect:
+          - ui: The status of the new workspace becomes "Running".
+          - cluster: The phase of the new Workspace is `Running`, and its Deployment is available.

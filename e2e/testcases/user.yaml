@@ -1,0 +1,277 @@
+# yaml-language-server: $schema=./schema.json
+
+area: USER
+title: User management
+description: >-
+  Done by admin on the users page (`/#/user`) unless otherwise noted. The users are the resources `User` of the cluster
+  (`users.cosmo-workspace.github.io`), and each user has the namespace `cosmo-user-<user>`.
+  A new user name is unique for the test, and the users are deleted after the test.
+
+cases:
+  - id: USER-01
+    title: Create a user with password authentication
+    priority: P2
+    status: done
+    steps:
+      - do: Sign in as admin.
+      - do: Click "Add new user", enter a new user ID, click "Confirm", and "Create" in the confirmation.
+        expect:
+          - ui: The dialog "Default Password" shows the default password.
+          - ui: The user is listed (found by the search).
+      - do: The new user signs in with the default password in another browser.
+        expect:
+          - access: The sign in succeeds, and the dialog "Change Password" is shown (continues to AUTH-10).
+
+  - id: USER-02
+    title: Create a user with roles and addons
+    priority: P2
+    status: done
+    steps:
+      - do: Sign in as admin.
+      - do: >-
+          Create a user from the dialog with the custom role `e2e-role` and the addon `e2e-addon`.
+        expect:
+          - cluster: The roles of the User are `e2e-role`.
+          - cluster: The ConfigMap `e2e-addon` of the addon is created in the namespace of the user.
+
+  - id: USER-03
+    title: Create a user with a name that is already used
+    priority: P3
+    status: done
+    preconditions:
+      - A user is created with `cosmoctl`.
+    steps:
+      - do: Sign in as admin.
+      - do: Create a user from the dialog with the same user ID and another display name, `E2E Overwritten`.
+        expect:
+          - ui: The error `"<user>" already exists` is shown.
+          - cluster: >-
+              The existing User is not changed: the same resource (UID), with the same spec (display name, roles,
+              auth type and addons). The display name is not `E2E Overwritten`.
+
+  - id: USER-04
+    title: Create a user with an invalid name
+    priority: P3
+    status: vitest
+    preconditions:
+      - The dialog to create a user is opened. The calls to the server are replaced with mocks.
+    steps:
+      - do: >-
+          Enter the user IDs with an upper case letter or a symbol, or starting or ending with "-"
+          (`Tom`, `tom_1`, `tom.1`, `-tom`, `tom-`), and click "Confirm".
+        expect:
+          - ui: >-
+              The error 'Only lowercase alphanumeric characters or "-" are allowed (start and end with an
+              alphanumeric character)' is shown. The confirmation "Create?" is not opened, and the user is not created.
+      - do: Enter a user ID of 51 characters, and click "Confirm".
+        expect:
+          - ui: The error "Max 50 characters" is shown, and the user is not created.
+      - do: Clear the user ID, and click "Confirm".
+        expect:
+          - ui: The error "Required" is shown, and the user is not created.
+      - do: Enter the user ID `tom-1`, and click "Confirm".
+        expect:
+          - ui: The confirmation "Create?" is opened.
+
+  - id: USER-05
+    title: Change the display name of a user
+    priority: P2
+    status: done
+    preconditions:
+      - A user is created with `cosmoctl`.
+    steps:
+      - do: Sign in as admin.
+      - do: Open "Change DisplayName..." of the user, enter "E2E Changed Name", and click "Update".
+        expect:
+          - ui: The dialog closes, and the row of the user shows "E2E Changed Name".
+          - cluster: The display name of the User (`spec.displayName`) is "E2E Changed Name".
+
+  - id: USER-06
+    title: Give the cosmo-admin role to a user, then remove it
+    priority: P2
+    status: done
+    preconditions:
+      - A user without roles is created with `cosmoctl`.
+    steps:
+      - do: Sign in as admin, and give `cosmo-admin` to the user with "Change Role...".
+        expect:
+          - cluster: The roles of the User are `cosmo-admin`.
+          - ui: The row of the user shows `cosmo-admin`.
+      - do: The user signs in in another browser, and opens the navigation menu.
+        expect:
+          - ui: The menu has the "Users" item.
+      - do: Admin removes `cosmo-admin` from the user with "Change Role...".
+        expect:
+          - cluster: The User has no roles.
+      - do: The user reloads the page, and opens the navigation menu.
+        expect:
+          - ui: The menu has no "Users" item.
+
+  - id: USER-07
+    title: Give a custom role to a user
+    priority: P3
+    status: done
+    preconditions:
+      - A user without roles is created with `cosmoctl`.
+    steps:
+      - do: Sign in as admin.
+      - do: Open "Change Role..." of the user, add the custom role `e2e-custom-role` as text, and click "Update".
+        expect:
+          - ui: The row of the user shows `e2e-custom-role`.
+          - cluster: The roles of the User are `e2e-custom-role`.
+
+  - id: USER-08
+    title: Add an addon to a user, then remove it
+    priority: P2
+    status: done
+    preconditions:
+      - A user without addons is created with `cosmoctl`.
+    steps:
+      - do: Sign in as admin.
+      - do: Open "Change Addons..." of the user, check `e2e-addon`, and click "Update".
+        expect:
+          - ui: The row of the user shows `e2e-addon`.
+          - cluster: The ConfigMap `e2e-addon` of the addon is created in the namespace of the user.
+      - do: Open "Change Addons..." of the user again, uncheck `e2e-addon`, and click "Update".
+        expect:
+          - cluster: The ConfigMap `e2e-addon` is deleted.
+
+  - id: USER-09
+    title: Delete a user who has a workspace
+    priority: P2
+    status: done
+    preconditions:
+      - A user is created with `cosmoctl`, and has a workspace of the template `e2e-whoami` (not waited to be running).
+    steps:
+      - do: Sign in as admin.
+      - do: Open "Remove User..." of the user, check the confirmation, and click "Delete".
+        expect:
+          - ui: The user is no longer listed.
+          - cluster: The User is deleted.
+          - cluster: The Workspace of the user is deleted.
+      - do: The deleted user signs in with the password in another browser.
+        expect:
+          - access: The sign in fails with the error "incorrect user or password".
+
+  - id: USER-10
+    title: Protect a user with the delete policy
+    priority: P3
+    status: done
+    preconditions:
+      - A user is created with `cosmoctl`.
+    steps:
+      - do: Sign in as admin.
+      - do: Open "Manage Delete Policy..." of the user, select "Keep", and click "Update".
+        expect:
+          - ui: The dialog closes.
+          - cluster: >-
+              The User has the annotation `cosmo-workspace.github.io/delete-policy: keep`.
+              (The column of the delete policy is hidden in the list by default.)
+      - do: Open the menu of the user.
+        expect:
+          - ui: '"Remove User..." is disabled.'
+
+  - id: USER-11
+    title: Filter users by role
+    priority: P3
+    status: vitest
+    preconditions:
+      - >-
+        The users page of admin, with the users `alice` (`team-a`), `bob` (`team-b`), `carol` (`team-a` and `team-b`)
+        and `dave` (no roles). The calls to the server are replaced with mocks.
+    steps:
+      - do: Open the users page.
+        expect:
+          - ui: All the users are shown (admin, alice, bob, carol, dave).
+      - do: Open the role filter, and select `team-a`.
+        expect:
+          - ui: Only alice and carol are shown.
+      - do: Select `team-b` too.
+        expect:
+          - ui: The users with either of the roles are shown (alice, bob, carol).
+      - do: Unselect `team-a`.
+        expect:
+          - ui: Only bob and carol are shown.
+
+  - id: USER-12
+    title: A default addon is applied to a new user
+    priority: P3
+    status: done
+    steps:
+      - do: Sign in as admin.
+      - do: Create a user from the dialog without selecting addons.
+        expect:
+          - cluster: The ConfigMap `e2e-default-addon` of the default addon is created in the namespace of the user.
+          - ui: The row of the user shows `e2e-default-addon`.
+
+  - id: USER-13
+    title: Open the information dialog of a user
+    priority: P3
+    status: done
+    preconditions:
+      - >-
+        A user with the addon `e2e-addon` is created with `cosmoctl`, and has a workspace of the template
+        `e2e-whoami` (not waited to be running).
+    steps:
+      - do: Sign in as admin, search the user, and double-click its row.
+        expect:
+          - ui: "The information dialog of the user opens, and shows the live manifest of the User (`kind: User`)."
+      - do: Open the tab "Addons".
+        expect:
+          - ui: The tab shows `e2e-addon`.
+      - do: Open the tab "Workspaces".
+        expect:
+          - ui: The tab shows the workspace of the user.
+
+  - id: USER-14
+    title: Add an addon with a variable
+    priority: P3
+    status: done
+    preconditions:
+      - A user without addons is created with `cosmoctl`.
+    steps:
+      - do: Sign in as admin.
+      - do: >-
+          Open "Change Addons..." of the user, check `e2e-addon-vars`, enter `e2e-value` in its variable `E2E_VALUE`,
+          and click "Update".
+        expect:
+          - ui: The dialog closes.
+          - cluster: >-
+              The ConfigMap `e2e-addon-vars` of the addon is created in the namespace of the user, with the value
+              `e2e-value` (the key `value`).
+
+  - id: USER-15
+    title: Delete a user who has a workspace with the delete policy keep
+    priority: P3
+    status: done
+    preconditions:
+      - >-
+        A user is created with `cosmoctl`, and has a workspace of the template `e2e-whoami` (not waited to be
+        running) with the delete policy `keep` (the annotation `cosmo-workspace.github.io/delete-policy`).
+    steps:
+      - do: Sign in as admin.
+      - do: Open "Remove User..." of the user, check the confirmation, and click "Delete".
+        expect:
+          - ui: The notification "Successfully deleted" is shown.
+          - cluster: The User is deleted.
+          - cluster: The Workspace of the user is deleted, even with the delete policy `keep`.
+    notes: The expected result is the current behavior. The delete policy of a workspace does not protect it from the deletion of its user.
+
+  - id: USER-16
+    title: Search users with a character of regular expressions
+    priority: P3
+    status: known-issue
+    preconditions:
+      - The users page of admin, with the user `alice`. The calls to the server are replaced with mocks.
+    steps:
+      - do: Open the users page.
+        expect:
+          - ui: The user alice is shown.
+      - do: Enter `(` in the search box.
+        expect:
+          - ui: >-
+              The page is not broken (no "Something went wrong..."), the search box has `(`, and no users are shown.
+            known_issue: true
+    known_issue: >-
+      The search text is used as a regular expression (`new RegExp(search)`), so `(` throws an error,
+      and the page shows "Something went wrong...". The test is a vitest test marked with `it.fails()`.

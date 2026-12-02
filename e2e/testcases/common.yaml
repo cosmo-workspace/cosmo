@@ -1,0 +1,183 @@
+# yaml-language-server: $schema=./schema.json
+#
+# The common part of the E2E test cases: the rules, the environment, and the
+# preconditions that the cases refer to by name. The cases are in the other
+# files of this directory, one file for each area.
+#
+# Check the files with `make check`, and see them as a web page with `make cases`.
+
+title: E2E test cases of the dashboard
+
+conventions:
+  - >-
+    **The cases are the source of truth.** They say what the tests check, for the people who review them
+    and for the people (and AI agents) who write the tests. Review and change the cases first,
+    and then implement the tests. A change of a test changes its case in the same change.
+  - >-
+    **Expected results** are concrete: a status code (403), a value of a resource (the phase `Stopped`),
+    a text on the screen. Not "it fails" or "it works".
+  - >-
+    **Tests follow the cases**: a test has a `test.step()` for each step of its case, named with the
+    number of the step (`test.step("2", ...)`). Each expectation is checked in
+    `check.ui()`, `check.cluster()` or `check.access()` in the step, by the kind of the expectation.
+    The text is written only in the case. `make check` compares the steps and the kinds of the checks
+    of the tests with the cases. The vitest tests use the same names.
+    `make check` reads the source of the tests, so `test.step()` and `check.*()` are written in the test itself
+    (not in a shared helper), and the number of a step is a string literal.
+  - >-
+    **YAML**: a text with `: ` in it is quoted (`- ui: '"Stop": the dialog closes.'`), or YAML reads it as a map.
+  - >-
+    **ID**: `<AREA>-<NN>`. IDs can be renumbered while no test is implemented for them.
+    Once a test is implemented, its ID is fixed, and is never reused after the case is removed.
+  - >-
+    **Test title**: each test starts with the ID of its case, e.g. `test("NET-07 share a network rule ...", ...)`.
+    The vitest tests of the cases with the status `vitest` also start with their IDs.
+    `make check` checks both the Playwright tests and the vitest tests against the cases.
+  - >-
+    **Steps**: each case is a list of steps. A step has what is done (`do`), and what is expected
+    (`expect`). Each expectation says how it is checked (see "Checks").
+  - >-
+    **Preconditions**: the state before the steps. A name (e.g. `workspace-a`) refers to
+    a precondition defined in this file. Other text is a precondition of the case only.
+
+priorities:
+  P1: Core flows and access control. A failure means COSMO is unusable or insecure.
+  P2: Important features and known regressions.
+  P3: Nice to have.
+
+statuses:
+  todo: Not implemented yet.
+  done: Implemented as a Playwright test.
+  known-issue: >-
+    Implemented, and fails because of a known issue of COSMO (see "Policy"), or checks the known issues (A11Y).
+    A Playwright test, or a vitest test for a case whose test is in the UI tests.
+  vitest: >-
+    Implemented as a vitest test of the UI (`web/dashboard-ui/src/__tests__`) instead of an E2E test,
+    because the behavior does not depend on the server (for example, input validation and filtering).
+    The tests replace only the calls to the server (or the hooks of the UI that call the server) with mocks.
+    They run with the other tests of the UI (`yarn test`, and `make test-ui` to show the results with `make cases`),
+    not with the E2E tests. A case where nothing is changed checks that the server is not called (`ui`).
+  skip: Not covered by the tests. The reason is written in the notes of the case.
+
+checks:
+  ui: What the dashboard shows.
+  cluster: >-
+    The resources in the cluster (User, Workspace, ...), read with `kubectl` or `cosmoctl`.
+  access: >-
+    What a user can reach: signing in to the dashboard, and the URLs of the workspaces.
+
+policy:
+  - >-
+    The E2E tests do not change the product code. They describe the current behavior of COSMO.
+  - >-
+    A case that changes something checks the result outside the screen too: in the cluster (`cluster`),
+    or by the access of the users (`access`), not only with `ui`.
+    A case that fails to change something checks that nothing is changed.
+  - >-
+    When the expected behavior is not clear, the current behavior is the expected result.
+  - >-
+    When the current behavior is clearly a bug, the test expects the correct behavior and is marked with
+    `test.fail()` with the reason. The status of the case is `known-issue`, and the case explains the issue.
+    The test passes while the bug remains. After the bug is fixed, the test fails as
+    "expected to fail, but passed", so the fix cannot go unnoticed.
+    The fix removes `test.fail()` in the same change, and sets the status to `done`.
+  - >-
+    The expectation that fails because of the bug is marked with `known_issue: true` in the case.
+    A test marked with `test.fail()` passes when it fails for any reason, so the run fails when the test
+    fails at another place, e.g. a broken fixture (`lib/known-issue-reporter.ts`).
+  - >-
+    The same applies to a bug found by a vitest test: the test is marked with `it.fails()`,
+    and the fix sets the status to `vitest`. Where a vitest test fails is not checked when it runs:
+    it replaces the server with mocks, so it does not fail because of the environment.
+
+environment:
+  summary: >-
+    The tests run against COSMO installed in a k3d cluster of its own (`cosmo-e2e`), built from the local source
+    (`make up`). The dashboard and the workspaces are served on `*.cosmo-e2e.test`.
+  users:
+    description: >-
+      Created with `cosmoctl` for each worker of Playwright before the tests, and removed after the tests.
+      Passwords are generated for each run, and the users are deleted after the tests. The passwords are not written
+      to the files of the repository, but they can be in the reports and the traces of Playwright.
+    items:
+      - name: user A
+        auth: password
+        roles: []
+        use: The main user of the tests.
+      - name: user B
+        auth: password
+        roles: []
+        use: "Another user: sharing and access control."
+      - name: admin
+        auth: password
+        roles: [cosmo-admin]
+        use: User management, switching users.
+      - name: group admin
+        auth: password
+        roles: [team-admin]
+        use: Admin of a group.
+      - name: group member
+        auth: password
+        roles: [team-developer]
+        use: A user managed by the group admin.
+      - name: LDAP user
+        auth: ldap
+        roles: []
+        use: LDAP authentication. Exists in both COSMO and the LDAP server.
+      - name: LDAP only user
+        auth: "-"
+        roles: []
+        use: Exists only in the LDAP server.
+  templates:
+    - name: e2e-whoami
+      type: workspace
+      use: >-
+        A light workspace that responds with the request headers. Serves on 2 ports (8080: main, 8081).
+        Only 8080 is in the Service, because every port of the Service becomes a network rule.
+    - name: e2e-whoami-vars
+      type: workspace
+      use: Has a required variable with a default value (WS-08).
+    - name: e2e-restricted
+      type: workspace
+      use: Only for the `team-developer` role (TPL-03).
+    - name: e2e-requires-addon
+      type: workspace
+      use: Requires the `e2e-addon` addon (TPL-04).
+    - name: e2e-broken
+      type: workspace
+      use: Uses an image that does not exist, to cause warning events (WS-15).
+    - name: code-server-example
+      type: workspace
+      use: "`example/workspaces/code-server.yaml`, as a real workspace (WS-18)."
+    - name: e2e-addon
+      type: user addon
+      use: User addons (USER-08, TPL-02).
+    - name: e2e-addon-vars
+      type: user addon
+      use: Has a required variable (USER-14).
+    - name: e2e-default-addon
+      type: user addon
+      use: A default addon applied to all users (USER-12).
+  notes:
+    - title: LDAP server
+      text: >-
+        An OpenLDAP server runs in the E2E cluster, and the dashboard uses it in the search mode.
+        The admin password of the LDAP server is generated by `make up`, and is kept only in a Secret of the cluster.
+        The users of the LDAP server are added by the tests with generated passwords.
+        The cases with an install (for example `ldap-bind`) need other settings of the dashboard.
+        They run after reinstalling COSMO with those settings (for example, `make test-ldap-bind`).
+    - title: Upgrade
+      text: >-
+        The upgrade cases (UPG) install a released version of COSMO first, prepare data with it,
+        and then upgrade it to the version built from the local source.
+        They run in a cluster of their own (`make test-upgrade`), because they need a fresh install of the old version.
+
+preconditions:
+  workspace-a: >-
+    User A has a workspace of the template `e2e-whoami`, created with `cosmoctl`.
+    It is running, and its main URL (`https://main-<workspace>-<user>.cosmo-e2e.test`, port 8080) is routed.
+
+out_of_scope:
+  - "`cosmoctl` itself: covered by its Go tests."
+  - "Authorization of each API call: covered by the Go tests of the dashboard server."
+  - Browsers other than Chromium, and layouts for small screens.

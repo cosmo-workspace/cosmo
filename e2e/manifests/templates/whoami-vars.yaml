@@ -1,0 +1,76 @@
+# A whoami workspace with a required variable (WS-08).
+# The value of the variable is shown as "Name: <value>" in the response.
+apiVersion: cosmo-workspace.github.io/v1alpha1
+kind: Template
+metadata:
+  annotations:
+    workspace.cosmo-workspace.github.io/deployment: workspace
+    workspace.cosmo-workspace.github.io/service: workspace
+    workspace.cosmo-workspace.github.io/service-main-port: main
+  labels:
+    cosmo-workspace.github.io/type: workspace
+  name: e2e-whoami-vars
+spec:
+  description: whoami workspace with a variable for E2E tests
+  requiredVars:
+  - var: E2E_NAME
+    default: e2e-default-name
+  rawYaml: |
+    apiVersion: v1
+    kind: Service
+    metadata:
+      labels:
+        cosmo-workspace.github.io/instance: '{{INSTANCE}}'
+        cosmo-workspace.github.io/template: '{{TEMPLATE}}'
+      name: '{{INSTANCE}}-workspace'
+      namespace: '{{NAMESPACE}}'
+    spec:
+      ports:
+      - name: main
+        port: 8080
+        protocol: TCP
+      selector:
+        cosmo-workspace.github.io/instance: '{{INSTANCE}}'
+        cosmo-workspace.github.io/template: '{{TEMPLATE}}'
+      type: ClusterIP
+    ---
+    apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      labels:
+        cosmo-workspace.github.io/instance: '{{INSTANCE}}'
+        cosmo-workspace.github.io/template: '{{TEMPLATE}}'
+      name: '{{INSTANCE}}-workspace'
+      namespace: '{{NAMESPACE}}'
+    spec:
+      replicas: 1
+      selector:
+        matchLabels:
+          cosmo-workspace.github.io/instance: '{{INSTANCE}}'
+          cosmo-workspace.github.io/template: '{{TEMPLATE}}'
+      template:
+        metadata:
+          labels:
+            cosmo-workspace.github.io/instance: '{{INSTANCE}}'
+            cosmo-workspace.github.io/template: '{{TEMPLATE}}'
+        spec:
+          terminationGracePeriodSeconds: 1
+          containers:
+          - name: whoami
+            image: traefik/whoami:v1.12.0
+            args:
+            - --port=8080
+            - '--name={{E2E_NAME}}'
+            ports:
+            - containerPort: 8080
+              name: main
+              protocol: TCP
+            readinessProbe:
+              httpGet:
+                path: /health
+                port: 8080
+            resources:
+              requests:
+                memory: 16Mi
+              limits:
+                memory: 64Mi

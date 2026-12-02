@@ -1,0 +1,23 @@
+# A default user addon, which is applied to all users (USER-12).
+apiVersion: cosmo-workspace.github.io/v1alpha1
+kind: Template
+metadata:
+  annotations:
+    cosmo-workspace.github.io/disable-nameprefix: "true"
+    useraddon.cosmo-workspace.github.io/default: "true"
+  labels:
+    cosmo-workspace.github.io/type: useraddon
+  name: e2e-default-addon
+spec:
+  description: default user addon for E2E tests
+  rawYaml: |
+    apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      labels:
+        cosmo-workspace.github.io/instance: '{{INSTANCE}}'
+        cosmo-workspace.github.io/template: '{{TEMPLATE}}'
+      name: e2e-default-addon
+      namespace: '{{NAMESPACE}}'
+    data:
+      user: '{{USER_NAME}}'

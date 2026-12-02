@@ -1,0 +1,24 @@
+# A user addon with a required variable (USER-14).
+apiVersion: cosmo-workspace.github.io/v1alpha1
+kind: Template
+metadata:
+  annotations:
+    cosmo-workspace.github.io/disable-nameprefix: "true"
+  labels:
+    cosmo-workspace.github.io/type: useraddon
+  name: e2e-addon-vars
+spec:
+  description: user addon with a variable for E2E tests
+  requiredVars:
+  - var: E2E_VALUE
+  rawYaml: |
+    apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      labels:
+        cosmo-workspace.github.io/instance: '{{INSTANCE}}'
+        cosmo-workspace.github.io/template: '{{TEMPLATE}}'
+      name: e2e-addon-vars
+      namespace: '{{NAMESPACE}}'
+    data:
+      value: '{{E2E_VALUE}}'

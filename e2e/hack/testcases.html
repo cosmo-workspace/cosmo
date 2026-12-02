@@ -1,0 +1,398 @@
+<!doctype html>
+<!-- The template of the page of the E2E test cases. `make cases` writes reports/testcases.html with the data. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COSMO E2E test cases</title>
+<style>
+:root {
+  --bg: #f7f7f5; --panel: #ffffff; --text: #1d1d1b; --muted: #6b6b66; --line: #e2e1dc;
+  --accent: #2f5fd0; --accent-bg: #e8eefc;
+  --ok: #1f7a3d; --ok-bg: #e3f3e8; --ng: #b42318; --ng-bg: #fbe7e5; --warn: #8a5a00; --warn-bg: #fbf0d9;
+  --info: #5b3fa8; --info-bg: #eee8fb; --gray-bg: #efeeea;
+  --ui: #2f5fd0; --cluster: #8a5a00; --access: #1f7a3d;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #161615; --panel: #1f1f1d; --text: #e8e7e3; --muted: #9b9a94; --line: #34332f;
+    --accent: #8fb0ff; --accent-bg: #23304f;
+    --ok: #7fd49a; --ok-bg: #1d3325; --ng: #ff9a8f; --ng-bg: #3d211e; --warn: #f0c060; --warn-bg: #3a2f17;
+    --info: #c3b2ff; --info-bg: #2c2545; --gray-bg: #2a2a27;
+    --ui: #8fb0ff; --cluster: #f0c060; --access: #7fd49a;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.55 system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif; }
+header { background: var(--panel); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 2; }
+.wrap { max-width: 1100px; margin: 0 auto; padding: 0 16px; }
+.top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 0 8px; }
+h1 { font-size: 18px; margin: 0; margin-right: auto; }
+.meta { color: var(--muted); font-size: 12px; }
+nav { display: flex; gap: 4px; }
+button, .tab { font: inherit; color: inherit; background: var(--gray-bg); border: 1px solid transparent; border-radius: 6px; padding: 3px 10px; cursor: pointer; }
+button:hover { border-color: var(--line); }
+button[aria-pressed="true"], .tab[aria-selected="true"] { background: var(--accent-bg); color: var(--accent); border-color: var(--accent); }
+.filters { display: grid; gap: 6px; padding: 4px 0 12px; }
+.search { display: flex; gap: 8px; align-items: center; }
+.search input { flex: 1; font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; min-width: 0; }
+.group { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.group > span { color: var(--muted); font-size: 12px; width: 64px; }
+.group button { font-size: 12px; padding: 1px 8px; }
+main { padding: 16px 0 48px; }
+.count { color: var(--muted); margin: 0 0 8px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.count .spacer { margin-left: auto; }
+h2 { font-size: 15px; margin: 24px 0 8px; }
+h2 .desc { display: block; font-weight: normal; color: var(--muted); font-size: 13px; margin-top: 2px; }
+details.case { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; margin: 6px 0; }
+details.case > summary { list-style: none; cursor: pointer; padding: 8px 12px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+details.case > summary::-webkit-details-marker { display: none; }
+details.case[open] > summary { border-bottom: 1px solid var(--line); }
+.id { font-family: var(--mono); font-size: 12px; color: var(--muted); min-width: 64px; }
+.title { font-weight: 600; flex: 1 1 280px; }
+.badges { display: flex; gap: 4px; flex-wrap: wrap; }
+.badge { font-size: 11px; border-radius: 4px; padding: 0 6px; background: var(--gray-bg); color: var(--muted); white-space: nowrap; }
+.b-P1 { background: var(--ng-bg); color: var(--ng); }
+.b-P2 { background: var(--warn-bg); color: var(--warn); }
+.b-done, .b-passed { background: var(--ok-bg); color: var(--ok); }
+.b-known-issue, .b-expected-failure { background: var(--info-bg); color: var(--info); }
+.b-vitest { background: var(--accent-bg); color: var(--accent); }
+.b-failed { background: var(--ng-bg); color: var(--ng); }
+.b-flaky { background: var(--warn-bg); color: var(--warn); }
+.kind { font-size: 11px; font-family: var(--mono); border: 1px solid currentColor; border-radius: 4px; padding: 0 5px; white-space: nowrap; }
+.k-ui { color: var(--ui); } .k-cluster { color: var(--cluster); } .k-access { color: var(--access); }
+.body { padding: 10px 14px 14px; display: grid; gap: 10px; }
+.label { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin-bottom: 2px; }
+ul.pre { margin: 0; padding-left: 18px; }
+ol.steps { margin: 0; padding-left: 22px; }
+ol.steps > li { margin: 4px 0 8px; }
+ul.expect { list-style: none; margin: 4px 0 0; padding: 0; }
+ul.expect li { display: flex; gap: 8px; align-items: baseline; margin: 2px 0; }
+ul.expect .kind { min-width: 56px; text-align: center; }
+.mark { font-size: 12px; width: 14px; display: inline-block; text-align: center; }
+.m-ok { color: var(--ok); } .m-ng { color: var(--ng); } .m-none { color: var(--muted); }
+.dur { color: var(--muted); font-size: 12px; margin-left: 6px; }
+.issue { background: var(--info-bg); border-radius: 6px; padding: 6px 10px; }
+.note { color: var(--muted); }
+.ref { font-family: var(--mono); font-size: 12px; background: var(--gray-bg); border-radius: 4px; padding: 0 4px; margin-right: 4px; }
+code { font-family: var(--mono); font-size: 12.5px; background: var(--gray-bg); border-radius: 4px; padding: 0 3px; }
+pre { font-family: var(--mono); font-size: 12px; background: var(--gray-bg); border-radius: 6px; padding: 8px; overflow-x: auto; margin: 4px 0 0; white-space: pre-wrap; }
+.test { font-family: var(--mono); font-size: 12px; color: var(--muted); word-break: break-all; }
+.stale { color: var(--warn); font-size: 12px; }
+.empty { color: var(--muted); padding: 24px 0; text-align: center; }
+.doc section { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 4px 16px 12px; margin: 12px 0; }
+.doc h3 { font-size: 14px; margin: 12px 0 6px; }
+.doc ul { padding-left: 18px; margin: 4px 0; }
+.doc table { border-collapse: collapse; width: 100%; font-size: 13px; display: block; overflow-x: auto; }
+.doc th, .doc td { text-align: left; border-bottom: 1px solid var(--line); padding: 4px 8px; vertical-align: top; }
+.doc th { color: var(--muted); font-weight: normal; font-size: 12px; }
+dl.defs { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 4px 0; }
+dl.defs dt { font-family: var(--mono); font-size: 12px; }
+dl.defs dd { margin: 0; }
+@media (max-width: 600px) { .group > span { width: 100%; } dl.defs { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <h1 id="title"></h1>
+      <span class="meta" id="meta"></span>
+      <nav role="tablist">
+        <button class="tab" role="tab" data-tab="cases" data-i18n="cases">Cases</button>
+        <button class="tab" role="tab" data-tab="doc" data-i18n="rules">Rules and environment</button>
+      </nav>
+      <nav id="langs"></nav>
+    </div>
+    <div class="filters" id="filters">
+      <div class="search">
+        <input id="q" type="search" placeholder="Search" aria-label="Search">
+        <button id="clear" data-i18n="clear">Clear</button>
+      </div>
+      <div class="group" id="f-area"></div>
+      <div class="group" id="f-priority"></div>
+      <div class="group" id="f-status"></div>
+      <div class="group" id="f-check"></div>
+      <div class="group" id="f-result"></div>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <div id="cases"></div>
+  <div id="doc" class="doc" hidden></div>
+</main>
+<script>
+const DATA = /*DATA*/null;
+
+const UI = {
+  en: {
+    cases: "Cases", rules: "Rules and environment", clear: "Clear", search: "Search ID, title, steps, ...",
+    area: "Area", priority: "Priority", status: "Status", check: "Checks", result: "Result",
+    uiOnly: "ui only", notRun: "not run", notReached: "not reached", shown: (n, m) => `${n} of ${m} cases`,
+    expandAll: "Expand all", collapseAll: "Collapse all", preconditions: "Preconditions", steps: "Steps",
+    knownIssue: "Known issue", notes: "Notes", test: "Test", lastResult: "Last result", install: "install",
+    none: "No cases match.", stale: "The translation is old or missing. The English text is shown.",
+    generated: "Generated", conventions: "Conventions", policy: "Policy", priorities: "Priorities",
+    statuses: "Statuses", checks: "Checks", environment: "Environment", users: "Users", templates: "Templates",
+    namedPre: "Named preconditions", outOfScope: "Out of scope", retries: "retries",
+    th: { name: "Name", auth: "Auth", roles: "Roles", use: "Used for", type: "Type" },
+  },
+  ja: {
+    cases: "ケース", rules: "決まりと環境", clear: "クリア", search: "ID、名前、手順などで検索",
+    area: "領域", priority: "優先度", status: "状態", check: "確かめ方", result: "結果",
+    uiOnly: "ui だけ", notRun: "未実行", notReached: "到達せず", shown: (n, m) => `${m} 件中 ${n} 件`,
+    expandAll: "すべて開く", collapseAll: "すべて閉じる", preconditions: "前提", steps: "手順",
+    knownIssue: "既知の問題", notes: "メモ", test: "テスト", lastResult: "最後の結果", install: "インストール",
+    none: "該当するケースはありません。", stale: "訳が古いか、ありません。英語を表示しています。",
+    generated: "生成", conventions: "書き方", policy: "方針", priorities: "優先度",
+    statuses: "状態", checks: "確かめ方", environment: "環境", users: "利用者", templates: "テンプレート",
+    namedPre: "名前の付いた前提", outOfScope: "対象外", retries: "リトライ",
+    th: { name: "名前", auth: "認証", roles: "ロール", use: "用途", type: "種類" },
+  },
+};
+const OUTCOMES = ["passed", "expected-failure", "failed", "flaky", "not-run"];
+const OUTCOME_LABEL = { en: { "expected-failure": "expected failure", "not-run": "not run" }, ja: { passed: "成功", "expected-failure": "想定どおりの失敗", failed: "失敗", flaky: "不安定", "not-run": "未実行" } };
+
+const state = { q: "", tab: "cases", lang: "en", area: new Set(), priority: new Set(), status: new Set(), check: new Set(), result: new Set() };
+const $ = (id) => document.getElementById(id);
+const t = () => UI[state.lang];
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+/** the inline markup of the texts: `code` and **bold**. The line breaks of YAML between Japanese text are removed. */
+const md = (s) => esc(String(s ?? "").replace(/([\u3000-\u30ff\u4e00-\u9fff\uff00-\uffef])\s+(?=[\u3000-\u30ff\u4e00-\u9fff\uff00-\uffef])/g, "$1")).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+const NAME = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
+const tr = () => (state.lang === "en" ? undefined : DATA.translations[state.lang]);
+/** the common part in the language: the translation over the English */
+function common() {
+  const c = tr()?.common;
+  return c ? merge(DATA.common, c) : DATA.common;
+}
+function merge(base, over) {
+  if (Array.isArray(base)) return base.map((v, i) => (over?.[i] === undefined ? v : merge(v, over[i])));
+  if (base && typeof base === "object") {
+    const r = {};
+    for (const k of Object.keys(base)) r[k] = over?.[k] === undefined ? base[k] : merge(base[k], over[k]);
+    return r;
+  }
+  return over ?? base;
+}
+/** the case in the language. The kinds of the checks are taken from the English. */
+function localCase(c) {
+  const x = tr()?.cases?.[c.id];
+  if (!x) return { ...c, stale: !!tr() };
+  return {
+    ...c,
+    title: x.title ?? c.title,
+    preconditions: (c.preconditions ?? []).map((p, i) => (NAME.test(p) ? p : x.preconditions?.[i] ?? p)),
+    steps: c.steps.map((s, i) => ({
+      do: x.steps?.[i]?.do ?? s.do,
+      expect: (s.expect ?? []).map((e, j) => {
+        const k = kindOf(e);
+        return { ...e, [k]: x.steps?.[i]?.expect?.[j] ?? e[k] };
+      }),
+    })),
+    known_issue: x.known_issue ?? c.known_issue,
+    notes: x.notes ?? c.notes,
+    stale: tr().stale.includes(c.id),
+  };
+}
+const KINDS = ["ui", "cluster", "access"];
+const kindOf = (e) => Object.keys(e).find((k) => KINDS.includes(k));
+const kinds = (c) => [...new Set(c.steps.flatMap((s) => (s.expect ?? []).map(kindOf)))];
+const outcome = (c) => c.result?.outcome ?? "not-run";
+const outcomeLabel = (o) => OUTCOME_LABEL[state.lang]?.[o] ?? OUTCOME_LABEL.en[o] ?? o;
+const allCases = () => DATA.areas.flatMap((a) => a.cases.map((c) => ({ ...c, area: a.area })));
+function searchText(c) {
+  const l = localCase(c);
+  const texts = (x) => [x.id, x.title, ...(x.preconditions ?? []), ...x.steps.flatMap((s) => [s.do, ...(s.expect ?? []).map((e) => e[kindOf(e)])]), x.known_issue, x.notes, x.test?.title];
+  return [...texts(c), ...texts(l)].join("\n").toLowerCase();
+}
+function matches(c) {
+  if (state.area.size && !state.area.has(c.area)) return false;
+  if (state.priority.size && !state.priority.has(c.priority)) return false;
+  if (state.status.size && !state.status.has(c.status)) return false;
+  if (state.result.size && !state.result.has(outcome(c))) return false;
+  if (state.check.size) {
+    const k = kinds(c);
+    const ok = [...state.check].some((x) => (x === "ui-only" ? k.length === 1 && k[0] === "ui" : k.includes(x)));
+    if (!ok) return false;
+  }
+  const words = state.q.toLowerCase().split(/\s+/).filter(Boolean);
+  if (words.length) {
+    const s = searchText(c);
+    if (!words.every((w) => s.includes(w))) return false;
+  }
+  return true;
+}
+
+//--------------------------------------------------
+// render
+//--------------------------------------------------
+function chips(id, key, values, label) {
+  const el = $(id);
+  el.innerHTML = `<span>${esc(t()[key])}</span>` + values.map(([v, text]) =>
+    `<button data-key="${key}" data-value="${esc(v)}" aria-pressed="${state[key].has(v)}">${esc(text)}</button>`).join("");
+}
+function renderFilters() {
+  const all = allCases();
+  const n = (f) => all.filter(f).length;
+  chips("f-area", "area", DATA.areas.map((a) => [a.area, `${a.area} (${a.cases.length})`]));
+  chips("f-priority", "priority", ["P1", "P2", "P3"].map((p) => [p, `${p} (${n((c) => c.priority === p)})`]));
+  chips("f-status", "status", Object.keys(DATA.common.statuses).map((s) => [s, `${s} (${n((c) => c.status === s)})`]));
+  chips("f-check", "check", [...["ui", "cluster", "access"].map((k) => [k, `${k} (${n((c) => kinds(c).includes(k))})`]),
+    ["ui-only", `${t().uiOnly} (${n((c) => kinds(c).join() === "ui")})`]]);
+  chips("f-result", "result", OUTCOMES.map((o) => [o, `${outcomeLabel(o)} (${n((c) => outcome(c) === o)})`]));
+  $("q").placeholder = t().search;
+}
+/** the result of a check: passed, failed, or not reached (the test stopped before it) */
+function mark(c) {
+  if (!c) return `<span class="mark m-none" title="${esc(t().notReached)}">–</span>`;
+  return c.failed ? `<span class="mark m-ng" title="failed">✗</span>` : `<span class="mark m-ok" title="passed">✓</span>`;
+}
+function badge(cls, text) { return `<span class="badge b-${esc(cls)}">${esc(text)}</span>`; }
+function renderCase(c0) {
+  const c = localCase(c0);
+  const pre = common().preconditions ?? {};
+  const r = c.result;
+  const o = outcome(c);
+  const when = r ? new Date(r.startTime).toLocaleString(state.lang === "ja" ? "ja-JP" : "en-US") : "";
+  return `<details class="case" id="${esc(c.id)}">
+  <summary>
+    <span class="id">${esc(c.id)}</span>
+    <span class="title">${md(c.title)}</span>
+    <span class="badges">
+      ${badge(c.priority, c.priority)}${badge(c.status, c.status)}${c.install ? badge("install", c.install) : ""}
+      ${badge(o, outcomeLabel(o))}
+      ${kinds(c).map((k) => `<span class="kind k-${k}">${k}</span>`).join("")}
+    </span>
+  </summary>
+  <div class="body">
+    ${c.stale ? `<div class="stale">${esc(t().stale)}</div>` : ""}
+    ${c.preconditions?.length ? `<div><div class="label">${esc(t().preconditions)}</div><ul class="pre">${c.preconditions.map((p) =>
+      NAME.test(p) ? `<li><span class="ref">${esc(p)}</span>${md(pre[p])}</li>` : `<li>${md(p)}</li>`).join("")}</ul></div>` : ""}
+    <div><div class="label">${esc(t().steps)}</div><ol class="steps">${c.steps.map((s, i) => {
+      const rs = r?.steps?.find((x) => x.name === String(i + 1));
+      return `<li>${md(s.do)}${rs ? `<span class="dur">${(rs.duration / 1000).toFixed(1)}s</span>` : ""}${s.expect?.length ? `<ul class="expect">${s.expect.map((e, j) => {
+        const k = kindOf(e);
+        return `<li>${r?.steps ? mark(rs?.checks?.[j]) : ""}<span class="kind k-${k}">${k}</span><span>${md(e[k])}${e.known_issue ? ` ${badge("known-issue", t().knownIssue)}` : ""}</span></li>`;
+      }).join("")}</ul>` : ""}</li>`;
+    }).join("")}</ol></div>
+    ${c.known_issue ? `<div class="issue"><div class="label">${esc(t().knownIssue)}</div>${md(c.known_issue)}</div>` : ""}
+    ${c.notes ? `<div><div class="label">${esc(t().notes)}</div><div class="note">${md(c.notes)}</div></div>` : ""}
+    ${c.test ? `<div><div class="label">${esc(t().test)}</div><div class="test">${esc(c.test.file)}${c.test.line ? `:${c.test.line}` : ""}${c.test.project ? ` [${esc(c.test.project)}]` : ""} — ${esc(c.test.title)}</div></div>` : ""}
+    ${r ? `<div><div class="label">${esc(t().lastResult)}</div>${badge(o, outcomeLabel(o))} ${esc(when)} · ${(r.duration / 1000).toFixed(1)}s${r.retries ? ` · ${r.retries} ${esc(t().retries)}` : ""}${r.install !== "default" ? ` · ${esc(r.install)}` : ""}${r.error && o !== "expected-failure" ? `<pre>${esc(r.error)}</pre>` : ""}</div>` : ""}
+  </div>
+</details>`;
+}
+function renderCases() {
+  const all = allCases();
+  const shown = all.filter(matches);
+  const open = new Set([...document.querySelectorAll("details.case[open]")].map((d) => d.id));
+  let html = `<p class="count"><span>${esc(t().shown(shown.length, all.length))}</span><span class="spacer"></span>
+    <button id="expand">${esc(t().expandAll)}</button><button id="collapse">${esc(t().collapseAll)}</button></p>`;
+  for (const a of DATA.areas) {
+    const cs = shown.filter((c) => c.area === a.area);
+    if (!cs.length) continue;
+    const ta = tr()?.areas?.[a.area];
+    html += `<h2>${esc(a.area)} · ${md(ta?.title ?? a.title)}${a.description ? `<span class="desc">${md(ta?.description ?? a.description)}</span>` : ""}</h2>`;
+    html += cs.map(renderCase).join("");
+  }
+  if (!shown.length) html += `<p class="empty">${esc(t().none)}</p>`;
+  $("cases").innerHTML = html;
+  for (const id of open) document.getElementById(id)?.setAttribute("open", "");
+  $("expand").onclick = () => document.querySelectorAll("details.case").forEach((d) => (d.open = true));
+  $("collapse").onclick = () => document.querySelectorAll("details.case").forEach((d) => (d.open = false));
+}
+function renderDoc() {
+  const c = common();
+  const env = c.environment ?? {};
+  const list = (xs) => `<ul>${(xs ?? []).map((x) => `<li>${md(x)}</li>`).join("")}</ul>`;
+  const defs = (o) => `<dl class="defs">${Object.entries(o ?? {}).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${md(v)}</dd>`).join("")}</dl>`;
+  const th = t().th;
+  $("doc").innerHTML = `
+  ${tr()?.stale.includes("common") ? `<p class="stale">${esc(t().stale)}</p>` : ""}
+  <section><h3>${esc(t().policy)}</h3>${list(c.policy)}</section>
+  <section><h3>${esc(t().checks)}</h3>${defs(c.checks)}<h3>${esc(t().priorities)}</h3>${defs(c.priorities)}<h3>${esc(t().statuses)}</h3>${defs(c.statuses)}</section>
+  <section><h3>${esc(t().conventions)}</h3>${list(c.conventions)}</section>
+  <section><h3>${esc(t().environment)}</h3><p>${md(env.summary)}</p>
+    <h3>${esc(t().users)}</h3><p>${md(env.users?.description)}</p>
+    <table><tr><th>${th.name}</th><th>${th.auth}</th><th>${th.roles}</th><th>${th.use}</th></tr>${(env.users?.items ?? []).map((u) =>
+      `<tr><td>${esc(u.name)}</td><td>${esc(u.auth)}</td><td>${u.roles.map((r) => `<code>${esc(r)}</code>`).join(" ")}</td><td>${md(u.use)}</td></tr>`).join("")}</table>
+    <h3>${esc(t().templates)}</h3>
+    <table><tr><th>${th.name}</th><th>${th.type}</th><th>${th.use}</th></tr>${(env.templates ?? []).map((x) =>
+      `<tr><td><code>${esc(x.name)}</code></td><td>${esc(x.type)}</td><td>${md(x.use)}</td></tr>`).join("")}</table>
+    ${(env.notes ?? []).map((n) => `<h3>${md(n.title)}</h3><p>${md(n.text)}</p>`).join("")}
+  </section>
+  <section><h3>${esc(t().namedPre)}</h3>${defs(c.preconditions)}</section>
+  <section><h3>${esc(t().outOfScope)}</h3>${list(c.out_of_scope)}</section>`;
+}
+function render() {
+  document.documentElement.lang = state.lang;
+  $("title").textContent = state.lang === "ja" ? "COSMO E2E テストケース" : "COSMO E2E test cases";
+  $("meta").textContent = `${t().generated} ${new Date(DATA.generated).toLocaleString(state.lang === "ja" ? "ja-JP" : "en-US")}`;
+  document.querySelectorAll("[data-i18n]").forEach((el) => (el.textContent = t()[el.dataset.i18n]));
+  document.querySelectorAll(".tab").forEach((el) => el.setAttribute("aria-selected", el.dataset.tab === state.tab));
+  $("langs").innerHTML = ["en", ...Object.keys(DATA.translations)].length > 1
+    ? ["en", ...Object.keys(DATA.translations)].map((l) => `<button data-lang="${l}" aria-pressed="${state.lang === l}">${l.toUpperCase()}</button>`).join("")
+    : "";
+  $("filters").hidden = state.tab !== "cases";
+  $("cases").hidden = state.tab !== "cases";
+  $("doc").hidden = state.tab !== "doc";
+  renderFilters();
+  if (state.tab === "cases") renderCases(); else renderDoc();
+  saveHash();
+}
+
+//--------------------------------------------------
+// state in the URL, to share a view
+//--------------------------------------------------
+const SETS = ["area", "priority", "status", "check", "result"];
+function saveHash() {
+  const p = new URLSearchParams();
+  if (state.q) p.set("q", state.q);
+  if (state.tab !== "cases") p.set("tab", state.tab);
+  if (state.lang !== "en") p.set("lang", state.lang);
+  for (const k of SETS) if (state[k].size) p.set(k, [...state[k]].join(","));
+  history.replaceState(null, "", p.toString() ? `#${p}` : location.pathname);
+}
+function loadHash() {
+  const p = new URLSearchParams(location.hash.slice(1));
+  state.q = p.get("q") ?? "";
+  state.tab = p.get("tab") === "doc" ? "doc" : "cases";
+  const lang = p.get("lang");
+  state.lang = lang && DATA.translations[lang] ? lang : "en";
+  for (const k of SETS) state[k] = new Set((p.get(k) ?? "").split(",").filter(Boolean));
+  $("q").value = state.q;
+}
+
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.dataset.key) {
+    const s = state[b.dataset.key];
+    s.has(b.dataset.value) ? s.delete(b.dataset.value) : s.add(b.dataset.value);
+    render();
+  } else if (b.dataset.tab) {
+    state.tab = b.dataset.tab;
+    render();
+  } else if (b.dataset.lang) {
+    state.lang = b.dataset.lang;
+    render();
+  } else if (b.id === "clear") {
+    state.q = "";
+    $("q").value = "";
+    for (const k of SETS) state[k].clear();
+    render();
+  }
+});
+let timer;
+$("q").addEventListener("input", () => {
+  clearTimeout(timer);
+  timer = setTimeout(() => { state.q = $("q").value.trim(); renderFilters(); renderCases(); saveHash(); }, 120);
+});
+loadHash();
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,114 @@
+# An OpenLDAP server for local-run-test, from the image of hack/openldap (slapd of Alpine).
+# `make install-openldap` builds the image and pushes it to the registry of the cluster.
+#
+# - LDAP on 389 and LDAPS on 636 (open-ldap.cosmo-system.svc), also on the nodes as 30389 and 30636,
+#   which the cluster forwards from localhost:389 and localhost:636.
+# - the certificate: manifests/openldap.cert.yaml
+# - the admin: cn=admin,dc=cosmows,dc=dev
+# - the users: cn=ldapuser1,ou=users,dc=cosmows,dc=dev, cn=ldapuser2,ou=users,dc=cosmows,dc=dev
+# The passwords are fixed for local development.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: open-ldap-admin
+  namespace: cosmo-system
+stringData:
+  password: vvvvvvvv
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: open-ldap-ldif
+  namespace: cosmo-system
+stringData:
+  base.ldif: |
+    dn: dc=cosmows,dc=dev
+    objectClass: dcObject
+    objectClass: organization
+    dc: cosmows
+    o: cosmows
+
+    dn: ou=users,dc=cosmows,dc=dev
+    objectClass: organizationalUnit
+    ou: users
+
+    dn: cn=ldapuser1,ou=users,dc=cosmows,dc=dev
+    objectClass: inetOrgPerson
+    cn: ldapuser1
+    sn: ldapuser1
+    uid: ldapuser1
+    userPassword: xxxxxxxx
+
+    dn: cn=ldapuser2,ou=users,dc=cosmows,dc=dev
+    objectClass: inetOrgPerson
+    cn: ldapuser2
+    sn: ldapuser2
+    uid: ldapuser2
+    userPassword: xxxxxxxx
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: open-ldap
+  namespace: cosmo-system
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: open-ldap
+  template:
+    metadata:
+      labels:
+        app: open-ldap
+    spec:
+      containers:
+      - name: openldap
+        image: cosmo.io:5000/cosmo-openldap:local
+        imagePullPolicy: Always
+        env:
+        - name: LDAP_ROOT
+          value: dc=cosmows,dc=dev
+        - name: LDAP_ADMIN_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: open-ldap-admin
+              key: password
+        ports:
+        - containerPort: 1389
+          name: ldap
+        - containerPort: 1636
+          name: ldaps
+        readinessProbe:
+          tcpSocket:
+            port: 1389
+        volumeMounts:
+        - name: ldif
+          mountPath: /ldifs
+        - name: certs
+          mountPath: /certs
+      volumes:
+      - name: ldif
+        secret:
+          secretName: open-ldap-ldif
+      - name: certs
+        secret:
+          secretName: openldap-cert
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: open-ldap
+  namespace: cosmo-system
+spec:
+  type: NodePort
+  selector:
+    app: open-ldap
+  ports:
+  - name: ldap
+    port: 389
+    targetPort: ldap
+    nodePort: 30389
+  - name: ldaps
+    port: 636
+    targetPort: ldaps
+    nodePort: 30636
