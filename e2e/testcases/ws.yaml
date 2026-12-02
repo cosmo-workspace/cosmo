@@ -279,7 +279,7 @@ cases:
   - id: WS-19
     title: Search workspaces with a character of regular expressions
     priority: P3
-    status: known-issue
+    status: vitest
     preconditions:
       - The workspace page is opened, with the workspaces `alpha` and `beta` of the user. The calls to the server are replaced with mocks.
     steps:
@@ -290,7 +290,3 @@ cases:
         expect:
           - ui: >-
               The page is not broken: the search box has `(`, and "No Workspaces found." is shown.
-            known_issue: true
-    known_issue: >-
-      The search text is used as a regular expression (`new RegExp(search)`), so `(` makes the page
-      show the error ("Something went wrong..."). The test is a vitest test marked with `it.fails`.

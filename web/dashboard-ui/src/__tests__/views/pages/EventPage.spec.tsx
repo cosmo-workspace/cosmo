@@ -85,30 +85,25 @@ describe("EventPage", () => {
     cleanup();
   });
 
-  // Known issue: the search text is used as a regular expression
-  // (new RegExp(search)), and "(" throws SyntaxError.
-  it.fails(
-    "EVT-05 search events with a character of regular expressions",
-    async () => {
-      const user = userEvent.setup();
-      mockServer([
-        new Event({ id: "event1", note: "Back-off pulling image (retry)" }),
-        new Event({ id: "event2", note: "Started container" }),
-      ]);
-      renderPage();
-      expect(await screen.findByText("event2")).toBeInTheDocument();
+  it("EVT-05 search events with a character of regular expressions", async () => {
+    const user = userEvent.setup();
+    mockServer([
+      new Event({ id: "event1", note: "Back-off pulling image (retry)" }),
+      new Event({ id: "event2", note: "Started container" }),
+    ]);
+    renderPage();
+    expect(await screen.findByText("event2")).toBeInTheDocument();
 
-      await step("1", async () => {
-        await user.type(screen.getByPlaceholderText("Search"), "{(}");
-        await check.ui(() => {
-          expect(
-            screen.queryByText("Something went wrong...")
-          ).not.toBeInTheDocument();
-          expect(screen.getByPlaceholderText("Search")).toHaveValue("(");
-        });
-        // the text is searched as it is
-        await check.ui(() => expect(shownEvents()).toEqual(["event1"]));
+    await step("1", async () => {
+      await user.type(screen.getByPlaceholderText("Search"), "{(}");
+      await check.ui(() => {
+        expect(
+          screen.queryByText("Something went wrong...")
+        ).not.toBeInTheDocument();
+        expect(screen.getByPlaceholderText("Search")).toHaveValue("(");
       });
-    }
-  );
+      // the text is searched as it is
+      await check.ui(() => expect(shownEvents()).toEqual(["event1"]));
+    });
+  });
 });

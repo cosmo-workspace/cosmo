@@ -260,7 +260,7 @@ cases:
   - id: USER-16
     title: Search users with a character of regular expressions
     priority: P3
-    status: known-issue
+    status: vitest
     preconditions:
       - The users page of admin, with the user `alice`. The calls to the server are replaced with mocks.
     steps:
@@ -271,7 +271,3 @@ cases:
         expect:
           - ui: >-
               The page is not broken (no "Something went wrong..."), the search box has `(`, and no users are shown.
-            known_issue: true
-    known_issue: >-
-      The search text is used as a regular expression (`new RegExp(search)`), so `(` throws an error,
-      and the page shows "Something went wrong...". The test is a vitest test marked with `it.fails()`.

@@ -47,6 +47,7 @@ import {
 } from "@mui/x-data-grid";
 import React, { useEffect } from "react";
 import { useLogin } from "../../components/LoginProvider";
+import { toSearchRegExp } from "../../components/searchRegExp";
 import {
   DeletePolicy,
   User,
@@ -517,7 +518,7 @@ const UserList: React.VFC = () => {
   const [isLoading, setIsLoading] = React.useState(false);
   const [showFilter, setShowFilter] = React.useState<boolean>(false);
 
-  const searchRegExp = new RegExp(search, "i");
+  const searchRegExp = toSearchRegExp(search);
 
   useEffect(applyAdminRoleFilter, []);
 

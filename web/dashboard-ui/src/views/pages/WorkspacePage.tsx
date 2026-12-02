@@ -63,6 +63,7 @@ import copy from "copy-to-clipboard";
 import { useSnackbar } from "notistack";
 import React, { useRef, useState } from "react";
 import { useLogin } from "../../components/LoginProvider";
+import { toSearchRegExp } from "../../components/searchRegExp";
 import { Event } from "../../proto/gen/dashboard/v1alpha1/event_pb";
 import { DeletePolicy, User } from "../../proto/gen/dashboard/v1alpha1/user_pb";
 import { EventsDataGrid } from "../atoms/EventsDataGrid";
@@ -696,7 +697,7 @@ const WorkspaceList: React.VFC = () => {
   const isUpSM = useMediaQuery(theme.breakpoints.up("sm"), { noSsr: true });
 
   const isPolling = checkIsPolling();
-  const searchRegExp = new RegExp(search, "i");
+  const searchRegExp = toSearchRegExp(search);
 
   return (
     <>
