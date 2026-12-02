@@ -4,12 +4,18 @@ import userEvent from "@testing-library/user-event";
 import { SnackbarProvider } from "notistack";
 import React from "react";
 import { ErrorBoundary } from "react-error-boundary";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter } from "react-router";
 import { MockedFunction, afterEach, describe, expect, it, vi } from "vitest";
 import { LoginProvider } from "../../../components/LoginProvider";
 import { ProgressProvider } from "../../../components/ProgressProvider";
-import { Event } from "../../../proto/gen/dashboard/v1alpha1/event_pb";
-import { User } from "../../../proto/gen/dashboard/v1alpha1/user_pb";
+import {
+  Event,
+  EventSchema,
+} from "../../../proto/gen/dashboard/v1alpha1/event_pb";
+import {
+  User,
+  UserSchema,
+} from "../../../proto/gen/dashboard/v1alpha1/user_pb";
 import {
   useAuthService,
   useStreamService,
@@ -17,6 +23,7 @@ import {
 } from "../../../services/DashboardServices";
 import { EventPage } from "../../../views/pages/EventPage";
 import { check, step } from "../../testcase";
+import { create } from "@bufbuild/protobuf";
 
 //--------------------------------------------------
 // mock definition
@@ -42,7 +49,7 @@ vi.mock("@mui/x-data-grid", async (importOriginal) => ({
 
 /** the dashboard server, where the user "tom" has signed in and has the events */
 const mockServer = (events: Event[]) => {
-  const tom = new User({ name: "tom" });
+  const tom = create(UserSchema, { name: "tom" });
   (useAuthService as MockedFunction<typeof useAuthService>).mockReturnValue({
     verify: vi.fn().mockResolvedValue({ userName: "tom" }),
   } as any);
@@ -88,8 +95,11 @@ describe("EventPage", () => {
   it("EVT-05 search events with a character of regular expressions", async () => {
     const user = userEvent.setup();
     mockServer([
-      new Event({ id: "event1", note: "Back-off pulling image (retry)" }),
-      new Event({ id: "event2", note: "Started container" }),
+      create(EventSchema, {
+        id: "event1",
+        note: "Back-off pulling image (retry)",
+      }),
+      create(EventSchema, { id: "event2", note: "Started container" }),
     ]);
     renderPage();
     expect(await screen.findByText("event2")).toBeInTheDocument();

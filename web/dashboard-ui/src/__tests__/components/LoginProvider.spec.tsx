@@ -1,4 +1,4 @@
-import { Timestamp } from "@bufbuild/protobuf";
+import { create } from "@bufbuild/protobuf";
 import { cleanup, renderHook, waitFor } from "@testing-library/react";
 import { useSnackbar } from "notistack";
 import React from "react";
@@ -16,18 +16,23 @@ import { LoginProvider, useLogin } from "../../components/LoginProvider";
 import { useProgress } from "../../components/ProgressProvider";
 import {
   LoginResponse,
+  LoginResponseSchema,
   VerifyResponse,
+  VerifyResponseSchema,
 } from "../../proto/gen/dashboard/v1alpha1/auth_service_pb";
-import { User } from "../../proto/gen/dashboard/v1alpha1/user_pb";
+import { User, UserSchema } from "../../proto/gen/dashboard/v1alpha1/user_pb";
 import {
   GetUserResponse,
+  GetUserResponseSchema,
   UpdateUserPasswordResponse,
+  UpdateUserPasswordResponseSchema,
 } from "../../proto/gen/dashboard/v1alpha1/user_service_pb";
 import {
   useAuthService,
   useStreamService,
   useUserService,
 } from "../../services/DashboardServices";
+import { timestampFromDate } from "@bufbuild/protobuf/wkt";
 
 //--------------------------------------------------
 // mock definition
@@ -36,7 +41,7 @@ import {
 vi.mock("notistack");
 vi.mock("../../services/DashboardServices");
 vi.mock("../../components/ProgressProvider");
-vi.mock("react-router-dom", () => ({
+vi.mock("react-router", () => ({
   //useHistory: vi.fn(),
 }));
 
@@ -121,15 +126,15 @@ describe("LoginProvider", () => {
   describe("verify", () => {
     it("✅ ok", async () => {
       authMock.verify.mockResolvedValueOnce(
-        new VerifyResponse({
+        create(VerifyResponseSchema, {
           userName: "user1",
-          expireAt: Timestamp.fromDate(new Date("2022/11/4")),
+          expireAt: timestampFromDate(new Date("2022/11/4")),
           requirePasswordUpdate: false,
         })
       );
       userMock.getUser.mockResolvedValue(
-        new GetUserResponse({
-          user: new User({
+        create(GetUserResponseSchema, {
+          user: create(UserSchema, {
             name: "user1",
             roles: ["CosmoAdmin"],
             displayName: "user1 name",
@@ -143,9 +148,9 @@ describe("LoginProvider", () => {
 
     it("❌ ng / id is undefined", async () => {
       authMock.verify.mockResolvedValueOnce(
-        new VerifyResponse({
+        create(VerifyResponseSchema, {
           userName: undefined as any,
-          expireAt: Timestamp.fromDate(new Date("2022/11/4")),
+          expireAt: timestampFromDate(new Date("2022/11/4")),
           requirePasswordUpdate: false,
         })
       );
@@ -162,9 +167,9 @@ describe("LoginProvider", () => {
 
     it("❌ getUser error", async () => {
       authMock.verify.mockResolvedValueOnce(
-        new VerifyResponse({
+        create(VerifyResponseSchema, {
           userName: "user1",
-          expireAt: Timestamp.fromDate(new Date("2022/11/4")),
+          expireAt: timestampFromDate(new Date("2022/11/4")),
           requirePasswordUpdate: false,
         })
       );
@@ -179,15 +184,15 @@ describe("LoginProvider", () => {
   describe("login", () => {
     it("✅ ok", async () => {
       authMock.login.mockResolvedValue(
-        new LoginResponse({
+        create(LoginResponseSchema, {
           userName: "user1",
-          expireAt: Timestamp.fromDate(new Date("2022/11/4")),
+          expireAt: timestampFromDate(new Date("2022/11/4")),
           requirePasswordUpdate: true,
         })
       );
       userMock.getUser.mockResolvedValue(
-        new GetUserResponse({
-          user: new User({
+        create(GetUserResponseSchema, {
+          user: create(UserSchema, {
             name: "user1",
             roles: ["CosmoAdmin"],
             displayName: "user1 name",
@@ -208,14 +213,14 @@ describe("LoginProvider", () => {
 
     it("❌ ng", async () => {
       authMock.login.mockResolvedValue(
-        new LoginResponse({
+        create(LoginResponseSchema, {
           userName: "user1",
-          expireAt: Timestamp.fromDate(new Date("2022/11/4")),
+          expireAt: timestampFromDate(new Date("2022/11/4")),
           requirePasswordUpdate: true,
         })
       );
       userMock.getUser.mockResolvedValue(
-        new GetUserResponse({
+        create(GetUserResponseSchema, {
           user: {
             name: "user1",
             roles: ["CosmoAdmin"],
@@ -240,9 +245,9 @@ describe("LoginProvider", () => {
       const { result } = await renderUseLogin();
 
       authMock.login.mockResolvedValue(
-        new LoginResponse({
+        create(LoginResponseSchema, {
           userName: "user1",
-          expireAt: Timestamp.fromDate(new Date("2022/11/4")),
+          expireAt: timestampFromDate(new Date("2022/11/4")),
           requirePasswordUpdate: true,
         })
       );
@@ -272,14 +277,14 @@ describe("LoginProvider", () => {
     describe("logined", () => {
       beforeEach(async () => {
         authMock.verify.mockResolvedValueOnce(
-          new VerifyResponse({
+          create(VerifyResponseSchema, {
             userName: "user1",
-            expireAt: Timestamp.fromDate(new Date("2022/11/4")),
+            expireAt: timestampFromDate(new Date("2022/11/4")),
             requirePasswordUpdate: false,
           })
         );
         userMock.getUser.mockResolvedValue(
-          new GetUserResponse({
+          create(GetUserResponseSchema, {
             user: {
               name: "user1",
               roles: ["CosmoAdmin"],
@@ -304,14 +309,14 @@ describe("LoginProvider", () => {
   describe("logout", () => {
     beforeEach(async () => {
       authMock.verify.mockResolvedValueOnce(
-        new VerifyResponse({
+        create(VerifyResponseSchema, {
           userName: "user1",
-          expireAt: Timestamp.fromDate(new Date("2022/11/4")),
+          expireAt: timestampFromDate(new Date("2022/11/4")),
           requirePasswordUpdate: false,
         })
       );
       userMock.getUser.mockResolvedValue(
-        new GetUserResponse({
+        create(GetUserResponseSchema, {
           user: {
             name: "user1",
             roles: ["CosmoAdmin"],
@@ -348,14 +353,14 @@ describe("LoginProvider", () => {
   describe("updatePassword", () => {
     beforeEach(async () => {
       authMock.verify.mockResolvedValueOnce(
-        new VerifyResponse({
+        create(VerifyResponseSchema, {
           userName: "user1",
-          expireAt: Timestamp.fromDate(new Date("2022/11/4")),
+          expireAt: timestampFromDate(new Date("2022/11/4")),
           requirePasswordUpdate: false,
         })
       );
       userMock.getUser.mockResolvedValue(
-        new GetUserResponse({
+        create(GetUserResponseSchema, {
           user: {
             name: "user1",
             roles: ["CosmoAdmin"],
@@ -368,7 +373,7 @@ describe("LoginProvider", () => {
     it("✅ ok", async () => {
       const { result } = await renderUseLogin();
       userMock.updateUserPassword.mockResolvedValue(
-        new UpdateUserPasswordResponse({
+        create(UpdateUserPasswordResponseSchema, {
           message: "ok",
         })
       );
@@ -397,14 +402,14 @@ describe("LoginProvider", () => {
   describe("watchMyEvents", () => {
     beforeEach(async () => {
       authMock.verify.mockResolvedValueOnce(
-        new VerifyResponse({
+        create(VerifyResponseSchema, {
           userName: "user1",
-          expireAt: Timestamp.fromDate(new Date("2022/11/4")),
+          expireAt: timestampFromDate(new Date("2022/11/4")),
           requirePasswordUpdate: false,
         })
       );
       userMock.getUser.mockResolvedValue(
-        new GetUserResponse({
+        create(GetUserResponseSchema, {
           user: {
             name: "user1",
             roles: ["CosmoAdmin"],

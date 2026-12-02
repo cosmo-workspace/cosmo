@@ -1,16 +1,17 @@
-import useUrlState from "@ahooksjs/use-url-state";
-import { Timestamp } from "@bufbuild/protobuf";
+import { create } from "@bufbuild/protobuf";
 import { useSnackbar } from "notistack";
 import { useEffect, useState } from "react";
 import { ModuleContext } from "../../components/ContextProvider";
 import { useHandleError, useLogin } from "../../components/LoginProvider";
+import { useUrlState } from "../../components/useUrlState";
 import { Event } from "../../proto/gen/dashboard/v1alpha1/event_pb";
-import { User } from "../../proto/gen/dashboard/v1alpha1/user_pb";
+import { User, UserSchema } from "../../proto/gen/dashboard/v1alpha1/user_pb";
 import { useUserService } from "../../services/DashboardServices";
 import {
   isAdminUser,
   setUsersFuncFilteredByAccesibleRoles,
 } from "./UserModule";
+import { Timestamp, timestampDate } from "@bufbuild/protobuf/wkt";
 /**
  * hooks
  */
@@ -24,7 +25,7 @@ const useEvent = () => {
 
   const { loginUser, updateClock } = useLogin();
   const isAdmin = isAdminUser(loginUser);
-  const [users, setUsers] = useState<User[]>([loginUser || new User()]);
+  const [users, setUsers] = useState<User[]>([loginUser || create(UserSchema)]);
 
   const [urlParam, setUrlParam] = useUrlState(
     { search: "", user: loginUser?.name || "" },
@@ -36,7 +37,7 @@ const useEvent = () => {
   const setSearch = (word: string) => setUrlParam({ search: word });
 
   const userName: string = urlParam.user || loginUser?.name;
-  const user = users.find((u) => u.name === userName) || new User();
+  const user = users.find((u) => u.name === userName) || create(UserSchema);
   const setUser = (name: string) => setUrlParam({ user: name });
 
   useEffect(() => {
@@ -93,7 +94,7 @@ export function getTime(timestamp?: Timestamp): number {
   if (!timestamp) {
     return 0;
   }
-  return timestamp.toDate().getTime();
+  return timestampDate(timestamp).getTime();
 }
 
 export function latestTime(event?: Event): number {

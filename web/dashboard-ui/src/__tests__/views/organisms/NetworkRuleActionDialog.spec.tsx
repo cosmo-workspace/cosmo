@@ -2,10 +2,14 @@ import "@testing-library/jest-dom";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MockedFunction, afterEach, describe, expect, it, vi } from "vitest";
-import { Workspace } from "../../../proto/gen/dashboard/v1alpha1/workspace_pb";
+import {
+  Workspace,
+  WorkspaceSchema,
+} from "../../../proto/gen/dashboard/v1alpha1/workspace_pb";
 import { NetworkRuleUpsertDialog } from "../../../views/organisms/NetworkRuleActionDialog";
 import { useNetworkRule } from "../../../views/organisms/WorkspaceModule";
 import { check, step } from "../../testcase";
+import { create } from "@bufbuild/protobuf";
 
 //--------------------------------------------------
 // mock definition
@@ -17,7 +21,7 @@ const renderAddDialog = () => {
   (useNetworkRule as MockedFunction<typeof useNetworkRule>).mockReturnValue(
     networkRuleMock as any
   );
-  const workspace = new Workspace({ name: "ws1", ownerName: "tom" });
+  const workspace = create(WorkspaceSchema, { name: "ws1", ownerName: "tom" });
   const onClose = vi.fn();
   render(
     <NetworkRuleUpsertDialog

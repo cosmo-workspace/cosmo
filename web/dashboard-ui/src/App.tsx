@@ -1,7 +1,7 @@
 import { CircularProgress } from "@mui/material";
 import { SnackbarProvider } from "notistack";
 import React, { Suspense } from "react";
-import { HashRouter, Navigate, Route, Routes } from "react-router-dom";
+import { HashRouter, Navigate, Route, Routes } from "react-router";
 import "./App.css";
 import { AuthRoute } from "./components/AuthRoute";
 import { LoginProvider } from "./components/LoginProvider";
@@ -21,7 +21,7 @@ import { TemplatePage } from "./views/pages/TemplatePage";
 import { UserPage } from "./views/pages/UserPage";
 import { WorkspacePage } from "./views/pages/WorkspacePage";
 
-const Loading: React.VFC = () => {
+const Loading: React.FC = () => {
   return (
     <div
       style={{

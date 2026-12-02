@@ -1,15 +1,15 @@
-import { createPromiseClient } from "@bufbuild/connect";
+import { createClient } from "@connectrpc/connect";
 import {
   createConnectTransport,
   createGrpcWebTransport,
-} from "@bufbuild/connect-web";
+} from "@connectrpc/connect-web";
 import { useMemo } from "react";
-import { AuthService } from "../proto/gen/dashboard/v1alpha1/auth_service_connectweb";
-import { StreamService } from "../proto/gen/dashboard/v1alpha1/event_service_connectweb";
-import { TemplateService } from "../proto/gen/dashboard/v1alpha1/template_service_connectweb";
-import { UserService } from "../proto/gen/dashboard/v1alpha1/user_service_connectweb";
-import { WebAuthnService } from "../proto/gen/dashboard/v1alpha1/webauthn_connectweb";
-import { WorkspaceService } from "../proto/gen/dashboard/v1alpha1/workspace_service_connectweb";
+import { AuthService } from "../proto/gen/dashboard/v1alpha1/auth_service_pb";
+import { StreamService } from "../proto/gen/dashboard/v1alpha1/event_service_pb";
+import { TemplateService } from "../proto/gen/dashboard/v1alpha1/template_service_pb";
+import { UserService } from "../proto/gen/dashboard/v1alpha1/user_service_pb";
+import { WebAuthnService } from "../proto/gen/dashboard/v1alpha1/webauthn_pb";
+import { WorkspaceService } from "../proto/gen/dashboard/v1alpha1/workspace_service_pb";
 
 const transportX = createConnectTransport({
   baseUrl: import.meta.env.BASE_URL,
@@ -20,38 +20,29 @@ const transport = createGrpcWebTransport({
 });
 
 export function useAuthService() {
-  return useMemo(
-    () => createPromiseClient(AuthService, transport),
-    [AuthService]
-  );
+  return useMemo(() => createClient(AuthService, transport), [AuthService]);
 }
 export function useTemplateService() {
   return useMemo(
-    () => createPromiseClient(TemplateService, transport),
+    () => createClient(TemplateService, transport),
     [TemplateService]
   );
 }
 export function useUserService() {
-  return useMemo(
-    () => createPromiseClient(UserService, transport),
-    [UserService]
-  );
+  return useMemo(() => createClient(UserService, transport), [UserService]);
 }
 export function useWorkspaceService() {
   return useMemo(
-    () => createPromiseClient(WorkspaceService, transport),
+    () => createClient(WorkspaceService, transport),
     [WorkspaceService]
   );
 }
 export function useWebAuthnService() {
   return useMemo(
-    () => createPromiseClient(WebAuthnService, transport),
+    () => createClient(WebAuthnService, transport),
     [WebAuthnService]
   );
 }
 export function useStreamService() {
-  return useMemo(
-    () => createPromiseClient(StreamService, transport),
-    [StreamService]
-  );
+  return useMemo(() => createClient(StreamService, transport), [StreamService]);
 }

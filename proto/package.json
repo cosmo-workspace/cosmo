@@ -1,7 +1,6 @@
 {
   "private": true,
   "dependencies": {
-    "@bufbuild/protoc-gen-connect-web": "0.11.0",
-    "@bufbuild/protoc-gen-es": "1.7.2"
+    "@bufbuild/protoc-gen-es": "2.17.0"
   }
 }

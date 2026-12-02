@@ -1,4 +1,4 @@
-import { Code, ConnectError } from "@bufbuild/connect";
+import { Code, ConnectError } from "@connectrpc/connect";
 import {
   Box,
   CircularProgress,
@@ -14,7 +14,7 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 import { Event } from "../proto/gen/dashboard/v1alpha1/event_pb";
 import { User } from "../proto/gen/dashboard/v1alpha1/user_pb";
 import {
@@ -58,7 +58,7 @@ const useLoginModule = () => {
 
   const streamService = useStreamService();
   // The event stream that is open, or is waiting to retry.
-  const watchingRef = useRef<AbortController>();
+  const watchingRef = useRef<AbortController>(undefined);
 
   const updateClock = () => setClock(new Date());
 
@@ -403,7 +403,7 @@ export const LoginProvider: React.FC<React.PropsWithChildren<unknown>> = ({
       ) : (
         <div>
           <CssBaseline />
-          <Stack sx={{ m: 10 }} alignItems="center" spacing={2}>
+          <Stack spacing={2} sx={{ alignItems: "center", m: 10 }}>
             <Box sx={{ display: "flex" }}>
               <CircularProgress />
             </Box>

@@ -24,7 +24,10 @@ COPY third_party/ third_party/
 
 # Build
 RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o dashboard ./cmd/dashboard/main.go
-FROM node:20-alpine as ui-builder
+FROM node:26-alpine as ui-builder
+
+# The images of Node 25 and later have no yarn (corepack is no longer bundled)
+RUN npm install -g yarn@1.22.22
 
 # Create build environment
 ENV PATH web/dashboard-ui/node_modules/.bin:$PATH

@@ -2,13 +2,14 @@ import "@testing-library/jest-dom";
 import { cleanup, render, screen } from "@testing-library/react";
 import { MockedFunction, afterEach, describe, expect, it, vi } from "vitest";
 import App from "../App";
-import { User } from "../proto/gen/dashboard/v1alpha1/user_pb";
+import { User, UserSchema } from "../proto/gen/dashboard/v1alpha1/user_pb";
 import {
   useAuthService,
   useStreamService,
   useUserService,
 } from "../services/DashboardServices";
 import { check, step } from "./testcase";
+import { create } from "@bufbuild/protobuf";
 
 //--------------------------------------------------
 // mock definition
@@ -37,7 +38,9 @@ const mockSignedInServer = () => {
     verify: vi.fn().mockResolvedValue({ userName: "tom" }),
   } as any);
   (useUserService as MockedFunction<typeof useUserService>).mockReturnValue({
-    getUser: vi.fn().mockResolvedValue({ user: new User({ name: "tom" }) }),
+    getUser: vi
+      .fn()
+      .mockResolvedValue({ user: create(UserSchema, { name: "tom" }) }),
   } as any);
   (useStreamService as MockedFunction<typeof useStreamService>).mockReturnValue(
     { streamingEvents: vi.fn(() => new Promise(() => {})) } as any

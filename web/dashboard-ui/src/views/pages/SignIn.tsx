@@ -1,5 +1,8 @@
-import { Fingerprint, Person } from "@mui/icons-material";
-import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
+import {
+  Fingerprint,
+  LockOutlined as LockOutlinedIcon,
+  Person,
+} from "@mui/icons-material";
 import {
   Avatar,
   Button,
@@ -13,7 +16,7 @@ import {
 } from "@mui/material";
 import React, { useEffect } from "react";
 import { UseFormRegisterReturn, useForm } from "react-hook-form";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router";
 import { useLogin } from "../../components/LoginProvider";
 import { PasswordTextField } from "../atoms/PasswordTextField";
 import { PasswordChangeDialogContext } from "../organisms/PasswordChangeDialog";
@@ -59,7 +62,7 @@ export function SignIn() {
   );
 }
 
-const SignInContent: React.VFC = () => {
+const SignInContent: React.FC = () => {
   console.log("SignIn");
   const {
     register,
@@ -155,12 +158,14 @@ const SignInContent: React.VFC = () => {
           autoComplete="username"
           autoFocus
           defaultValue={loginUser?.name}
-          InputProps={{
-            startAdornment: (
-              <InputAdornment position="start">
-                <Person />
-              </InputAdornment>
-            ),
+          slotProps={{
+            input: {
+              startAdornment: (
+                <InputAdornment position="start">
+                  <Person />
+                </InputAdornment>
+              ),
+            },
           }}
           {...registerMui(
             register("username", {
@@ -199,7 +204,11 @@ const SignInContent: React.VFC = () => {
           variant="contained"
           sx={{ mt: 3, mb: 2 }}
         >
-          {usePasswordLogin ? "Sign In" : <Fingerprint />}
+          {usePasswordLogin ? (
+            "Sign In"
+          ) : (
+            <Fingerprint data-testid="FingerprintIcon" />
+          )}
         </Button>
         <Divider />
         {usePasswordLogin || (

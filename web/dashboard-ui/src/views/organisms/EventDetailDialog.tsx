@@ -19,6 +19,7 @@ import React, { useState } from "react";
 import { UseFormRegisterReturn } from "react-hook-form";
 import { DialogContext } from "../../components/ContextProvider";
 import { Event } from "../../proto/gen/dashboard/v1alpha1/event_pb";
+import { timestampDate } from "@bufbuild/protobuf/wkt";
 
 const registerMui = ({ ref, ...rest }: UseFormRegisterReturn) => ({
   inputRef: ref,
@@ -30,8 +31,11 @@ const ClipboardTextField = (props: TextFieldProps) => {
   const { enqueueSnackbar } = useSnackbar();
 
   const onCopy = (text: string) => {
-    copy(text);
-    enqueueSnackbar("Copied!", { variant: "success" });
+    copy(text).then((copied) =>
+      copied
+        ? enqueueSnackbar("Copied!", { variant: "success" })
+        : enqueueSnackbar("Failed to copy", { variant: "error" })
+    );
   };
 
   return (
@@ -39,8 +43,8 @@ const ClipboardTextField = (props: TextFieldProps) => {
       {...props}
       onMouseOver={() => setFocused(true)}
       onMouseLeave={() => setFocused(false)}
-      InputProps={
-        focused
+      slotProps={{
+        input: focused
           ? {
               endAdornment: (
                 <InputAdornment position="end">
@@ -54,8 +58,8 @@ const ClipboardTextField = (props: TextFieldProps) => {
                 </InputAdornment>
               ),
             }
-          : undefined
-      }
+          : undefined,
+      }}
     />
   );
 };
@@ -69,7 +73,7 @@ export const EventDetailDialog: React.FC<{
   return (
     <Dialog open={true} onClose={onClose} fullWidth>
       <DialogTitle>
-        <Box display="flex" alignItems="center">
+        <Box sx={{ display: "flex", alignItems: "center" }}>
           {event.type == "Normal" ? (
             <Info sx={{ marginRight: 1 }} color="success" />
           ) : (
@@ -85,12 +89,19 @@ export const EventDetailDialog: React.FC<{
             label="Event ID"
             value={event.id}
           />
-          <Stack direction="row" spacing={2} justifyContent="space-between">
+          <Stack
+            direction="row"
+            spacing={2}
+            sx={{ justifyContent: "space-between" }}
+          >
             <ClipboardTextField
               variant="standard"
               fullWidth
               label="FirstTimestamp"
-              value={event.eventTime?.toDate().toLocaleString()}
+              value={
+                event.eventTime &&
+                timestampDate(event.eventTime).toLocaleString()
+              }
             />
             <ClipboardTextField
               variant="standard"
@@ -99,12 +110,19 @@ export const EventDetailDialog: React.FC<{
               value={event.type}
             />
           </Stack>
-          <Stack direction="row" spacing={2} justifyContent="space-between">
+          <Stack
+            direction="row"
+            spacing={2}
+            sx={{ justifyContent: "space-between" }}
+          >
             <ClipboardTextField
               variant="standard"
               fullWidth
               label="LastTimestamp"
-              value={event.series?.lastObservedTime?.toDate().toLocaleString()}
+              value={
+                event.series?.lastObservedTime &&
+                timestampDate(event.series.lastObservedTime).toLocaleString()
+              }
             />
             <ClipboardTextField
               variant="standard"

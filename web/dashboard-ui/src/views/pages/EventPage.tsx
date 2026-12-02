@@ -37,7 +37,7 @@ const RotatingRefreshTwoTone = styled(RefreshTwoTone)({
   },
 });
 
-const UserSelect: React.VFC = () => {
+const UserSelect: React.FC = () => {
   const { user, setUser, users, getUsers } = useEventModule();
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
   const chipReff = useRef(null);
@@ -80,7 +80,7 @@ const UserSelect: React.VFC = () => {
           >
             <Stack>
               <Typography>{user.name}</Typography>
-              <Typography color="gray" fontSize="small">
+              <Typography color="gray" sx={{ fontSize: "small" }}>
                 {" "}
                 {user.displayName}
               </Typography>
@@ -92,7 +92,7 @@ const UserSelect: React.VFC = () => {
   );
 };
 
-const EventList: React.VFC = () => {
+const EventList: React.FC = () => {
   console.log("EventList");
   const { userName, search, setSearch, events, getEvents } = useEventModule();
   const { loginUser, clock } = useLogin();
@@ -106,7 +106,7 @@ const EventList: React.VFC = () => {
   return (
     <>
       <Paper sx={{ minWidth: 320, maxWidth: 1200, mb: 1, px: 2, py: 1 }}>
-        <Stack direction="row" alignItems="center" spacing={2}>
+        <Stack direction="row" spacing={2} sx={{ alignItems: "center" }}>
           <SearchTextField search={search} setSearch={setSearch} />
           <Box sx={{ flexGrow: 1 }} />
           {isAdmin && <UserSelect />}
@@ -161,7 +161,7 @@ const EventList: React.VFC = () => {
   );
 };
 
-export const EventPage: React.VFC = () => {
+export const EventPage: React.FC = () => {
   console.log("EventPage");
 
   return (

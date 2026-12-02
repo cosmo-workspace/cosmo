@@ -1,4 +1,3 @@
-import useUrlState from "@ahooksjs/use-url-state";
 import {
   CheckCircleOutlineSharp,
   DescriptionOutlined,
@@ -34,7 +33,11 @@ import {
 import { enqueueSnackbar } from "notistack";
 import React, { useEffect, useState } from "react";
 import { useLogin } from "../../components/LoginProvider";
-import { Template } from "../../proto/gen/dashboard/v1alpha1/template_pb";
+import { useUrlState } from "../../components/useUrlState";
+import {
+  Template,
+  TemplateSchema,
+} from "../../proto/gen/dashboard/v1alpha1/template_pb";
 import { TemplateDialog } from "../organisms/TemplateDialog";
 import {
   isAdminUser,
@@ -42,6 +45,7 @@ import {
 } from "../organisms/UserModule";
 import { useTemplates as useWorkspaceTemplates } from "../organisms/WorkspaceModule";
 import { PageTemplate } from "../templates/PageTemplate";
+import { create } from "@bufbuild/protobuf";
 
 const RotatingRefreshTwoTone = styled(RefreshTwoTone)({
   animation: "rotatingRefresh 1s linear infinite",
@@ -52,7 +56,7 @@ const RotatingRefreshTwoTone = styled(RefreshTwoTone)({
   },
 });
 
-const TemplateMenu: React.VFC<{ template: Template }> = ({ template }) => {
+const TemplateMenu: React.FC<{ template: Template }> = ({ template }) => {
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
   return (
     <>
@@ -61,7 +65,7 @@ const TemplateMenu: React.VFC<{ template: Template }> = ({ template }) => {
           color="inherit"
           onClick={(e) => setAnchorEl(e.currentTarget)}
         >
-          <MoreVert fontSize="small" />
+          <MoreVert data-testid="MoreVertIcon" fontSize="small" />
         </IconButton>
         <Menu
           anchorEl={anchorEl}
@@ -118,7 +122,7 @@ const BaseTemplateDataGrid: React.FC<BaseTemplateDataGridProp> = ({
         }}
       />
       <TemplateDialog
-        template={template || new Template()}
+        template={template || create(TemplateSchema)}
         open={open}
         onClose={() => setOpen(false)}
       ></TemplateDialog>
@@ -313,7 +317,7 @@ const UserAddonDataGrid: React.FC<TemplateDataGridProp> = ({ templates }) => {
   return <BaseTemplateDataGrid templates={templates} columns={columns} />;
 };
 
-const TemplateList: React.VFC = () => {
+const TemplateList: React.FC = () => {
   console.log("TemplateList");
   const { loginUser } = useLogin();
   const isAdmin = isAdminUser(loginUser);
@@ -352,7 +356,7 @@ const TemplateList: React.VFC = () => {
   return (
     <>
       <Paper sx={{ minWidth: 320, maxWidth: 1200, px: 2, py: 1 }}>
-        <Stack direction="row" alignItems="center" spacing={2}>
+        <Stack direction="row" spacing={2} sx={{ alignItems: "center" }}>
           <Box sx={{ flexGrow: 1 }} />
           <FormControl sx={{ m: 1, minWidth: 200 }} size="small">
             <Tooltip title="Choose Template Type" placement="top">
@@ -395,7 +399,7 @@ const TemplateList: React.VFC = () => {
   );
 };
 
-export const TemplatePage: React.VFC = () => {
+export const TemplatePage: React.FC = () => {
   console.log("TemplatePage");
 
   return (

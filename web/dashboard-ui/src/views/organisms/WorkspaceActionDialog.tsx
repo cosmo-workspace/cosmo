@@ -17,10 +17,14 @@ import {
 import { useEffect, useState } from "react";
 import { UseFormRegisterReturn, useForm } from "react-hook-form";
 import { DialogContext } from "../../components/ContextProvider";
-import { Template } from "../../proto/gen/dashboard/v1alpha1/template_pb";
+import {
+  Template,
+  TemplateSchema,
+} from "../../proto/gen/dashboard/v1alpha1/template_pb";
 import { Workspace } from "../../proto/gen/dashboard/v1alpha1/workspace_pb";
 import { TextFieldLabel } from "../atoms/TextFieldLabel";
 import { useTemplates, useWorkspaceModule } from "./WorkspaceModule";
+import { create } from "@bufbuild/protobuf";
 
 const registerMui = ({ ref, ...rest }: UseFormRegisterReturn) => ({
   inputRef: ref,
@@ -30,7 +34,7 @@ const registerMui = ({ ref, ...rest }: UseFormRegisterReturn) => ({
 /**
  * WorkspaceActionDialog
  */
-const WorkspaceActionDialog: React.VFC<{
+const WorkspaceActionDialog: React.FC<{
   workspace: Workspace;
   title: string;
   actions: React.ReactNode;
@@ -76,7 +80,7 @@ const WorkspaceActionDialog: React.VFC<{
 /**
  * Start
  */
-export const WorkspaceStartDialog: React.VFC<{
+export const WorkspaceStartDialog: React.FC<{
   workspace: Workspace;
   onClose: () => void;
 }> = (props) => {
@@ -105,7 +109,7 @@ export const WorkspaceStartDialog: React.VFC<{
 /**
  * Stop
  */
-export const WorkspaceStopDialog: React.VFC<{
+export const WorkspaceStopDialog: React.FC<{
   workspace: Workspace;
   onClose: () => void;
 }> = (props) => {
@@ -134,7 +138,7 @@ export const WorkspaceStopDialog: React.VFC<{
 /**
  * WorkspaceChangeDeletePolicy
  */
-export const WorkspaceChangeDeletePolicyDialog: React.VFC<{
+export const WorkspaceChangeDeletePolicyDialog: React.FC<{
   workspace: Workspace;
   onClose: () => void;
 }> = (props) => {
@@ -163,7 +167,7 @@ export const WorkspaceChangeDeletePolicyDialog: React.VFC<{
 /**
  * Delete
  */
-export const WorkspaceDeleteDialog: React.VFC<{
+export const WorkspaceDeleteDialog: React.FC<{
   workspace: Workspace;
   onClose: () => void;
 }> = (props) => {
@@ -212,13 +216,13 @@ interface Inputs {
   templateName: string;
   vars: string[];
 }
-export const WorkspaceCreateDialog: React.VFC<{ onClose: () => void }> = ({
+export const WorkspaceCreateDialog: React.FC<{ onClose: () => void }> = ({
   onClose,
 }) => {
   console.log("WorkspaceCreateDialog");
   const hooks = useWorkspaceModule();
   const { user } = useWorkspaceModule();
-  const [template, setTemplate] = useState<Template>(new Template());
+  const [template, setTemplate] = useState<Template>(create(TemplateSchema));
   const {
     register,
     handleSubmit,
@@ -282,12 +286,14 @@ export const WorkspaceCreateDialog: React.VFC<{ onClose: () => void }> = ({
                 (errors.wsName && errors.wsName.message) ||
                 'Lowercase Alphanumeric or in ["-", "_"]'
               }
-              InputProps={{
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <WebTwoTone />
-                  </InputAdornment>
-                ),
+              slotProps={{
+                input: {
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <WebTwoTone />
+                    </InputAdornment>
+                  ),
+                },
               }}
             />
             <TextField

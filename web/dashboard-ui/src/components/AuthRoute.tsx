@@ -1,5 +1,5 @@
 import React, { ReactElement } from "react";
-import { Navigate, useLocation } from "react-router-dom";
+import { Navigate, useLocation } from "react-router";
 import { isAdminUser } from "../views/organisms/UserModule";
 import { useLogin } from "./LoginProvider";
 
@@ -8,7 +8,7 @@ type Props = {
   admin?: boolean;
 };
 
-export const AuthRoute: React.VFC<Props> = ({ children, admin }) => {
+export const AuthRoute: React.FC<Props> = ({ children, admin }) => {
   const { loginUser } = useLogin();
   const isAdmin = isAdminUser(loginUser);
   let location = useLocation();

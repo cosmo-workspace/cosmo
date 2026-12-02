@@ -135,8 +135,8 @@ const UserInfoDialog: React.FC<{
       maxWidth="md"
     >
       <DialogTitle>
-        <Stack direction="row" alignItems="center" spacing={1}>
-          <AccountCircle fontSize="large" />
+        <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
+          <AccountCircle data-testid="AccountCircleIcon" fontSize="large" />
           <span>{userName}</span>
           <Box sx={{ flexGrow: 1 }} />
           <IconButton
@@ -208,7 +208,7 @@ const UserInfoDialog: React.FC<{
               },
             }}
           />
-          <Stack direction="row" alignItems="right">
+          <Stack direction="row" sx={{ alignItems: "right" }}>
             <Box sx={{ flexGrow: 1 }} />
             <Link
               variant="body2"
@@ -229,7 +229,7 @@ const UserInfoDialog: React.FC<{
       {showTab === "workspaces" && (
         <DialogContent>
           <WorkspaceDataGrid workspaces={workspaces} />
-          <Stack direction="row" alignItems="right">
+          <Stack direction="row" sx={{ alignItems: "right" }}>
             <Box sx={{ flexGrow: 1 }} />
             <Link
               variant="body2"

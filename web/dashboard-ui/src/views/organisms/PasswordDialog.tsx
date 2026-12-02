@@ -17,7 +17,7 @@ import { DialogContext } from "../../components/ContextProvider";
 import { User } from "../../proto/gen/dashboard/v1alpha1/user_pb";
 import { TextFieldLabel } from "../atoms/TextFieldLabel";
 
-export const PasswordDialog: React.VFC<{ onClose: () => void; user: User }> = ({
+export const PasswordDialog: React.FC<{ onClose: () => void; user: User }> = ({
   onClose,
   user,
 }) => {
@@ -25,8 +25,11 @@ export const PasswordDialog: React.VFC<{ onClose: () => void; user: User }> = ({
   const { enqueueSnackbar } = useSnackbar();
 
   const onCopy = (text: string) => {
-    copy(text);
-    enqueueSnackbar("Copied!", { variant: "success" });
+    copy(text).then((copied) =>
+      copied
+        ? enqueueSnackbar("Copied!", { variant: "success" })
+        : enqueueSnackbar("Failed to copy", { variant: "error" })
+    );
   };
 
   return (
@@ -45,18 +48,20 @@ export const PasswordDialog: React.VFC<{ onClose: () => void; user: User }> = ({
             fullWidth
             value={user.defaultPassword}
             startAdornmentIcon={<VpnKey />}
-            InputProps={{
-              endAdornment: (
-                <InputAdornment position="end">
-                  <IconButton
-                    onClick={() => {
-                      onCopy(user.defaultPassword!);
-                    }}
-                  >
-                    <ContentCopy />
-                  </IconButton>
-                </InputAdornment>
-              ),
+            slotProps={{
+              input: {
+                endAdornment: (
+                  <InputAdornment position="end">
+                    <IconButton
+                      onClick={() => {
+                        onCopy(user.defaultPassword!);
+                      }}
+                    >
+                      <ContentCopy />
+                    </IconButton>
+                  </InputAdornment>
+                ),
+              },
             }}
           />
         </Stack>

@@ -58,7 +58,7 @@ const WorkspaceInfoDialog: React.FC<{
       maxWidth="md"
     >
       <DialogTitle>
-        <Stack direction="row" alignItems="center" spacing={1}>
+        <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
           <DomainVerification fontSize="large" />
           <span>{ws.name}</span>
           <Box sx={{ flexGrow: 1 }} />

@@ -25,7 +25,7 @@ interface Inputs {
   deletePolicy: string;
 }
 
-export const UserDeletePolicyChangeDialog: React.VFC<{
+export const UserDeletePolicyChangeDialog: React.FC<{
   onClose: () => void;
   user: User;
 }> = ({ onClose, user }) => {

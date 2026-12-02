@@ -1,18 +1,35 @@
-import useUrlState from "@ahooksjs/use-url-state";
-import { PartialMessage, protoInt64 } from "@bufbuild/protobuf";
+import {
+  clone,
+  create,
+  isMessage,
+  MessageInitShape,
+  protoInt64,
+  UnknownField,
+} from "@bufbuild/protobuf";
 import { useSnackbar } from "notistack";
 import { useEffect, useState } from "react";
 import { ModuleContext } from "../../components/ContextProvider";
 import { useHandleError, useLogin } from "../../components/LoginProvider";
 import { useProgress } from "../../components/ProgressProvider";
+import { useUrlState } from "../../components/useUrlState";
 import { Event } from "../../proto/gen/dashboard/v1alpha1/event_pb";
 import { Template } from "../../proto/gen/dashboard/v1alpha1/template_pb";
-import { GetWorkspaceTemplatesRequest } from "../../proto/gen/dashboard/v1alpha1/template_service_pb";
-import { DeletePolicy, User } from "../../proto/gen/dashboard/v1alpha1/user_pb";
+import {
+  GetWorkspaceTemplatesRequest,
+  GetWorkspaceTemplatesRequestSchema,
+} from "../../proto/gen/dashboard/v1alpha1/template_service_pb";
+import {
+  DeletePolicy,
+  User,
+  UserSchema,
+} from "../../proto/gen/dashboard/v1alpha1/user_pb";
 import {
   NetworkRule,
   Workspace,
+  WorkspaceSchema,
+  WorkspaceSpec,
   WorkspaceStatus,
+  WorkspaceStatusSchema,
 } from "../../proto/gen/dashboard/v1alpha1/workspace_pb";
 import {
   useTemplateService,
@@ -41,9 +58,27 @@ export function wskey(ws: Workspace) {
   return `${ws.name}-${ws.ownerName}`;
 }
 
-export class WorkspaceWrapper extends Workspace {
-  constructor(data: PartialMessage<Workspace>) {
-    super({ ...data });
+// Workspace with the state of the page. protobuf-es 2 has no classes of the
+// messages, so it implements the type, and the constructor copies only the
+// fields of Workspace, as the constructor of the class of protobuf-es 1 did.
+export class WorkspaceWrapper implements Workspace {
+  declare $typeName: "dashboard.v1alpha1.Workspace";
+  declare $unknown?: UnknownField[];
+  declare name: string;
+  declare ownerName: string;
+  declare spec?: WorkspaceSpec;
+  declare status?: WorkspaceStatus;
+  declare raw?: string;
+  declare rawInstance?: string;
+  declare rawIngressRoute?: string;
+  declare deletePolicy?: DeletePolicy;
+  constructor(data: MessageInitShape<typeof WorkspaceSchema>) {
+    Object.assign(
+      this,
+      isMessage(data, WorkspaceSchema)
+        ? clone(WorkspaceSchema, data)
+        : create(WorkspaceSchema, data)
+    );
   }
   update(data: Workspace) {
     Object.assign(this, data);
@@ -104,7 +139,7 @@ const useWorkspace = () => {
 
   const { loginUser, updateClock } = useLogin();
   const isAdmin = isAdminUser(loginUser);
-  const [users, setUsers] = useState<User[]>([loginUser || new User()]);
+  const [users, setUsers] = useState<User[]>([loginUser || create(UserSchema)]);
 
   const [urlParam, setUrlParam] = useUrlState(
     { search: "", user: loginUser?.name || "" },
@@ -116,7 +151,7 @@ const useWorkspace = () => {
   const setSearch = (word: string) => setUrlParam({ search: word });
 
   const userName: string = urlParam.user || "";
-  const user = users.find((u) => u.name === userName) || new User();
+  const user = users.find((u) => u.name === userName) || create(UserSchema);
   const setUser = (name: string) => setUrlParam({ user: name });
 
   const checkIsPolling = () => {
@@ -335,11 +370,11 @@ const useWorkspace = () => {
         template: templateName,
         vars: vars,
       });
-      const stat = new WorkspaceStatus({
-        ...result_1.workspace!.status,
+      const stat: WorkspaceStatus = {
+        ...(result_1.workspace!.status ?? create(WorkspaceStatusSchema)),
         phase: "Creating",
-      });
-      const ws = new Workspace({ ...result_1.workspace!, status: stat });
+      };
+      const ws: Workspace = { ...result_1.workspace!, status: stat };
       upsertWorkspace(ws);
       enqueueSnackbar(result_1.message, { variant: "success" });
       pollingWorkspace(ws);
@@ -501,7 +536,7 @@ export const useTemplates = () => {
   };
 
   const getTemplates = async (
-    option?: PartialMessage<GetWorkspaceTemplatesRequest>
+    option?: MessageInitShape<typeof GetWorkspaceTemplatesRequestSchema>
   ) => {
     console.log("getTemplates");
     try {

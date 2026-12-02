@@ -44,7 +44,7 @@ export const NameAvatar: React.FC<
     </StyledAvator>
   ) : (
     <Avatar {...props}>
-      <AccountCircle />
+      <AccountCircle data-testid="AccountCircleIcon" />
     </Avatar>
   );
 };

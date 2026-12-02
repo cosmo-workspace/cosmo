@@ -1,16 +1,20 @@
-import useUrlState from "@ahooksjs/use-url-state";
-import { PartialMessage } from "@bufbuild/protobuf";
+import { create, MessageInitShape } from "@bufbuild/protobuf";
 import { useSnackbar } from "notistack";
 import { useState } from "react";
 import { ModuleContext } from "../../components/ContextProvider";
 import { useHandleError, useLogin } from "../../components/LoginProvider";
 import { useProgress } from "../../components/ProgressProvider";
+import { useUrlState } from "../../components/useUrlState";
 import { Template } from "../../proto/gen/dashboard/v1alpha1/template_pb";
-import { GetUserAddonTemplatesRequest } from "../../proto/gen/dashboard/v1alpha1/template_service_pb";
+import {
+  GetUserAddonTemplatesRequest,
+  GetUserAddonTemplatesRequestSchema,
+} from "../../proto/gen/dashboard/v1alpha1/template_service_pb";
 import {
   DeletePolicy,
   User,
   UserAddon,
+  UserSchema,
 } from "../../proto/gen/dashboard/v1alpha1/user_pb";
 import {
   useTemplateService,
@@ -250,7 +254,9 @@ const useUser = () => {
       enqueueSnackbar(result.message, { variant: "success" });
       if (users && newUser) {
         setUsers((prev) =>
-          prev.map((us) => (us.name === newUser.name ? new User(newUser) : us))
+          prev.map((us) =>
+            us.name === newUser.name ? create(UserSchema, newUser) : us
+          )
         );
       }
       return newUser;
@@ -273,7 +279,7 @@ const useUser = () => {
       enqueueSnackbar(result.message, { variant: "success" });
       if (users && newUser) {
         const newUsers = users.map((us) =>
-          us.name === newUser.name ? new User(newUser) : us
+          us.name === newUser.name ? create(UserSchema, newUser) : us
         );
         setUsers(newUsers);
         updateExistingRoles(newUsers);
@@ -298,7 +304,7 @@ const useUser = () => {
       enqueueSnackbar(result.message, { variant: "success" });
       if (users && newUser) {
         const newUsers = users.map((us) =>
-          us.name === newUser.name ? new User(newUser) : us
+          us.name === newUser.name ? create(UserSchema, newUser) : us
         );
         setUsers(newUsers);
       }
@@ -331,7 +337,9 @@ const useUser = () => {
       enqueueSnackbar(result.message, { variant: "success" });
       if (users && newUser) {
         setUsers((prev) =>
-          prev.map((us) => (us.name === newUser.name ? new User(newUser) : us))
+          prev.map((us) =>
+            us.name === newUser.name ? create(UserSchema, newUser) : us
+          )
         );
       }
       return newUser;
@@ -392,7 +400,7 @@ export const useTemplates = () => {
   const { handleError } = useHandleError();
 
   const getUserAddonTemplates = (
-    option?: PartialMessage<GetUserAddonTemplatesRequest>
+    option?: MessageInitShape<typeof GetUserAddonTemplatesRequestSchema>
   ) => {
     console.log("getUserAddonTemplates");
     return templateService

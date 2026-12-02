@@ -29,7 +29,7 @@ interface Inputs {
   name: string;
 }
 
-export const UserNameChangeDialog: React.VFC<{
+export const UserNameChangeDialog: React.FC<{
   onClose: () => void;
   user: User;
 }> = ({ onClose, user }) => {
@@ -75,13 +75,15 @@ export const UserNameChangeDialog: React.VFC<{
               )}
               error={Boolean(errors.name)}
               helperText={errors.name && errors.name.message}
-              InputProps={{
-                autoComplete: "off",
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <PersonOutlineTwoTone />
-                  </InputAdornment>
-                ),
+              slotProps={{
+                input: {
+                  autoComplete: "off",
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <PersonOutlineTwoTone />
+                    </InputAdornment>
+                  ),
+                },
               }}
             />
           </Stack>

@@ -6,7 +6,7 @@ import {
   ContentCopy,
   DeleteTwoTone,
   EditTwoTone,
-  ErrorOutline,
+  ErrorOutlineOutlined,
   ExpandLessTwoTone,
   ExpandMoreTwoTone,
   InfoOutlined,
@@ -103,7 +103,7 @@ const RotatingRefreshTwoTone = styled(RefreshTwoTone)({
   },
 });
 
-const StatusChip: React.VFC<{ ws: WorkspaceWrapper }> = ({ ws }) => {
+const StatusChip: React.FC<{ ws: WorkspaceWrapper }> = ({ ws }) => {
   const statusLabel = computeStatus(ws);
 
   switch (statusLabel) {
@@ -133,7 +133,7 @@ const StatusChip: React.VFC<{ ws: WorkspaceWrapper }> = ({ ws }) => {
         <Chip
           variant="outlined"
           size="small"
-          icon={<ErrorOutline />}
+          icon={<ErrorOutlineOutlined />}
           color="error"
           label={statusLabel}
         />
@@ -166,7 +166,7 @@ const StatusChip: React.VFC<{ ws: WorkspaceWrapper }> = ({ ws }) => {
   }
 };
 
-const WorkspaceMenu: React.VFC<{ workspace: WorkspaceWrapper; user: User }> = ({
+const WorkspaceMenu: React.FC<{ workspace: WorkspaceWrapper; user: User }> = ({
   workspace,
   user,
 }) => {
@@ -187,7 +187,7 @@ const WorkspaceMenu: React.VFC<{ workspace: WorkspaceWrapper; user: User }> = ({
         }}
         disabled={workspace.readonlyFor(user)}
       >
-        <MoreVertTwoTone />
+        <MoreVertTwoTone data-testid="MoreVertTwoToneIcon" />
       </IconButton>
       <Menu
         anchorEl={anchorEl}
@@ -248,7 +248,7 @@ const WorkspaceMenu: React.VFC<{ workspace: WorkspaceWrapper; user: User }> = ({
           }
         >
           <ListItemIcon>
-            <DeleteTwoTone fontSize="small" />
+            <DeleteTwoTone data-testid="DeleteTwoToneIcon" fontSize="small" />
           </ListItemIcon>
           <ListItemText>Remove workspace...</ListItemText>
         </MenuItem>
@@ -257,7 +257,7 @@ const WorkspaceMenu: React.VFC<{ workspace: WorkspaceWrapper; user: User }> = ({
   );
 };
 
-const UserSelect: React.VFC = () => {
+const UserSelect: React.FC = () => {
   const { user, setUser, users, getUsers } = useWorkspaceModule();
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
   const chipReff = useRef(null);
@@ -301,7 +301,7 @@ const UserSelect: React.VFC = () => {
           >
             <Stack>
               <Typography>{user.name}</Typography>
-              <Typography color="gray" fontSize="small">
+              <Typography color="gray" sx={{ fontSize: "small" }}>
                 {user.displayName}
               </Typography>
             </Stack>
@@ -320,8 +320,11 @@ const NetworkRuleList: React.FC<{
   const deleteDialogDispatch = NetworkRuleDeleteDialogContext.useDispatch();
   const { enqueueSnackbar } = useSnackbar();
   const onCopy = (text: string) => {
-    copy(text);
-    enqueueSnackbar("Copied!", { variant: "success" });
+    copy(text).then((copied) =>
+      copied
+        ? enqueueSnackbar("Copied!", { variant: "success" })
+        : enqueueSnackbar("Failed to copy", { variant: "error" })
+    );
   };
   const theme = useTheme();
   const isUpSM = useMediaQuery(theme.breakpoints.up("sm"), { noSsr: true });
@@ -357,7 +360,7 @@ const NetworkRuleList: React.FC<{
                     });
                   }}
                 >
-                  <AddTwoTone />
+                  <AddTwoTone data-testid="AddTwoToneIcon" />
                 </IconButton>
               }
             </TableCell>
@@ -372,7 +375,7 @@ const NetworkRuleList: React.FC<{
                   <TableCell align="center">
                     {networkRule.public ? (
                       <Tooltip title="No authentication is required for this URL">
-                        <PublicOutlined />
+                        <PublicOutlined data-testid="PublicOutlinedIcon" />
                       </Tooltip>
                     ) : networkRule.allowedUsers.length == 0 ? (
                       <Tooltip title="Private URL">
@@ -444,7 +447,7 @@ const NetworkRuleList: React.FC<{
                             });
                           }}
                         >
-                          <EditTwoTone />
+                          <EditTwoTone data-testid="EditTwoToneIcon" />
                         </IconButton>
                         <IconButton
                           disabled={
@@ -459,7 +462,7 @@ const NetworkRuleList: React.FC<{
                             });
                           }}
                         >
-                          <DeleteTwoTone />
+                          <DeleteTwoTone data-testid="DeleteTwoToneIcon" />
                         </IconButton>
                       </>
                     }
@@ -473,7 +476,7 @@ const NetworkRuleList: React.FC<{
   );
 };
 
-const WorkspaceItem: React.VFC<{
+const WorkspaceItem: React.FC<{
   workspace: WorkspaceWrapper;
   events: Event[];
   user: User;
@@ -514,7 +517,7 @@ const WorkspaceItem: React.VFC<{
   const wsInfoDialogDispatch = WorkspaceInfoDialogContext.useDispatch();
 
   return (
-    <Grid item key={ws.name} xs={12}>
+    <Grid size={12} key={ws.name}>
       <Card>
         <CardHeader
           sx={{
@@ -533,14 +536,14 @@ const WorkspaceItem: React.VFC<{
             !readonly && wsInfoDialogDispatch(true, { ws: ws });
           }}
           title={
-            <Box display="flex" alignItems="center">
+            <Box sx={{ display: "flex", alignItems: "center" }}>
               {ws.status && ws.status.mainUrl && !readonly ? (
                 <Link
                   variant="h6"
                   target="_blank"
                   href={ws.status.mainUrl}
                   onClick={(e: any) => e.stopPropagation()}
-                  mr={2}
+                  sx={{ mr: 2 }}
                 >
                   {ws.name}{" "}
                   <OpenInNewTwoTone
@@ -549,7 +552,7 @@ const WorkspaceItem: React.VFC<{
                   />
                 </Link>
               ) : (
-                <Typography variant="h6" mr={2}>
+                <Typography variant="h6" sx={{ mr: 2 }}>
                   {ws.name}
                 </Typography>
               )}
@@ -569,7 +572,7 @@ const WorkspaceItem: React.VFC<{
           }
           subheader={ws.spec && ws.spec.template}
           action={
-            <Stack direction="row" spacing={2} alignItems="center">
+            <Stack direction="row" spacing={2} sx={{ alignItems: "center" }}>
               <Badge
                 variant="dot"
                 color="error"
@@ -590,29 +593,29 @@ const WorkspaceItem: React.VFC<{
             rowSpacing={1}
             columnSpacing={{ xs: 1, sm: 2, md: 2 }}
           >
-            <Grid item xs={12}>
+            <Grid size={12}>
               <Stack direction="row">
-                <Box display="flex" alignItems="center">
+                <Box sx={{ display: "flex", alignItems: "center" }}>
                   <IconButton
                     onClick={() => setNetworkRuleExpanded(!networkRuleExpanded)}
                   >
                     {networkRuleExpanded ? (
                       <KeyboardArrowUpTwoTone />
                     ) : (
-                      <KeyboardArrowDownTwoTone />
+                      <KeyboardArrowDownTwoTone data-testid="KeyboardArrowDownTwoToneIcon" />
                     )}
                   </IconButton>
                   <Typography variant="body2">Network Rules</Typography>
                 </Box>
                 {!sharedWorkspace && (
-                  <Box display="flex" alignItems="center">
+                  <Box sx={{ display: "flex", alignItems: "center" }}>
                     <IconButton
                       onClick={() => setEventExpanded(!eventExpanded)}
                     >
                       {eventExpanded ? (
                         <KeyboardArrowUpTwoTone />
                       ) : (
-                        <KeyboardArrowDownTwoTone />
+                        <KeyboardArrowDownTwoTone data-testid="KeyboardArrowDownTwoToneIcon" />
                       )}
                     </IconButton>
                     <Typography variant="body2">Events</Typography>
@@ -621,7 +624,7 @@ const WorkspaceItem: React.VFC<{
               </Stack>
             </Grid>
             {networkRuleExpanded && (
-              <Grid item xs={12} mb={2}>
+              <Grid size={12} sx={{ mb: 2 }}>
                 <NetworkRuleList workspace={ws} user={user} />
               </Grid>
             )}
@@ -655,7 +658,7 @@ const WorkspaceItem: React.VFC<{
   );
 };
 
-const WorkspaceList: React.VFC = () => {
+const WorkspaceList: React.FC = () => {
   console.log("WorkspaceList");
   const {
     workspaces,
@@ -702,7 +705,7 @@ const WorkspaceList: React.VFC = () => {
   return (
     <>
       <Paper sx={{ minWidth: 320, maxWidth: 1200, mb: 1, px: 2, py: 1 }}>
-        <Stack direction="row" alignItems="center" spacing={2}>
+        <Stack direction="row" spacing={2} sx={{ alignItems: "center" }}>
           <SearchTextField
             search={search}
             setSearch={setSearch}
@@ -788,7 +791,7 @@ const WorkspaceList: React.VFC = () => {
               }}
               sx={{ flexShrink: 0 }}
             >
-              <AddTwoTone />
+              <AddTwoTone data-testid="AddTwoToneIcon" />
             </Fab>
           </Tooltip>
         </Stack>
@@ -827,8 +830,8 @@ const WorkspaceList: React.VFC = () => {
                 expandState.currentState === undefined
                   ? undefined
                   : expandState.currentState
-                  ? { networkRule: true, event: false }
-                  : { networkRule: false, event: false }
+                    ? { networkRule: true, event: false }
+                    : { networkRule: false, event: false }
               }
             />
           ))}
@@ -837,7 +840,7 @@ const WorkspaceList: React.VFC = () => {
   );
 };
 
-export const WorkspacePage: React.VFC = () => {
+export const WorkspacePage: React.FC = () => {
   console.log("WorkspacePage");
 
   return (

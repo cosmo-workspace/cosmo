@@ -1,4 +1,10 @@
-import { Add, Close, ExpandLess, ExpandMore } from "@mui/icons-material";
+import {
+  Add,
+  Cancel,
+  Close,
+  ExpandLess,
+  ExpandMore,
+} from "@mui/icons-material";
 import {
   Alert,
   Box,
@@ -43,7 +49,7 @@ const registerMui = ({ ref, ...rest }: UseFormRegisterReturn) => ({
 /**
  * view
  */
-export const NetworkRuleUpsertDialog: React.VFC<{
+export const NetworkRuleUpsertDialog: React.FC<{
   workspace: Workspace;
   networkRule?: NetworkRule;
   index: number;
@@ -170,8 +176,8 @@ export const NetworkRuleUpsertDialog: React.VFC<{
             />
             <Typography
               color="text.secondary"
-              display="block"
               variant="caption"
+              sx={{ display: "block" }}
             >
               HTTP Options
               <IconButton
@@ -267,7 +273,7 @@ export const NetworkRuleUpsertDialog: React.VFC<{
             </FormControl>
             {openAllowedUsers && (
               <Stack>
-                <Box display="flex" alignItems="center">
+                <Box sx={{ display: "flex", alignItems: "center" }}>
                   <Typography color="text.secondary" variant="caption">
                     Allowed users
                   </Typography>
@@ -280,16 +286,17 @@ export const NetworkRuleUpsertDialog: React.VFC<{
                     {openInputAllowedUser ? <ExpandLess /> : <Add />}
                   </IconButton>
                 </Box>
-                <Stack alignItems="center" mb={1}>
-                  <Grid container justifyContent="center" sx={{ width: 300 }}>
+                <Stack sx={{ alignItems: "center", mb: 1 }}>
+                  <Grid container sx={{ justifyContent: "center", width: 300 }}>
                     {fields.map((v, i) => (
-                      <Grid item key={i}>
+                      <Grid key={i}>
                         <Chip
                           color="secondary"
                           key={i}
                           label={v.name}
                           sx={{ m: 0.05 }}
                           onDelete={() => remove(i)}
+                          deleteIcon={<Cancel data-testid="CancelIcon" />}
                         />
                       </Grid>
                     ))}
@@ -299,25 +306,27 @@ export const NetworkRuleUpsertDialog: React.VFC<{
                   <TextField
                     label="User name"
                     {...register(`inputAllowedUser`)}
-                    InputProps={{
-                      endAdornment: (
-                        <IconButton
-                          size="small"
-                          onClick={() => {
-                            if (!getValues(`inputAllowedUser`)) return;
-                            if (
-                              fields
-                                .map((v) => v.name)
-                                .includes(getValues(`inputAllowedUser`))
-                            )
-                              return;
-                            append({ name: getValues(`inputAllowedUser`) });
-                            setValue(`inputAllowedUser`, "");
-                          }}
-                        >
-                          <Add />
-                        </IconButton>
-                      ),
+                    slotProps={{
+                      input: {
+                        endAdornment: (
+                          <IconButton
+                            size="small"
+                            onClick={() => {
+                              if (!getValues(`inputAllowedUser`)) return;
+                              if (
+                                fields
+                                  .map((v) => v.name)
+                                  .includes(getValues(`inputAllowedUser`))
+                              )
+                                return;
+                              append({ name: getValues(`inputAllowedUser`) });
+                              setValue(`inputAllowedUser`, "");
+                            }}
+                          >
+                            <Add />
+                          </IconButton>
+                        ),
+                      },
                     }}
                   />
                 )}
@@ -340,7 +349,7 @@ export const NetworkRuleUpsertDialog: React.VFC<{
   );
 };
 
-export const NetworkRuleDeleteDialog: React.VFC<{
+export const NetworkRuleDeleteDialog: React.FC<{
   workspace: Workspace;
   networkRule: NetworkRule;
   index: number;
