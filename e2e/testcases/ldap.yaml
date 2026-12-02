@@ -109,7 +109,7 @@ cases:
   - id: LDAP-09
     title: LDAP user signs in with the bind mode
     priority: P2
-    status: known-issue
+    status: done
     install: ldap-bind
     preconditions:
       - COSMO is installed with the bind mode of LDAP (`dashboard.auth.ldap.bindDn` of the chart) instead of the search mode (`make test-ldap-bind`).
@@ -117,10 +117,6 @@ cases:
       - do: Sign in as the LDAP user with the password of the LDAP server.
         expect:
           - access: Signed in. The workspace page is shown.
-            known_issue: true
-    known_issue: >-
-      The chart passes `dashboard.auth.ldap.baseDn` instead of `bindDn` to `--ldap-binddn`,
-      so the bind mode cannot be configured, and the LDAP user cannot sign in.
 
   - id: LDAP-10
     title: LDAP user signs in over LDAPS

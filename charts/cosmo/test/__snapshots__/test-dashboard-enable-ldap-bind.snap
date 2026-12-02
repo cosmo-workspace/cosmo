@@ -844,7 +844,7 @@ spec:
         - --ldap-url=ldap://example.com:389
         - --ldap-insecure-skip-verify=false
         - --ldap-start-tls=false
-        - --ldap-binddn=
+        - --ldap-binddn=uid=%s,ou=users,dc=cosmo,dc=io
         - --ldap-search-binddn=
         - --ldap-search-password=
         - --ldap-search-basedn=
