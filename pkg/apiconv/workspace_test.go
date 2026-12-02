@@ -315,7 +315,6 @@ func TestC2D_Workspace(t *testing.T) {
 				Raw: ptr.To(`apiVersion: cosmo-workspace.github.io/v1alpha1
 kind: Workspace
 metadata:
-  creationTimestamp: null
   name: ws1
 spec:
   network:

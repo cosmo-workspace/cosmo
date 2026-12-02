@@ -2,8 +2,7 @@
 SnapShot = """
 {
   \"metadata\": {
-    \"name\": \"test-pv-clusterinst1\",
-    \"creationTimestamp\": null
+    \"name\": \"test-pv-clusterinst1\"
   },
   \"spec\": {
     \"template\": {
@@ -45,7 +44,6 @@ SnapShot = """
 {
   \"metadata\": {
     \"name\": \"test-pv-clusterinst1-pv\",
-    \"creationTimestamp\": null,
     \"labels\": {
       \"cosmo-workspace.github.io/instance\": \"test-pv-clusterinst1\",
       \"cosmo-workspace.github.io/template\": \"test-storage-clustertmpl1\"
@@ -94,7 +92,6 @@ SnapShot = """
 {
   \"metadata\": {
     \"name\": \"test-pv-clusterinst1-sc\",
-    \"creationTimestamp\": null,
     \"labels\": {
       \"cosmo-workspace.github.io/instance\": \"test-pv-clusterinst1\",
       \"cosmo-workspace.github.io/template\": \"test-storage-clustertmpl1\"
@@ -126,7 +123,6 @@ SnapShot = """
   \"metadata\": {
     \"name\": \"test-pv-clusterinst1-pv\",
     \"namespace\": \"default\",
-    \"creationTimestamp\": null,
     \"labels\": {
       \"cosmo-workspace.github.io/instance\": \"test-pv-clusterinst1\",
       \"cosmo-workspace.github.io/template\": \"test-storage-clustertmpl1\"
@@ -167,8 +163,7 @@ SnapShot = """
 SnapShot = """
 {
   \"metadata\": {
-    \"name\": \"test-pv-clusterinst1\",
-    \"creationTimestamp\": null
+    \"name\": \"test-pv-clusterinst1\"
   },
   \"spec\": {
     \"template\": {
@@ -215,7 +210,6 @@ SnapShot = """
 {
   \"metadata\": {
     \"name\": \"test-pv-clusterinst1-pv\",
-    \"creationTimestamp\": null,
     \"labels\": {
       \"cosmo-workspace.github.io/instance\": \"test-pv-clusterinst1\",
       \"cosmo-workspace.github.io/template\": \"test-storage-clustertmpl1\"
@@ -264,7 +258,6 @@ SnapShot = """
 {
   \"metadata\": {
     \"name\": \"test-pv-clusterinst1-sc\",
-    \"creationTimestamp\": null,
     \"labels\": {
       \"cosmo-workspace.github.io/instance\": \"test-pv-clusterinst1\",
       \"cosmo-workspace.github.io/template\": \"test-storage-clustertmpl1\"

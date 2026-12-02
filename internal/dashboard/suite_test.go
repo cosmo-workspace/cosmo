@@ -7,11 +7,12 @@ import (
 	"testing"
 	"time"
 
+	"github.com/go-webauthn/webauthn/protocol"
 	"github.com/go-webauthn/webauthn/webauthn"
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 
-	"github.com/bufbuild/connect-go"
+	"connectrpc.com/connect"
 	utilruntime "k8s.io/apimachinery/pkg/util/runtime"
 	clientgoscheme "k8s.io/client-go/kubernetes/scheme"
 	"k8s.io/client-go/rest"
@@ -164,9 +165,13 @@ var _ = BeforeSuite(func() {
 
 	wconfig := &webauthn.Config{
 		RPDisplayName: "COSMO Dashboard",
-		RPID:          "localhost:8888",
+		RPID:          "localhost", // a domain without the port
 		RPOrigins:     []string{"http://localhost:8888"},
-		Debug:         true,
+		AuthenticatorSelection: protocol.AuthenticatorSelection{
+			RequireResidentKey: protocol.ResidentKeyNotRequired(),
+			UserVerification:   protocol.VerificationPreferred,
+		},
+		Debug: true,
 	}
 	wa, err := webauthn.New(wconfig)
 	Expect(err).NotTo(HaveOccurred())
@@ -244,4 +249,33 @@ func waitWorkspaceSynced(userName, wsName string) {
 		}
 		return got.ResourceVersion, nil
 	}, time.Second*10).Should(Equal(want.ResourceVersion))
+}
+
+// waitTemplatesSynced waits until the cache of the server has the same templates and
+// cluster templates as the API server, after creating or deleting them in a test.
+func waitTemplatesSynced() {
+	ctx := context.Background()
+	versions := func(c kosmo.Client) (map[string]string, error) {
+		m := map[string]string{}
+		var tmpls cosmov1alpha1.TemplateList
+		if err := c.List(ctx, &tmpls); err != nil {
+			return nil, err
+		}
+		for _, t := range tmpls.Items {
+			m["Template/"+t.Name] = t.ResourceVersion
+		}
+		var ctmpls cosmov1alpha1.ClusterTemplateList
+		if err := c.List(ctx, &ctmpls); err != nil {
+			return nil, err
+		}
+		for _, t := range ctmpls.Items {
+			m["ClusterTemplate/"+t.Name] = t.ResourceVersion
+		}
+		return m, nil
+	}
+	want, err := versions(k8sClient)
+	Expect(err).NotTo(HaveOccurred())
+	Eventually(func() (map[string]string, error) {
+		return versions(serverKlient)
+	}, time.Second*10).Should(Equal(want))
 }

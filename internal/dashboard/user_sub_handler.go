@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"reflect"
 
-	connect_go "github.com/bufbuild/connect-go"
+	connect_go "connectrpc.com/connect"
 	"k8s.io/apimachinery/pkg/types"
 	"k8s.io/utils/ptr"
 

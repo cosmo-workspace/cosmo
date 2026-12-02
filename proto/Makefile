@@ -1,9 +1,17 @@
 # documents
 # - buf          https://docs.buf.build/introduction
-# - connect      https://connect.build/docs/introduction
+# - connect      https://connectrpc.com/docs/introduction
 # - validate     https://github.com/bufbuild/protoc-gen-validate
 
-GOBIN = $(if $(shell go env GOBIN),$(shell go env GOBIN),$(shell go env GOPATH)/bin)
+# The generators are installed in ./bin with fixed versions, so that the generated code does not depend on the machine.
+# Keep the versions of protoc-gen-go, protoc-gen-validate and connect the same as in ../go.mod.
+BUF_VERSION ?= v1.75.0
+PROTOC_GEN_GO_VERSION ?= v1.36.12
+PROTOC_GEN_VALIDATE_VERSION ?= v1.3.3
+CONNECT_GO_VERSION ?= v1.21.1
+PROTOC_GEN_DOC_VERSION ?= v1.5.1
+
+GOBIN = $(CURDIR)/bin
 NODEBIN = node_modules/.bin
 export PATH := $(GOBIN):$(NODEBIN):$(PATH)
 
@@ -23,19 +31,19 @@ generate-ts: $(GOBIN)/buf $(NODEBIN)/protoc-gen-es $(NODEBIN)/protoc-gen-connect
 ##@ Download Binary
 ##---------------------------------------------------------------------
 $(GOBIN)/buf:
-	go install github.com/bufbuild/buf/cmd/buf@latest
+	GOBIN=$(GOBIN) go install github.com/bufbuild/buf/cmd/buf@$(BUF_VERSION)
 
 $(GOBIN)/protoc-gen-connect-go:
-	go install github.com/bufbuild/connect-go/cmd/protoc-gen-connect-go@latest
+	GOBIN=$(GOBIN) go install connectrpc.com/connect/cmd/protoc-gen-connect-go@$(CONNECT_GO_VERSION)
 
 $(GOBIN)/protoc-gen-go:
-	go install google.golang.org/protobuf/cmd/protoc-gen-go@latest
+	GOBIN=$(GOBIN) go install google.golang.org/protobuf/cmd/protoc-gen-go@$(PROTOC_GEN_GO_VERSION)
 
 $(GOBIN)/protoc-gen-validate:
-	go install github.com/envoyproxy/protoc-gen-validate@latest
+	GOBIN=$(GOBIN) go install github.com/envoyproxy/protoc-gen-validate@$(PROTOC_GEN_VALIDATE_VERSION)
 
 $(GOBIN)/protoc-gen-doc:
-	go install github.com/pseudomuto/protoc-gen-doc/cmd/protoc-gen-doc@latest
+	GOBIN=$(GOBIN) go install github.com/pseudomuto/protoc-gen-doc/cmd/protoc-gen-doc@$(PROTOC_GEN_DOC_VERSION)
 
 $(NODEBIN)/protoc-gen-es:
 	yarn install

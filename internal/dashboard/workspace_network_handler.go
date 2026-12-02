@@ -3,7 +3,7 @@ package dashboard
 import (
 	"context"
 
-	connect_go "github.com/bufbuild/connect-go"
+	connect_go "connectrpc.com/connect"
 
 	cosmov1alpha1 "github.com/cosmo-workspace/cosmo/api/v1alpha1"
 	"github.com/cosmo-workspace/cosmo/pkg/apiconv"

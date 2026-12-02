@@ -1,4 +1,4 @@
-FROM golang:1.22 as base
+FROM golang:1.27 as base
 
 ENV GO111MODULE=on
 
@@ -20,6 +20,7 @@ COPY api/ api/
 COPY pkg/ pkg/
 COPY proto/ proto/
 COPY internal/ internal/
+COPY third_party/ third_party/
 
 # Build
 RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o dashboard ./cmd/dashboard/main.go

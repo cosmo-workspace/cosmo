@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	connect_go "github.com/bufbuild/connect-go"
+	connect_go "connectrpc.com/connect"
 	webauthnproto "github.com/go-webauthn/webauthn/protocol"
 	"github.com/go-webauthn/webauthn/webauthn"
 	"google.golang.org/protobuf/types/known/timestamppb"

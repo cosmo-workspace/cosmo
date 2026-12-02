@@ -4,7 +4,6 @@ SnapShot = """
   \"metadata\": {
     \"name\": \"test-inst1-deploy\",
     \"namespace\": \"default\",
-    \"creationTimestamp\": null,
     \"labels\": {
       \"cosmo-workspace.github.io/instance\": \"test-inst1\",
       \"cosmo-workspace.github.io/template\": \"test-nginx-tmpl1\"
@@ -29,7 +28,6 @@ SnapShot = """
     },
     \"template\": {
       \"metadata\": {
-        \"creationTimestamp\": null,
         \"labels\": {
           \"cosmo-workspace.github.io/instance\": \"test-inst1\"
         }
@@ -79,7 +77,6 @@ SnapShot = """
   \"metadata\": {
     \"name\": \"test-inst1-svc\",
     \"namespace\": \"default\",
-    \"creationTimestamp\": null,
     \"labels\": {
       \"cosmo-workspace.github.io/instance\": \"test-inst1\",
       \"cosmo-workspace.github.io/template\": \"test-nginx-tmpl1\"
@@ -128,7 +125,6 @@ SnapShot = """
   \"metadata\": {
     \"name\": \"test-inst1-ing\",
     \"namespace\": \"default\",
-    \"creationTimestamp\": null,
     \"labels\": {
       \"cosmo-workspace.github.io/instance\": \"test-inst1\",
       \"cosmo-workspace.github.io/template\": \"test-nginx-tmpl1\"
@@ -178,8 +174,7 @@ SnapShot = """
 {
   \"metadata\": {
     \"name\": \"test-inst1\",
-    \"namespace\": \"default\",
-    \"creationTimestamp\": null
+    \"namespace\": \"default\"
   },
   \"spec\": {
     \"template\": {
@@ -224,8 +219,7 @@ SnapShot = """
 {
   \"metadata\": {
     \"name\": \"test-inst1\",
-    \"namespace\": \"default\",
-    \"creationTimestamp\": null
+    \"namespace\": \"default\"
   },
   \"spec\": {
     \"template\": {
@@ -297,8 +291,7 @@ SnapShot = """
 {
   \"metadata\": {
     \"name\": \"test-inst1\",
-    \"namespace\": \"default\",
-    \"creationTimestamp\": null
+    \"namespace\": \"default\"
   },
   \"spec\": {
     \"template\": {
@@ -371,7 +364,6 @@ SnapShot = """
   \"metadata\": {
     \"name\": \"test-inst1-deploy\",
     \"namespace\": \"default\",
-    \"creationTimestamp\": null,
     \"labels\": {
       \"cosmo-workspace.github.io/instance\": \"test-inst1\",
       \"cosmo-workspace.github.io/template\": \"test-nginx-tmpl1\"
@@ -396,7 +388,6 @@ SnapShot = """
     },
     \"template\": {
       \"metadata\": {
-        \"creationTimestamp\": null,
         \"labels\": {
           \"cosmo-workspace.github.io/instance\": \"test-inst1\"
         }
@@ -446,7 +437,6 @@ SnapShot = """
   \"metadata\": {
     \"name\": \"test-inst1-svc\",
     \"namespace\": \"default\",
-    \"creationTimestamp\": null,
     \"labels\": {
       \"cosmo-workspace.github.io/instance\": \"test-inst1\",
       \"cosmo-workspace.github.io/template\": \"test-nginx-tmpl1\"

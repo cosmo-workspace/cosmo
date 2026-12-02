@@ -3,7 +3,6 @@ SnapShot = """
 {
   \"metadata\": {
     \"name\": \"pod-list-cr\",
-    \"creationTimestamp\": null,
     \"labels\": {
       \"cosmo-workspace.github.io/instance\": \"cluster-tmpl-test\",
       \"cosmo-workspace.github.io/template\": \"cluster-tmpl-test\"
@@ -42,7 +41,6 @@ SnapShot = """
 {
   \"metadata\": {
     \"name\": \"pod-list-cr\",
-    \"creationTimestamp\": null,
     \"labels\": {
       \"cosmo-workspace.github.io/instance\": \"cluster-tmpl-test\",
       \"cosmo-workspace.github.io/template\": \"cluster-tmpl-test\"
@@ -81,8 +79,7 @@ SnapShot = """
 SnapShot = """
 {
   \"metadata\": {
-    \"name\": \"cluster-tmpl-test\",
-    \"creationTimestamp\": null
+    \"name\": \"cluster-tmpl-test\"
   },
   \"spec\": {
     \"template\": {

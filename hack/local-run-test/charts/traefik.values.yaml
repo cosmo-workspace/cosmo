@@ -4,13 +4,13 @@ traefik:
   fullnameOverride: traefik
 
   service:
-    type: LoadBalancer
+    spec:
+      type: LoadBalancer
 
-  logs:
-    general:
-      level: DEBUG
-    access:
-      enabled: true
+  log:
+    level: DEBUG
+  accessLog:
+    enabled: true
 
   # for k3d. see https://github.com/k3s-io/k3s/blob/master/manifests/traefik.yaml
   tolerations:
@@ -23,14 +23,14 @@ traefik:
       operator: "Exists"
       effect: "NoSchedule"
 
-  # Create an IngressRoute for the dashboard
+  # The chart names its dashboard IngressRoute <release>-dashboard, which is
+  # cosmo-dashboard, the name of the IngressRoute of COSMO Dashboard. So keep
+  # it disabled and create the IngressRoute traefik-dashboard in extraObjects.
+  # The Makefile sets the host in matchRule.
   ingressRoute:
     dashboard:
-      enabled: true
+      enabled: false
       matchRule: Host(`traefik-dasbhoard.example.com`)
-      entryPoints: ["web", "websecure", "traefik"]
-      middlewares:
-        - name: traefik-dashboard-auth
 
   extraObjects:
     # authentication for Traefik Dashboard
@@ -51,3 +51,18 @@ traefik:
       spec:
         basicAuth:
           secret: traefik-dashboard-auth-secret
+    - apiVersion: traefik.io/v1alpha1
+      kind: IngressRoute
+      metadata:
+        name: traefik-dashboard
+        namespace: cosmo-system
+      spec:
+        entryPoints: ["web", "websecure", "traefik"]
+        routes:
+          - match: '{{ .Values.ingressRoute.dashboard.matchRule }}'
+            kind: Rule
+            services:
+              - name: api@internal
+                kind: TraefikService
+            middlewares:
+              - name: traefik-dashboard-auth

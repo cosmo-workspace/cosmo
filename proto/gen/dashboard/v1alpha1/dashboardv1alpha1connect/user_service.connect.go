@@ -9,9 +9,9 @@
 package dashboardv1alpha1connect
 
 import (
+	connect "connectrpc.com/connect"
 	context "context"
 	errors "errors"
-	connect_go "github.com/bufbuild/connect-go"
 	v1alpha1 "github.com/cosmo-workspace/cosmo/proto/gen/dashboard/v1alpha1"
 	http "net/http"
 	strings "strings"
@@ -22,7 +22,7 @@ import (
 // generated with a version of connect newer than the one compiled into your binary. You can fix the
 // problem by either regenerating this code with an older version of connect or updating the connect
 // version compiled into your binary.
-const _ = connect_go.IsAtLeastVersion0_1_0
+const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// UserServiceName is the fully-qualified name of the UserService service.
@@ -67,25 +67,25 @@ const (
 // UserServiceClient is a client for the dashboard.v1alpha1.UserService service.
 type UserServiceClient interface {
 	// Delete user by ID
-	DeleteUser(context.Context, *connect_go.Request[v1alpha1.DeleteUserRequest]) (*connect_go.Response[v1alpha1.DeleteUserResponse], error)
+	DeleteUser(context.Context, *connect.Request[v1alpha1.DeleteUserRequest]) (*connect.Response[v1alpha1.DeleteUserResponse], error)
 	// Returns a single User model
-	GetUser(context.Context, *connect_go.Request[v1alpha1.GetUserRequest]) (*connect_go.Response[v1alpha1.GetUserResponse], error)
+	GetUser(context.Context, *connect.Request[v1alpha1.GetUserRequest]) (*connect.Response[v1alpha1.GetUserResponse], error)
 	// Returns an array of User model
-	GetUsers(context.Context, *connect_go.Request[v1alpha1.GetUsersRequest]) (*connect_go.Response[v1alpha1.GetUsersResponse], error)
+	GetUsers(context.Context, *connect.Request[v1alpha1.GetUsersRequest]) (*connect.Response[v1alpha1.GetUsersResponse], error)
 	// Returns events for User
-	GetEvents(context.Context, *connect_go.Request[v1alpha1.GetEventsRequest]) (*connect_go.Response[v1alpha1.GetEventsResponse], error)
+	GetEvents(context.Context, *connect.Request[v1alpha1.GetEventsRequest]) (*connect.Response[v1alpha1.GetEventsResponse], error)
 	// Create a new User
-	CreateUser(context.Context, *connect_go.Request[v1alpha1.CreateUserRequest]) (*connect_go.Response[v1alpha1.CreateUserResponse], error)
+	CreateUser(context.Context, *connect.Request[v1alpha1.CreateUserRequest]) (*connect.Response[v1alpha1.CreateUserResponse], error)
 	// Update user display name
-	UpdateUserDisplayName(context.Context, *connect_go.Request[v1alpha1.UpdateUserDisplayNameRequest]) (*connect_go.Response[v1alpha1.UpdateUserDisplayNameResponse], error)
+	UpdateUserDisplayName(context.Context, *connect.Request[v1alpha1.UpdateUserDisplayNameRequest]) (*connect.Response[v1alpha1.UpdateUserDisplayNameResponse], error)
 	// Update a single User password
-	UpdateUserPassword(context.Context, *connect_go.Request[v1alpha1.UpdateUserPasswordRequest]) (*connect_go.Response[v1alpha1.UpdateUserPasswordResponse], error)
+	UpdateUserPassword(context.Context, *connect.Request[v1alpha1.UpdateUserPasswordRequest]) (*connect.Response[v1alpha1.UpdateUserPasswordResponse], error)
 	// Update a single User role
-	UpdateUserRole(context.Context, *connect_go.Request[v1alpha1.UpdateUserRoleRequest]) (*connect_go.Response[v1alpha1.UpdateUserRoleResponse], error)
+	UpdateUserRole(context.Context, *connect.Request[v1alpha1.UpdateUserRoleRequest]) (*connect.Response[v1alpha1.UpdateUserRoleResponse], error)
 	// Update a single User role
-	UpdateUserAddons(context.Context, *connect_go.Request[v1alpha1.UpdateUserAddonsRequest]) (*connect_go.Response[v1alpha1.UpdateUserAddonsResponse], error)
+	UpdateUserAddons(context.Context, *connect.Request[v1alpha1.UpdateUserAddonsRequest]) (*connect.Response[v1alpha1.UpdateUserAddonsResponse], error)
 	// Update user delete policy
-	UpdateUserDeletePolicy(context.Context, *connect_go.Request[v1alpha1.UpdateUserDeletePolicyRequest]) (*connect_go.Response[v1alpha1.UpdateUserDeletePolicyResponse], error)
+	UpdateUserDeletePolicy(context.Context, *connect.Request[v1alpha1.UpdateUserDeletePolicyRequest]) (*connect.Response[v1alpha1.UpdateUserDeletePolicyResponse], error)
 }
 
 // NewUserServiceClient constructs a client for the dashboard.v1alpha1.UserService service. By
@@ -95,148 +95,159 @@ type UserServiceClient interface {
 //
 // The URL supplied here should be the base URL for the Connect or gRPC server (for example,
 // http://api.acme.com or https://acme.com/grpc).
-func NewUserServiceClient(httpClient connect_go.HTTPClient, baseURL string, opts ...connect_go.ClientOption) UserServiceClient {
+func NewUserServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) UserServiceClient {
 	baseURL = strings.TrimRight(baseURL, "/")
+	userServiceMethods := v1alpha1.File_dashboard_v1alpha1_user_service_proto.Services().ByName("UserService").Methods()
 	return &userServiceClient{
-		deleteUser: connect_go.NewClient[v1alpha1.DeleteUserRequest, v1alpha1.DeleteUserResponse](
+		deleteUser: connect.NewClient[v1alpha1.DeleteUserRequest, v1alpha1.DeleteUserResponse](
 			httpClient,
 			baseURL+UserServiceDeleteUserProcedure,
-			opts...,
+			connect.WithSchema(userServiceMethods.ByName("DeleteUser")),
+			connect.WithClientOptions(opts...),
 		),
-		getUser: connect_go.NewClient[v1alpha1.GetUserRequest, v1alpha1.GetUserResponse](
+		getUser: connect.NewClient[v1alpha1.GetUserRequest, v1alpha1.GetUserResponse](
 			httpClient,
 			baseURL+UserServiceGetUserProcedure,
-			opts...,
+			connect.WithSchema(userServiceMethods.ByName("GetUser")),
+			connect.WithClientOptions(opts...),
 		),
-		getUsers: connect_go.NewClient[v1alpha1.GetUsersRequest, v1alpha1.GetUsersResponse](
+		getUsers: connect.NewClient[v1alpha1.GetUsersRequest, v1alpha1.GetUsersResponse](
 			httpClient,
 			baseURL+UserServiceGetUsersProcedure,
-			opts...,
+			connect.WithSchema(userServiceMethods.ByName("GetUsers")),
+			connect.WithClientOptions(opts...),
 		),
-		getEvents: connect_go.NewClient[v1alpha1.GetEventsRequest, v1alpha1.GetEventsResponse](
+		getEvents: connect.NewClient[v1alpha1.GetEventsRequest, v1alpha1.GetEventsResponse](
 			httpClient,
 			baseURL+UserServiceGetEventsProcedure,
-			opts...,
+			connect.WithSchema(userServiceMethods.ByName("GetEvents")),
+			connect.WithClientOptions(opts...),
 		),
-		createUser: connect_go.NewClient[v1alpha1.CreateUserRequest, v1alpha1.CreateUserResponse](
+		createUser: connect.NewClient[v1alpha1.CreateUserRequest, v1alpha1.CreateUserResponse](
 			httpClient,
 			baseURL+UserServiceCreateUserProcedure,
-			opts...,
+			connect.WithSchema(userServiceMethods.ByName("CreateUser")),
+			connect.WithClientOptions(opts...),
 		),
-		updateUserDisplayName: connect_go.NewClient[v1alpha1.UpdateUserDisplayNameRequest, v1alpha1.UpdateUserDisplayNameResponse](
+		updateUserDisplayName: connect.NewClient[v1alpha1.UpdateUserDisplayNameRequest, v1alpha1.UpdateUserDisplayNameResponse](
 			httpClient,
 			baseURL+UserServiceUpdateUserDisplayNameProcedure,
-			opts...,
+			connect.WithSchema(userServiceMethods.ByName("UpdateUserDisplayName")),
+			connect.WithClientOptions(opts...),
 		),
-		updateUserPassword: connect_go.NewClient[v1alpha1.UpdateUserPasswordRequest, v1alpha1.UpdateUserPasswordResponse](
+		updateUserPassword: connect.NewClient[v1alpha1.UpdateUserPasswordRequest, v1alpha1.UpdateUserPasswordResponse](
 			httpClient,
 			baseURL+UserServiceUpdateUserPasswordProcedure,
-			opts...,
+			connect.WithSchema(userServiceMethods.ByName("UpdateUserPassword")),
+			connect.WithClientOptions(opts...),
 		),
-		updateUserRole: connect_go.NewClient[v1alpha1.UpdateUserRoleRequest, v1alpha1.UpdateUserRoleResponse](
+		updateUserRole: connect.NewClient[v1alpha1.UpdateUserRoleRequest, v1alpha1.UpdateUserRoleResponse](
 			httpClient,
 			baseURL+UserServiceUpdateUserRoleProcedure,
-			opts...,
+			connect.WithSchema(userServiceMethods.ByName("UpdateUserRole")),
+			connect.WithClientOptions(opts...),
 		),
-		updateUserAddons: connect_go.NewClient[v1alpha1.UpdateUserAddonsRequest, v1alpha1.UpdateUserAddonsResponse](
+		updateUserAddons: connect.NewClient[v1alpha1.UpdateUserAddonsRequest, v1alpha1.UpdateUserAddonsResponse](
 			httpClient,
 			baseURL+UserServiceUpdateUserAddonsProcedure,
-			opts...,
+			connect.WithSchema(userServiceMethods.ByName("UpdateUserAddons")),
+			connect.WithClientOptions(opts...),
 		),
-		updateUserDeletePolicy: connect_go.NewClient[v1alpha1.UpdateUserDeletePolicyRequest, v1alpha1.UpdateUserDeletePolicyResponse](
+		updateUserDeletePolicy: connect.NewClient[v1alpha1.UpdateUserDeletePolicyRequest, v1alpha1.UpdateUserDeletePolicyResponse](
 			httpClient,
 			baseURL+UserServiceUpdateUserDeletePolicyProcedure,
-			opts...,
+			connect.WithSchema(userServiceMethods.ByName("UpdateUserDeletePolicy")),
+			connect.WithClientOptions(opts...),
 		),
 	}
 }
 
 // userServiceClient implements UserServiceClient.
 type userServiceClient struct {
-	deleteUser             *connect_go.Client[v1alpha1.DeleteUserRequest, v1alpha1.DeleteUserResponse]
-	getUser                *connect_go.Client[v1alpha1.GetUserRequest, v1alpha1.GetUserResponse]
-	getUsers               *connect_go.Client[v1alpha1.GetUsersRequest, v1alpha1.GetUsersResponse]
-	getEvents              *connect_go.Client[v1alpha1.GetEventsRequest, v1alpha1.GetEventsResponse]
-	createUser             *connect_go.Client[v1alpha1.CreateUserRequest, v1alpha1.CreateUserResponse]
-	updateUserDisplayName  *connect_go.Client[v1alpha1.UpdateUserDisplayNameRequest, v1alpha1.UpdateUserDisplayNameResponse]
-	updateUserPassword     *connect_go.Client[v1alpha1.UpdateUserPasswordRequest, v1alpha1.UpdateUserPasswordResponse]
-	updateUserRole         *connect_go.Client[v1alpha1.UpdateUserRoleRequest, v1alpha1.UpdateUserRoleResponse]
-	updateUserAddons       *connect_go.Client[v1alpha1.UpdateUserAddonsRequest, v1alpha1.UpdateUserAddonsResponse]
-	updateUserDeletePolicy *connect_go.Client[v1alpha1.UpdateUserDeletePolicyRequest, v1alpha1.UpdateUserDeletePolicyResponse]
+	deleteUser             *connect.Client[v1alpha1.DeleteUserRequest, v1alpha1.DeleteUserResponse]
+	getUser                *connect.Client[v1alpha1.GetUserRequest, v1alpha1.GetUserResponse]
+	getUsers               *connect.Client[v1alpha1.GetUsersRequest, v1alpha1.GetUsersResponse]
+	getEvents              *connect.Client[v1alpha1.GetEventsRequest, v1alpha1.GetEventsResponse]
+	createUser             *connect.Client[v1alpha1.CreateUserRequest, v1alpha1.CreateUserResponse]
+	updateUserDisplayName  *connect.Client[v1alpha1.UpdateUserDisplayNameRequest, v1alpha1.UpdateUserDisplayNameResponse]
+	updateUserPassword     *connect.Client[v1alpha1.UpdateUserPasswordRequest, v1alpha1.UpdateUserPasswordResponse]
+	updateUserRole         *connect.Client[v1alpha1.UpdateUserRoleRequest, v1alpha1.UpdateUserRoleResponse]
+	updateUserAddons       *connect.Client[v1alpha1.UpdateUserAddonsRequest, v1alpha1.UpdateUserAddonsResponse]
+	updateUserDeletePolicy *connect.Client[v1alpha1.UpdateUserDeletePolicyRequest, v1alpha1.UpdateUserDeletePolicyResponse]
 }
 
 // DeleteUser calls dashboard.v1alpha1.UserService.DeleteUser.
-func (c *userServiceClient) DeleteUser(ctx context.Context, req *connect_go.Request[v1alpha1.DeleteUserRequest]) (*connect_go.Response[v1alpha1.DeleteUserResponse], error) {
+func (c *userServiceClient) DeleteUser(ctx context.Context, req *connect.Request[v1alpha1.DeleteUserRequest]) (*connect.Response[v1alpha1.DeleteUserResponse], error) {
 	return c.deleteUser.CallUnary(ctx, req)
 }
 
 // GetUser calls dashboard.v1alpha1.UserService.GetUser.
-func (c *userServiceClient) GetUser(ctx context.Context, req *connect_go.Request[v1alpha1.GetUserRequest]) (*connect_go.Response[v1alpha1.GetUserResponse], error) {
+func (c *userServiceClient) GetUser(ctx context.Context, req *connect.Request[v1alpha1.GetUserRequest]) (*connect.Response[v1alpha1.GetUserResponse], error) {
 	return c.getUser.CallUnary(ctx, req)
 }
 
 // GetUsers calls dashboard.v1alpha1.UserService.GetUsers.
-func (c *userServiceClient) GetUsers(ctx context.Context, req *connect_go.Request[v1alpha1.GetUsersRequest]) (*connect_go.Response[v1alpha1.GetUsersResponse], error) {
+func (c *userServiceClient) GetUsers(ctx context.Context, req *connect.Request[v1alpha1.GetUsersRequest]) (*connect.Response[v1alpha1.GetUsersResponse], error) {
 	return c.getUsers.CallUnary(ctx, req)
 }
 
 // GetEvents calls dashboard.v1alpha1.UserService.GetEvents.
-func (c *userServiceClient) GetEvents(ctx context.Context, req *connect_go.Request[v1alpha1.GetEventsRequest]) (*connect_go.Response[v1alpha1.GetEventsResponse], error) {
+func (c *userServiceClient) GetEvents(ctx context.Context, req *connect.Request[v1alpha1.GetEventsRequest]) (*connect.Response[v1alpha1.GetEventsResponse], error) {
 	return c.getEvents.CallUnary(ctx, req)
 }
 
 // CreateUser calls dashboard.v1alpha1.UserService.CreateUser.
-func (c *userServiceClient) CreateUser(ctx context.Context, req *connect_go.Request[v1alpha1.CreateUserRequest]) (*connect_go.Response[v1alpha1.CreateUserResponse], error) {
+func (c *userServiceClient) CreateUser(ctx context.Context, req *connect.Request[v1alpha1.CreateUserRequest]) (*connect.Response[v1alpha1.CreateUserResponse], error) {
 	return c.createUser.CallUnary(ctx, req)
 }
 
 // UpdateUserDisplayName calls dashboard.v1alpha1.UserService.UpdateUserDisplayName.
-func (c *userServiceClient) UpdateUserDisplayName(ctx context.Context, req *connect_go.Request[v1alpha1.UpdateUserDisplayNameRequest]) (*connect_go.Response[v1alpha1.UpdateUserDisplayNameResponse], error) {
+func (c *userServiceClient) UpdateUserDisplayName(ctx context.Context, req *connect.Request[v1alpha1.UpdateUserDisplayNameRequest]) (*connect.Response[v1alpha1.UpdateUserDisplayNameResponse], error) {
 	return c.updateUserDisplayName.CallUnary(ctx, req)
 }
 
 // UpdateUserPassword calls dashboard.v1alpha1.UserService.UpdateUserPassword.
-func (c *userServiceClient) UpdateUserPassword(ctx context.Context, req *connect_go.Request[v1alpha1.UpdateUserPasswordRequest]) (*connect_go.Response[v1alpha1.UpdateUserPasswordResponse], error) {
+func (c *userServiceClient) UpdateUserPassword(ctx context.Context, req *connect.Request[v1alpha1.UpdateUserPasswordRequest]) (*connect.Response[v1alpha1.UpdateUserPasswordResponse], error) {
 	return c.updateUserPassword.CallUnary(ctx, req)
 }
 
 // UpdateUserRole calls dashboard.v1alpha1.UserService.UpdateUserRole.
-func (c *userServiceClient) UpdateUserRole(ctx context.Context, req *connect_go.Request[v1alpha1.UpdateUserRoleRequest]) (*connect_go.Response[v1alpha1.UpdateUserRoleResponse], error) {
+func (c *userServiceClient) UpdateUserRole(ctx context.Context, req *connect.Request[v1alpha1.UpdateUserRoleRequest]) (*connect.Response[v1alpha1.UpdateUserRoleResponse], error) {
 	return c.updateUserRole.CallUnary(ctx, req)
 }
 
 // UpdateUserAddons calls dashboard.v1alpha1.UserService.UpdateUserAddons.
-func (c *userServiceClient) UpdateUserAddons(ctx context.Context, req *connect_go.Request[v1alpha1.UpdateUserAddonsRequest]) (*connect_go.Response[v1alpha1.UpdateUserAddonsResponse], error) {
+func (c *userServiceClient) UpdateUserAddons(ctx context.Context, req *connect.Request[v1alpha1.UpdateUserAddonsRequest]) (*connect.Response[v1alpha1.UpdateUserAddonsResponse], error) {
 	return c.updateUserAddons.CallUnary(ctx, req)
 }
 
 // UpdateUserDeletePolicy calls dashboard.v1alpha1.UserService.UpdateUserDeletePolicy.
-func (c *userServiceClient) UpdateUserDeletePolicy(ctx context.Context, req *connect_go.Request[v1alpha1.UpdateUserDeletePolicyRequest]) (*connect_go.Response[v1alpha1.UpdateUserDeletePolicyResponse], error) {
+func (c *userServiceClient) UpdateUserDeletePolicy(ctx context.Context, req *connect.Request[v1alpha1.UpdateUserDeletePolicyRequest]) (*connect.Response[v1alpha1.UpdateUserDeletePolicyResponse], error) {
 	return c.updateUserDeletePolicy.CallUnary(ctx, req)
 }
 
 // UserServiceHandler is an implementation of the dashboard.v1alpha1.UserService service.
 type UserServiceHandler interface {
 	// Delete user by ID
-	DeleteUser(context.Context, *connect_go.Request[v1alpha1.DeleteUserRequest]) (*connect_go.Response[v1alpha1.DeleteUserResponse], error)
+	DeleteUser(context.Context, *connect.Request[v1alpha1.DeleteUserRequest]) (*connect.Response[v1alpha1.DeleteUserResponse], error)
 	// Returns a single User model
-	GetUser(context.Context, *connect_go.Request[v1alpha1.GetUserRequest]) (*connect_go.Response[v1alpha1.GetUserResponse], error)
+	GetUser(context.Context, *connect.Request[v1alpha1.GetUserRequest]) (*connect.Response[v1alpha1.GetUserResponse], error)
 	// Returns an array of User model
-	GetUsers(context.Context, *connect_go.Request[v1alpha1.GetUsersRequest]) (*connect_go.Response[v1alpha1.GetUsersResponse], error)
+	GetUsers(context.Context, *connect.Request[v1alpha1.GetUsersRequest]) (*connect.Response[v1alpha1.GetUsersResponse], error)
 	// Returns events for User
-	GetEvents(context.Context, *connect_go.Request[v1alpha1.GetEventsRequest]) (*connect_go.Response[v1alpha1.GetEventsResponse], error)
+	GetEvents(context.Context, *connect.Request[v1alpha1.GetEventsRequest]) (*connect.Response[v1alpha1.GetEventsResponse], error)
 	// Create a new User
-	CreateUser(context.Context, *connect_go.Request[v1alpha1.CreateUserRequest]) (*connect_go.Response[v1alpha1.CreateUserResponse], error)
+	CreateUser(context.Context, *connect.Request[v1alpha1.CreateUserRequest]) (*connect.Response[v1alpha1.CreateUserResponse], error)
 	// Update user display name
-	UpdateUserDisplayName(context.Context, *connect_go.Request[v1alpha1.UpdateUserDisplayNameRequest]) (*connect_go.Response[v1alpha1.UpdateUserDisplayNameResponse], error)
+	UpdateUserDisplayName(context.Context, *connect.Request[v1alpha1.UpdateUserDisplayNameRequest]) (*connect.Response[v1alpha1.UpdateUserDisplayNameResponse], error)
 	// Update a single User password
-	UpdateUserPassword(context.Context, *connect_go.Request[v1alpha1.UpdateUserPasswordRequest]) (*connect_go.Response[v1alpha1.UpdateUserPasswordResponse], error)
+	UpdateUserPassword(context.Context, *connect.Request[v1alpha1.UpdateUserPasswordRequest]) (*connect.Response[v1alpha1.UpdateUserPasswordResponse], error)
 	// Update a single User role
-	UpdateUserRole(context.Context, *connect_go.Request[v1alpha1.UpdateUserRoleRequest]) (*connect_go.Response[v1alpha1.UpdateUserRoleResponse], error)
+	UpdateUserRole(context.Context, *connect.Request[v1alpha1.UpdateUserRoleRequest]) (*connect.Response[v1alpha1.UpdateUserRoleResponse], error)
 	// Update a single User role
-	UpdateUserAddons(context.Context, *connect_go.Request[v1alpha1.UpdateUserAddonsRequest]) (*connect_go.Response[v1alpha1.UpdateUserAddonsResponse], error)
+	UpdateUserAddons(context.Context, *connect.Request[v1alpha1.UpdateUserAddonsRequest]) (*connect.Response[v1alpha1.UpdateUserAddonsResponse], error)
 	// Update user delete policy
-	UpdateUserDeletePolicy(context.Context, *connect_go.Request[v1alpha1.UpdateUserDeletePolicyRequest]) (*connect_go.Response[v1alpha1.UpdateUserDeletePolicyResponse], error)
+	UpdateUserDeletePolicy(context.Context, *connect.Request[v1alpha1.UpdateUserDeletePolicyRequest]) (*connect.Response[v1alpha1.UpdateUserDeletePolicyResponse], error)
 }
 
 // NewUserServiceHandler builds an HTTP handler from the service implementation. It returns the path
@@ -244,100 +255,135 @@ type UserServiceHandler interface {
 //
 // By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
 // and JSON codecs. They also support gzip compression.
-func NewUserServiceHandler(svc UserServiceHandler, opts ...connect_go.HandlerOption) (string, http.Handler) {
-	mux := http.NewServeMux()
-	mux.Handle(UserServiceDeleteUserProcedure, connect_go.NewUnaryHandler(
+func NewUserServiceHandler(svc UserServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
+	userServiceMethods := v1alpha1.File_dashboard_v1alpha1_user_service_proto.Services().ByName("UserService").Methods()
+	userServiceDeleteUserHandler := connect.NewUnaryHandler(
 		UserServiceDeleteUserProcedure,
 		svc.DeleteUser,
-		opts...,
-	))
-	mux.Handle(UserServiceGetUserProcedure, connect_go.NewUnaryHandler(
+		connect.WithSchema(userServiceMethods.ByName("DeleteUser")),
+		connect.WithHandlerOptions(opts...),
+	)
+	userServiceGetUserHandler := connect.NewUnaryHandler(
 		UserServiceGetUserProcedure,
 		svc.GetUser,
-		opts...,
-	))
-	mux.Handle(UserServiceGetUsersProcedure, connect_go.NewUnaryHandler(
+		connect.WithSchema(userServiceMethods.ByName("GetUser")),
+		connect.WithHandlerOptions(opts...),
+	)
+	userServiceGetUsersHandler := connect.NewUnaryHandler(
 		UserServiceGetUsersProcedure,
 		svc.GetUsers,
-		opts...,
-	))
-	mux.Handle(UserServiceGetEventsProcedure, connect_go.NewUnaryHandler(
+		connect.WithSchema(userServiceMethods.ByName("GetUsers")),
+		connect.WithHandlerOptions(opts...),
+	)
+	userServiceGetEventsHandler := connect.NewUnaryHandler(
 		UserServiceGetEventsProcedure,
 		svc.GetEvents,
-		opts...,
-	))
-	mux.Handle(UserServiceCreateUserProcedure, connect_go.NewUnaryHandler(
+		connect.WithSchema(userServiceMethods.ByName("GetEvents")),
+		connect.WithHandlerOptions(opts...),
+	)
+	userServiceCreateUserHandler := connect.NewUnaryHandler(
 		UserServiceCreateUserProcedure,
 		svc.CreateUser,
-		opts...,
-	))
-	mux.Handle(UserServiceUpdateUserDisplayNameProcedure, connect_go.NewUnaryHandler(
+		connect.WithSchema(userServiceMethods.ByName("CreateUser")),
+		connect.WithHandlerOptions(opts...),
+	)
+	userServiceUpdateUserDisplayNameHandler := connect.NewUnaryHandler(
 		UserServiceUpdateUserDisplayNameProcedure,
 		svc.UpdateUserDisplayName,
-		opts...,
-	))
-	mux.Handle(UserServiceUpdateUserPasswordProcedure, connect_go.NewUnaryHandler(
+		connect.WithSchema(userServiceMethods.ByName("UpdateUserDisplayName")),
+		connect.WithHandlerOptions(opts...),
+	)
+	userServiceUpdateUserPasswordHandler := connect.NewUnaryHandler(
 		UserServiceUpdateUserPasswordProcedure,
 		svc.UpdateUserPassword,
-		opts...,
-	))
-	mux.Handle(UserServiceUpdateUserRoleProcedure, connect_go.NewUnaryHandler(
+		connect.WithSchema(userServiceMethods.ByName("UpdateUserPassword")),
+		connect.WithHandlerOptions(opts...),
+	)
+	userServiceUpdateUserRoleHandler := connect.NewUnaryHandler(
 		UserServiceUpdateUserRoleProcedure,
 		svc.UpdateUserRole,
-		opts...,
-	))
-	mux.Handle(UserServiceUpdateUserAddonsProcedure, connect_go.NewUnaryHandler(
+		connect.WithSchema(userServiceMethods.ByName("UpdateUserRole")),
+		connect.WithHandlerOptions(opts...),
+	)
+	userServiceUpdateUserAddonsHandler := connect.NewUnaryHandler(
 		UserServiceUpdateUserAddonsProcedure,
 		svc.UpdateUserAddons,
-		opts...,
-	))
-	mux.Handle(UserServiceUpdateUserDeletePolicyProcedure, connect_go.NewUnaryHandler(
+		connect.WithSchema(userServiceMethods.ByName("UpdateUserAddons")),
+		connect.WithHandlerOptions(opts...),
+	)
+	userServiceUpdateUserDeletePolicyHandler := connect.NewUnaryHandler(
 		UserServiceUpdateUserDeletePolicyProcedure,
 		svc.UpdateUserDeletePolicy,
-		opts...,
-	))
-	return "/dashboard.v1alpha1.UserService/", mux
+		connect.WithSchema(userServiceMethods.ByName("UpdateUserDeletePolicy")),
+		connect.WithHandlerOptions(opts...),
+	)
+	return "/dashboard.v1alpha1.UserService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case UserServiceDeleteUserProcedure:
+			userServiceDeleteUserHandler.ServeHTTP(w, r)
+		case UserServiceGetUserProcedure:
+			userServiceGetUserHandler.ServeHTTP(w, r)
+		case UserServiceGetUsersProcedure:
+			userServiceGetUsersHandler.ServeHTTP(w, r)
+		case UserServiceGetEventsProcedure:
+			userServiceGetEventsHandler.ServeHTTP(w, r)
+		case UserServiceCreateUserProcedure:
+			userServiceCreateUserHandler.ServeHTTP(w, r)
+		case UserServiceUpdateUserDisplayNameProcedure:
+			userServiceUpdateUserDisplayNameHandler.ServeHTTP(w, r)
+		case UserServiceUpdateUserPasswordProcedure:
+			userServiceUpdateUserPasswordHandler.ServeHTTP(w, r)
+		case UserServiceUpdateUserRoleProcedure:
+			userServiceUpdateUserRoleHandler.ServeHTTP(w, r)
+		case UserServiceUpdateUserAddonsProcedure:
+			userServiceUpdateUserAddonsHandler.ServeHTTP(w, r)
+		case UserServiceUpdateUserDeletePolicyProcedure:
+			userServiceUpdateUserDeletePolicyHandler.ServeHTTP(w, r)
+		default:
+			http.NotFound(w, r)
+		}
+	})
 }
 
 // UnimplementedUserServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedUserServiceHandler struct{}
 
-func (UnimplementedUserServiceHandler) DeleteUser(context.Context, *connect_go.Request[v1alpha1.DeleteUserRequest]) (*connect_go.Response[v1alpha1.DeleteUserResponse], error) {
-	return nil, connect_go.NewError(connect_go.CodeUnimplemented, errors.New("dashboard.v1alpha1.UserService.DeleteUser is not implemented"))
+func (UnimplementedUserServiceHandler) DeleteUser(context.Context, *connect.Request[v1alpha1.DeleteUserRequest]) (*connect.Response[v1alpha1.DeleteUserResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("dashboard.v1alpha1.UserService.DeleteUser is not implemented"))
 }
 
-func (UnimplementedUserServiceHandler) GetUser(context.Context, *connect_go.Request[v1alpha1.GetUserRequest]) (*connect_go.Response[v1alpha1.GetUserResponse], error) {
-	return nil, connect_go.NewError(connect_go.CodeUnimplemented, errors.New("dashboard.v1alpha1.UserService.GetUser is not implemented"))
+func (UnimplementedUserServiceHandler) GetUser(context.Context, *connect.Request[v1alpha1.GetUserRequest]) (*connect.Response[v1alpha1.GetUserResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("dashboard.v1alpha1.UserService.GetUser is not implemented"))
 }
 
-func (UnimplementedUserServiceHandler) GetUsers(context.Context, *connect_go.Request[v1alpha1.GetUsersRequest]) (*connect_go.Response[v1alpha1.GetUsersResponse], error) {
-	return nil, connect_go.NewError(connect_go.CodeUnimplemented, errors.New("dashboard.v1alpha1.UserService.GetUsers is not implemented"))
+func (UnimplementedUserServiceHandler) GetUsers(context.Context, *connect.Request[v1alpha1.GetUsersRequest]) (*connect.Response[v1alpha1.GetUsersResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("dashboard.v1alpha1.UserService.GetUsers is not implemented"))
 }
 
-func (UnimplementedUserServiceHandler) GetEvents(context.Context, *connect_go.Request[v1alpha1.GetEventsRequest]) (*connect_go.Response[v1alpha1.GetEventsResponse], error) {
-	return nil, connect_go.NewError(connect_go.CodeUnimplemented, errors.New("dashboard.v1alpha1.UserService.GetEvents is not implemented"))
+func (UnimplementedUserServiceHandler) GetEvents(context.Context, *connect.Request[v1alpha1.GetEventsRequest]) (*connect.Response[v1alpha1.GetEventsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("dashboard.v1alpha1.UserService.GetEvents is not implemented"))
 }
 
-func (UnimplementedUserServiceHandler) CreateUser(context.Context, *connect_go.Request[v1alpha1.CreateUserRequest]) (*connect_go.Response[v1alpha1.CreateUserResponse], error) {
-	return nil, connect_go.NewError(connect_go.CodeUnimplemented, errors.New("dashboard.v1alpha1.UserService.CreateUser is not implemented"))
+func (UnimplementedUserServiceHandler) CreateUser(context.Context, *connect.Request[v1alpha1.CreateUserRequest]) (*connect.Response[v1alpha1.CreateUserResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("dashboard.v1alpha1.UserService.CreateUser is not implemented"))
 }
 
-func (UnimplementedUserServiceHandler) UpdateUserDisplayName(context.Context, *connect_go.Request[v1alpha1.UpdateUserDisplayNameRequest]) (*connect_go.Response[v1alpha1.UpdateUserDisplayNameResponse], error) {
-	return nil, connect_go.NewError(connect_go.CodeUnimplemented, errors.New("dashboard.v1alpha1.UserService.UpdateUserDisplayName is not implemented"))
+func (UnimplementedUserServiceHandler) UpdateUserDisplayName(context.Context, *connect.Request[v1alpha1.UpdateUserDisplayNameRequest]) (*connect.Response[v1alpha1.UpdateUserDisplayNameResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("dashboard.v1alpha1.UserService.UpdateUserDisplayName is not implemented"))
 }
 
-func (UnimplementedUserServiceHandler) UpdateUserPassword(context.Context, *connect_go.Request[v1alpha1.UpdateUserPasswordRequest]) (*connect_go.Response[v1alpha1.UpdateUserPasswordResponse], error) {
-	return nil, connect_go.NewError(connect_go.CodeUnimplemented, errors.New("dashboard.v1alpha1.UserService.UpdateUserPassword is not implemented"))
+func (UnimplementedUserServiceHandler) UpdateUserPassword(context.Context, *connect.Request[v1alpha1.UpdateUserPasswordRequest]) (*connect.Response[v1alpha1.UpdateUserPasswordResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("dashboard.v1alpha1.UserService.UpdateUserPassword is not implemented"))
 }
 
-func (UnimplementedUserServiceHandler) UpdateUserRole(context.Context, *connect_go.Request[v1alpha1.UpdateUserRoleRequest]) (*connect_go.Response[v1alpha1.UpdateUserRoleResponse], error) {
-	return nil, connect_go.NewError(connect_go.CodeUnimplemented, errors.New("dashboard.v1alpha1.UserService.UpdateUserRole is not implemented"))
+func (UnimplementedUserServiceHandler) UpdateUserRole(context.Context, *connect.Request[v1alpha1.UpdateUserRoleRequest]) (*connect.Response[v1alpha1.UpdateUserRoleResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("dashboard.v1alpha1.UserService.UpdateUserRole is not implemented"))
 }
 
-func (UnimplementedUserServiceHandler) UpdateUserAddons(context.Context, *connect_go.Request[v1alpha1.UpdateUserAddonsRequest]) (*connect_go.Response[v1alpha1.UpdateUserAddonsResponse], error) {
-	return nil, connect_go.NewError(connect_go.CodeUnimplemented, errors.New("dashboard.v1alpha1.UserService.UpdateUserAddons is not implemented"))
+func (UnimplementedUserServiceHandler) UpdateUserAddons(context.Context, *connect.Request[v1alpha1.UpdateUserAddonsRequest]) (*connect.Response[v1alpha1.UpdateUserAddonsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("dashboard.v1alpha1.UserService.UpdateUserAddons is not implemented"))
 }
 
-func (UnimplementedUserServiceHandler) UpdateUserDeletePolicy(context.Context, *connect_go.Request[v1alpha1.UpdateUserDeletePolicyRequest]) (*connect_go.Response[v1alpha1.UpdateUserDeletePolicyResponse], error) {
-	return nil, connect_go.NewError(connect_go.CodeUnimplemented, errors.New("dashboard.v1alpha1.UserService.UpdateUserDeletePolicy is not implemented"))
+func (UnimplementedUserServiceHandler) UpdateUserDeletePolicy(context.Context, *connect.Request[v1alpha1.UpdateUserDeletePolicyRequest]) (*connect.Response[v1alpha1.UpdateUserDeletePolicyResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("dashboard.v1alpha1.UserService.UpdateUserDeletePolicy is not implemented"))
 }

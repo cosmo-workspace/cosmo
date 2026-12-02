@@ -226,7 +226,6 @@ metadata:
     cosmo-workspace.github.io/required-useraddons: xxx,yyy
     cosmo-workspace.github.io/userroles: aaa,bbb
     useraddon.cosmo-workspace.github.io/default: "true"
-  creationTimestamp: null
   name: tmpl1
 spec:
   description: tmpl1 desc

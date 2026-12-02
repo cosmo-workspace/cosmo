@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"net/http"
 
-	connect_go "github.com/bufbuild/connect-go"
+	connect_go "connectrpc.com/connect"
 	"github.com/google/uuid"
 
 	apierrs "k8s.io/apimachinery/pkg/api/errors"

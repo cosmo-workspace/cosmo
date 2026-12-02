@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"time"
 
-	connect_go "github.com/bufbuild/connect-go"
+	connect_go "connectrpc.com/connect"
 	"google.golang.org/protobuf/types/known/emptypb"
 	"google.golang.org/protobuf/types/known/timestamppb"
 	apierrs "k8s.io/apimachinery/pkg/api/errors"

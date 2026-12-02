@@ -106,7 +106,7 @@ type CreateWorkspaceRequestMultiError []error
 
 // Error returns a concatenation of all the error messages it wraps.
 func (m CreateWorkspaceRequestMultiError) Error() string {
-	var msgs []string
+	msgs := make([]string, 0, len(m))
 	for _, err := range m {
 		msgs = append(msgs, err.Error())
 	}
@@ -239,7 +239,7 @@ type CreateWorkspaceResponseMultiError []error
 
 // Error returns a concatenation of all the error messages it wraps.
 func (m CreateWorkspaceResponseMultiError) Error() string {
-	var msgs []string
+	msgs := make([]string, 0, len(m))
 	for _, err := range m {
 		msgs = append(msgs, err.Error())
 	}
@@ -363,7 +363,7 @@ type DeleteWorkspaceRequestMultiError []error
 
 // Error returns a concatenation of all the error messages it wraps.
 func (m DeleteWorkspaceRequestMultiError) Error() string {
-	var msgs []string
+	msgs := make([]string, 0, len(m))
 	for _, err := range m {
 		msgs = append(msgs, err.Error())
 	}
@@ -496,7 +496,7 @@ type DeleteNetworkRuleResponseMultiError []error
 
 // Error returns a concatenation of all the error messages it wraps.
 func (m DeleteNetworkRuleResponseMultiError) Error() string {
-	var msgs []string
+	msgs := make([]string, 0, len(m))
 	for _, err := range m {
 		msgs = append(msgs, err.Error())
 	}
@@ -641,7 +641,7 @@ type UpdateWorkspaceRequestMultiError []error
 
 // Error returns a concatenation of all the error messages it wraps.
 func (m UpdateWorkspaceRequestMultiError) Error() string {
-	var msgs []string
+	msgs := make([]string, 0, len(m))
 	for _, err := range m {
 		msgs = append(msgs, err.Error())
 	}
@@ -774,7 +774,7 @@ type UpdateWorkspaceResponseMultiError []error
 
 // Error returns a concatenation of all the error messages it wraps.
 func (m UpdateWorkspaceResponseMultiError) Error() string {
-	var msgs []string
+	msgs := make([]string, 0, len(m))
 	for _, err := range m {
 		msgs = append(msgs, err.Error())
 	}
@@ -884,7 +884,7 @@ type GetWorkspaceRequestMultiError []error
 
 // Error returns a concatenation of all the error messages it wraps.
 func (m GetWorkspaceRequestMultiError) Error() string {
-	var msgs []string
+	msgs := make([]string, 0, len(m))
 	for _, err := range m {
 		msgs = append(msgs, err.Error())
 	}
@@ -1015,7 +1015,7 @@ type GetWorkspaceResponseMultiError []error
 
 // Error returns a concatenation of all the error messages it wraps.
 func (m GetWorkspaceResponseMultiError) Error() string {
-	var msgs []string
+	msgs := make([]string, 0, len(m))
 	for _, err := range m {
 		msgs = append(msgs, err.Error())
 	}
@@ -1127,7 +1127,7 @@ type GetWorkspacesRequestMultiError []error
 
 // Error returns a concatenation of all the error messages it wraps.
 func (m GetWorkspacesRequestMultiError) Error() string {
-	var msgs []string
+	msgs := make([]string, 0, len(m))
 	for _, err := range m {
 		msgs = append(msgs, err.Error())
 	}
@@ -1265,7 +1265,7 @@ type GetWorkspacesResponseMultiError []error
 
 // Error returns a concatenation of all the error messages it wraps.
 func (m GetWorkspacesResponseMultiError) Error() string {
-	var msgs []string
+	msgs := make([]string, 0, len(m))
 	for _, err := range m {
 		msgs = append(msgs, err.Error())
 	}
@@ -1420,7 +1420,7 @@ type UpsertNetworkRuleRequestMultiError []error
 
 // Error returns a concatenation of all the error messages it wraps.
 func (m UpsertNetworkRuleRequestMultiError) Error() string {
-	var msgs []string
+	msgs := make([]string, 0, len(m))
 	for _, err := range m {
 		msgs = append(msgs, err.Error())
 	}
@@ -1553,7 +1553,7 @@ type UpsertNetworkRuleResponseMultiError []error
 
 // Error returns a concatenation of all the error messages it wraps.
 func (m UpsertNetworkRuleResponseMultiError) Error() string {
-	var msgs []string
+	msgs := make([]string, 0, len(m))
 	for _, err := range m {
 		msgs = append(msgs, err.Error())
 	}
@@ -1679,7 +1679,7 @@ type DeleteNetworkRuleRequestMultiError []error
 
 // Error returns a concatenation of all the error messages it wraps.
 func (m DeleteNetworkRuleRequestMultiError) Error() string {
-	var msgs []string
+	msgs := make([]string, 0, len(m))
 	for _, err := range m {
 		msgs = append(msgs, err.Error())
 	}
@@ -1812,7 +1812,7 @@ type DeleteWorkspaceResponseMultiError []error
 
 // Error returns a concatenation of all the error messages it wraps.
 func (m DeleteWorkspaceResponseMultiError) Error() string {
-	var msgs []string
+	msgs := make([]string, 0, len(m))
 	for _, err := range m {
 		msgs = append(msgs, err.Error())
 	}

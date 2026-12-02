@@ -11,7 +11,7 @@ import (
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 
-	"github.com/bufbuild/connect-go"
+	"connectrpc.com/connect"
 	"github.com/go-webauthn/webauthn/webauthn"
 
 	cosmowebauthn "github.com/cosmo-workspace/cosmo/pkg/auth/webauthn"

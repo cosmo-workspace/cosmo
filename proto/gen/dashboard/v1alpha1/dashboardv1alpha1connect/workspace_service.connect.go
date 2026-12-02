@@ -9,9 +9,9 @@
 package dashboardv1alpha1connect
 
 import (
+	connect "connectrpc.com/connect"
 	context "context"
 	errors "errors"
-	connect_go "github.com/bufbuild/connect-go"
 	v1alpha1 "github.com/cosmo-workspace/cosmo/proto/gen/dashboard/v1alpha1"
 	http "net/http"
 	strings "strings"
@@ -22,7 +22,7 @@ import (
 // generated with a version of connect newer than the one compiled into your binary. You can fix the
 // problem by either regenerating this code with an older version of connect or updating the connect
 // version compiled into your binary.
-const _ = connect_go.IsAtLeastVersion0_1_0
+const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// WorkspaceServiceName is the fully-qualified name of the WorkspaceService service.
@@ -63,19 +63,19 @@ const (
 // WorkspaceServiceClient is a client for the dashboard.v1alpha1.WorkspaceService service.
 type WorkspaceServiceClient interface {
 	// Create a new Workspace
-	CreateWorkspace(context.Context, *connect_go.Request[v1alpha1.CreateWorkspaceRequest]) (*connect_go.Response[v1alpha1.CreateWorkspaceResponse], error)
+	CreateWorkspace(context.Context, *connect.Request[v1alpha1.CreateWorkspaceRequest]) (*connect.Response[v1alpha1.CreateWorkspaceResponse], error)
 	// Delete workspace
-	DeleteWorkspace(context.Context, *connect_go.Request[v1alpha1.DeleteWorkspaceRequest]) (*connect_go.Response[v1alpha1.DeleteWorkspaceResponse], error)
+	DeleteWorkspace(context.Context, *connect.Request[v1alpha1.DeleteWorkspaceRequest]) (*connect.Response[v1alpha1.DeleteWorkspaceResponse], error)
 	// Update workspace
-	UpdateWorkspace(context.Context, *connect_go.Request[v1alpha1.UpdateWorkspaceRequest]) (*connect_go.Response[v1alpha1.UpdateWorkspaceResponse], error)
+	UpdateWorkspace(context.Context, *connect.Request[v1alpha1.UpdateWorkspaceRequest]) (*connect.Response[v1alpha1.UpdateWorkspaceResponse], error)
 	// Returns a single Workspace model
-	GetWorkspace(context.Context, *connect_go.Request[v1alpha1.GetWorkspaceRequest]) (*connect_go.Response[v1alpha1.GetWorkspaceResponse], error)
+	GetWorkspace(context.Context, *connect.Request[v1alpha1.GetWorkspaceRequest]) (*connect.Response[v1alpha1.GetWorkspaceResponse], error)
 	// Returns an array of Workspace model
-	GetWorkspaces(context.Context, *connect_go.Request[v1alpha1.GetWorkspacesRequest]) (*connect_go.Response[v1alpha1.GetWorkspacesResponse], error)
+	GetWorkspaces(context.Context, *connect.Request[v1alpha1.GetWorkspacesRequest]) (*connect.Response[v1alpha1.GetWorkspacesResponse], error)
 	// Upsert workspace network rule
-	UpsertNetworkRule(context.Context, *connect_go.Request[v1alpha1.UpsertNetworkRuleRequest]) (*connect_go.Response[v1alpha1.UpsertNetworkRuleResponse], error)
+	UpsertNetworkRule(context.Context, *connect.Request[v1alpha1.UpsertNetworkRuleRequest]) (*connect.Response[v1alpha1.UpsertNetworkRuleResponse], error)
 	// Remove workspace network rule
-	DeleteNetworkRule(context.Context, *connect_go.Request[v1alpha1.DeleteNetworkRuleRequest]) (*connect_go.Response[v1alpha1.DeleteNetworkRuleResponse], error)
+	DeleteNetworkRule(context.Context, *connect.Request[v1alpha1.DeleteNetworkRuleRequest]) (*connect.Response[v1alpha1.DeleteNetworkRuleResponse], error)
 }
 
 // NewWorkspaceServiceClient constructs a client for the dashboard.v1alpha1.WorkspaceService
@@ -85,109 +85,117 @@ type WorkspaceServiceClient interface {
 //
 // The URL supplied here should be the base URL for the Connect or gRPC server (for example,
 // http://api.acme.com or https://acme.com/grpc).
-func NewWorkspaceServiceClient(httpClient connect_go.HTTPClient, baseURL string, opts ...connect_go.ClientOption) WorkspaceServiceClient {
+func NewWorkspaceServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) WorkspaceServiceClient {
 	baseURL = strings.TrimRight(baseURL, "/")
+	workspaceServiceMethods := v1alpha1.File_dashboard_v1alpha1_workspace_service_proto.Services().ByName("WorkspaceService").Methods()
 	return &workspaceServiceClient{
-		createWorkspace: connect_go.NewClient[v1alpha1.CreateWorkspaceRequest, v1alpha1.CreateWorkspaceResponse](
+		createWorkspace: connect.NewClient[v1alpha1.CreateWorkspaceRequest, v1alpha1.CreateWorkspaceResponse](
 			httpClient,
 			baseURL+WorkspaceServiceCreateWorkspaceProcedure,
-			opts...,
+			connect.WithSchema(workspaceServiceMethods.ByName("CreateWorkspace")),
+			connect.WithClientOptions(opts...),
 		),
-		deleteWorkspace: connect_go.NewClient[v1alpha1.DeleteWorkspaceRequest, v1alpha1.DeleteWorkspaceResponse](
+		deleteWorkspace: connect.NewClient[v1alpha1.DeleteWorkspaceRequest, v1alpha1.DeleteWorkspaceResponse](
 			httpClient,
 			baseURL+WorkspaceServiceDeleteWorkspaceProcedure,
-			opts...,
+			connect.WithSchema(workspaceServiceMethods.ByName("DeleteWorkspace")),
+			connect.WithClientOptions(opts...),
 		),
-		updateWorkspace: connect_go.NewClient[v1alpha1.UpdateWorkspaceRequest, v1alpha1.UpdateWorkspaceResponse](
+		updateWorkspace: connect.NewClient[v1alpha1.UpdateWorkspaceRequest, v1alpha1.UpdateWorkspaceResponse](
 			httpClient,
 			baseURL+WorkspaceServiceUpdateWorkspaceProcedure,
-			opts...,
+			connect.WithSchema(workspaceServiceMethods.ByName("UpdateWorkspace")),
+			connect.WithClientOptions(opts...),
 		),
-		getWorkspace: connect_go.NewClient[v1alpha1.GetWorkspaceRequest, v1alpha1.GetWorkspaceResponse](
+		getWorkspace: connect.NewClient[v1alpha1.GetWorkspaceRequest, v1alpha1.GetWorkspaceResponse](
 			httpClient,
 			baseURL+WorkspaceServiceGetWorkspaceProcedure,
-			opts...,
+			connect.WithSchema(workspaceServiceMethods.ByName("GetWorkspace")),
+			connect.WithClientOptions(opts...),
 		),
-		getWorkspaces: connect_go.NewClient[v1alpha1.GetWorkspacesRequest, v1alpha1.GetWorkspacesResponse](
+		getWorkspaces: connect.NewClient[v1alpha1.GetWorkspacesRequest, v1alpha1.GetWorkspacesResponse](
 			httpClient,
 			baseURL+WorkspaceServiceGetWorkspacesProcedure,
-			opts...,
+			connect.WithSchema(workspaceServiceMethods.ByName("GetWorkspaces")),
+			connect.WithClientOptions(opts...),
 		),
-		upsertNetworkRule: connect_go.NewClient[v1alpha1.UpsertNetworkRuleRequest, v1alpha1.UpsertNetworkRuleResponse](
+		upsertNetworkRule: connect.NewClient[v1alpha1.UpsertNetworkRuleRequest, v1alpha1.UpsertNetworkRuleResponse](
 			httpClient,
 			baseURL+WorkspaceServiceUpsertNetworkRuleProcedure,
-			opts...,
+			connect.WithSchema(workspaceServiceMethods.ByName("UpsertNetworkRule")),
+			connect.WithClientOptions(opts...),
 		),
-		deleteNetworkRule: connect_go.NewClient[v1alpha1.DeleteNetworkRuleRequest, v1alpha1.DeleteNetworkRuleResponse](
+		deleteNetworkRule: connect.NewClient[v1alpha1.DeleteNetworkRuleRequest, v1alpha1.DeleteNetworkRuleResponse](
 			httpClient,
 			baseURL+WorkspaceServiceDeleteNetworkRuleProcedure,
-			opts...,
+			connect.WithSchema(workspaceServiceMethods.ByName("DeleteNetworkRule")),
+			connect.WithClientOptions(opts...),
 		),
 	}
 }
 
 // workspaceServiceClient implements WorkspaceServiceClient.
 type workspaceServiceClient struct {
-	createWorkspace   *connect_go.Client[v1alpha1.CreateWorkspaceRequest, v1alpha1.CreateWorkspaceResponse]
-	deleteWorkspace   *connect_go.Client[v1alpha1.DeleteWorkspaceRequest, v1alpha1.DeleteWorkspaceResponse]
-	updateWorkspace   *connect_go.Client[v1alpha1.UpdateWorkspaceRequest, v1alpha1.UpdateWorkspaceResponse]
-	getWorkspace      *connect_go.Client[v1alpha1.GetWorkspaceRequest, v1alpha1.GetWorkspaceResponse]
-	getWorkspaces     *connect_go.Client[v1alpha1.GetWorkspacesRequest, v1alpha1.GetWorkspacesResponse]
-	upsertNetworkRule *connect_go.Client[v1alpha1.UpsertNetworkRuleRequest, v1alpha1.UpsertNetworkRuleResponse]
-	deleteNetworkRule *connect_go.Client[v1alpha1.DeleteNetworkRuleRequest, v1alpha1.DeleteNetworkRuleResponse]
+	createWorkspace   *connect.Client[v1alpha1.CreateWorkspaceRequest, v1alpha1.CreateWorkspaceResponse]
+	deleteWorkspace   *connect.Client[v1alpha1.DeleteWorkspaceRequest, v1alpha1.DeleteWorkspaceResponse]
+	updateWorkspace   *connect.Client[v1alpha1.UpdateWorkspaceRequest, v1alpha1.UpdateWorkspaceResponse]
+	getWorkspace      *connect.Client[v1alpha1.GetWorkspaceRequest, v1alpha1.GetWorkspaceResponse]
+	getWorkspaces     *connect.Client[v1alpha1.GetWorkspacesRequest, v1alpha1.GetWorkspacesResponse]
+	upsertNetworkRule *connect.Client[v1alpha1.UpsertNetworkRuleRequest, v1alpha1.UpsertNetworkRuleResponse]
+	deleteNetworkRule *connect.Client[v1alpha1.DeleteNetworkRuleRequest, v1alpha1.DeleteNetworkRuleResponse]
 }
 
 // CreateWorkspace calls dashboard.v1alpha1.WorkspaceService.CreateWorkspace.
-func (c *workspaceServiceClient) CreateWorkspace(ctx context.Context, req *connect_go.Request[v1alpha1.CreateWorkspaceRequest]) (*connect_go.Response[v1alpha1.CreateWorkspaceResponse], error) {
+func (c *workspaceServiceClient) CreateWorkspace(ctx context.Context, req *connect.Request[v1alpha1.CreateWorkspaceRequest]) (*connect.Response[v1alpha1.CreateWorkspaceResponse], error) {
 	return c.createWorkspace.CallUnary(ctx, req)
 }
 
 // DeleteWorkspace calls dashboard.v1alpha1.WorkspaceService.DeleteWorkspace.
-func (c *workspaceServiceClient) DeleteWorkspace(ctx context.Context, req *connect_go.Request[v1alpha1.DeleteWorkspaceRequest]) (*connect_go.Response[v1alpha1.DeleteWorkspaceResponse], error) {
+func (c *workspaceServiceClient) DeleteWorkspace(ctx context.Context, req *connect.Request[v1alpha1.DeleteWorkspaceRequest]) (*connect.Response[v1alpha1.DeleteWorkspaceResponse], error) {
 	return c.deleteWorkspace.CallUnary(ctx, req)
 }
 
 // UpdateWorkspace calls dashboard.v1alpha1.WorkspaceService.UpdateWorkspace.
-func (c *workspaceServiceClient) UpdateWorkspace(ctx context.Context, req *connect_go.Request[v1alpha1.UpdateWorkspaceRequest]) (*connect_go.Response[v1alpha1.UpdateWorkspaceResponse], error) {
+func (c *workspaceServiceClient) UpdateWorkspace(ctx context.Context, req *connect.Request[v1alpha1.UpdateWorkspaceRequest]) (*connect.Response[v1alpha1.UpdateWorkspaceResponse], error) {
 	return c.updateWorkspace.CallUnary(ctx, req)
 }
 
 // GetWorkspace calls dashboard.v1alpha1.WorkspaceService.GetWorkspace.
-func (c *workspaceServiceClient) GetWorkspace(ctx context.Context, req *connect_go.Request[v1alpha1.GetWorkspaceRequest]) (*connect_go.Response[v1alpha1.GetWorkspaceResponse], error) {
+func (c *workspaceServiceClient) GetWorkspace(ctx context.Context, req *connect.Request[v1alpha1.GetWorkspaceRequest]) (*connect.Response[v1alpha1.GetWorkspaceResponse], error) {
 	return c.getWorkspace.CallUnary(ctx, req)
 }
 
 // GetWorkspaces calls dashboard.v1alpha1.WorkspaceService.GetWorkspaces.
-func (c *workspaceServiceClient) GetWorkspaces(ctx context.Context, req *connect_go.Request[v1alpha1.GetWorkspacesRequest]) (*connect_go.Response[v1alpha1.GetWorkspacesResponse], error) {
+func (c *workspaceServiceClient) GetWorkspaces(ctx context.Context, req *connect.Request[v1alpha1.GetWorkspacesRequest]) (*connect.Response[v1alpha1.GetWorkspacesResponse], error) {
 	return c.getWorkspaces.CallUnary(ctx, req)
 }
 
 // UpsertNetworkRule calls dashboard.v1alpha1.WorkspaceService.UpsertNetworkRule.
-func (c *workspaceServiceClient) UpsertNetworkRule(ctx context.Context, req *connect_go.Request[v1alpha1.UpsertNetworkRuleRequest]) (*connect_go.Response[v1alpha1.UpsertNetworkRuleResponse], error) {
+func (c *workspaceServiceClient) UpsertNetworkRule(ctx context.Context, req *connect.Request[v1alpha1.UpsertNetworkRuleRequest]) (*connect.Response[v1alpha1.UpsertNetworkRuleResponse], error) {
 	return c.upsertNetworkRule.CallUnary(ctx, req)
 }
 
 // DeleteNetworkRule calls dashboard.v1alpha1.WorkspaceService.DeleteNetworkRule.
-func (c *workspaceServiceClient) DeleteNetworkRule(ctx context.Context, req *connect_go.Request[v1alpha1.DeleteNetworkRuleRequest]) (*connect_go.Response[v1alpha1.DeleteNetworkRuleResponse], error) {
+func (c *workspaceServiceClient) DeleteNetworkRule(ctx context.Context, req *connect.Request[v1alpha1.DeleteNetworkRuleRequest]) (*connect.Response[v1alpha1.DeleteNetworkRuleResponse], error) {
 	return c.deleteNetworkRule.CallUnary(ctx, req)
 }
 
 // WorkspaceServiceHandler is an implementation of the dashboard.v1alpha1.WorkspaceService service.
 type WorkspaceServiceHandler interface {
 	// Create a new Workspace
-	CreateWorkspace(context.Context, *connect_go.Request[v1alpha1.CreateWorkspaceRequest]) (*connect_go.Response[v1alpha1.CreateWorkspaceResponse], error)
+	CreateWorkspace(context.Context, *connect.Request[v1alpha1.CreateWorkspaceRequest]) (*connect.Response[v1alpha1.CreateWorkspaceResponse], error)
 	// Delete workspace
-	DeleteWorkspace(context.Context, *connect_go.Request[v1alpha1.DeleteWorkspaceRequest]) (*connect_go.Response[v1alpha1.DeleteWorkspaceResponse], error)
+	DeleteWorkspace(context.Context, *connect.Request[v1alpha1.DeleteWorkspaceRequest]) (*connect.Response[v1alpha1.DeleteWorkspaceResponse], error)
 	// Update workspace
-	UpdateWorkspace(context.Context, *connect_go.Request[v1alpha1.UpdateWorkspaceRequest]) (*connect_go.Response[v1alpha1.UpdateWorkspaceResponse], error)
+	UpdateWorkspace(context.Context, *connect.Request[v1alpha1.UpdateWorkspaceRequest]) (*connect.Response[v1alpha1.UpdateWorkspaceResponse], error)
 	// Returns a single Workspace model
-	GetWorkspace(context.Context, *connect_go.Request[v1alpha1.GetWorkspaceRequest]) (*connect_go.Response[v1alpha1.GetWorkspaceResponse], error)
+	GetWorkspace(context.Context, *connect.Request[v1alpha1.GetWorkspaceRequest]) (*connect.Response[v1alpha1.GetWorkspaceResponse], error)
 	// Returns an array of Workspace model
-	GetWorkspaces(context.Context, *connect_go.Request[v1alpha1.GetWorkspacesRequest]) (*connect_go.Response[v1alpha1.GetWorkspacesResponse], error)
+	GetWorkspaces(context.Context, *connect.Request[v1alpha1.GetWorkspacesRequest]) (*connect.Response[v1alpha1.GetWorkspacesResponse], error)
 	// Upsert workspace network rule
-	UpsertNetworkRule(context.Context, *connect_go.Request[v1alpha1.UpsertNetworkRuleRequest]) (*connect_go.Response[v1alpha1.UpsertNetworkRuleResponse], error)
+	UpsertNetworkRule(context.Context, *connect.Request[v1alpha1.UpsertNetworkRuleRequest]) (*connect.Response[v1alpha1.UpsertNetworkRuleResponse], error)
 	// Remove workspace network rule
-	DeleteNetworkRule(context.Context, *connect_go.Request[v1alpha1.DeleteNetworkRuleRequest]) (*connect_go.Response[v1alpha1.DeleteNetworkRuleResponse], error)
+	DeleteNetworkRule(context.Context, *connect.Request[v1alpha1.DeleteNetworkRuleRequest]) (*connect.Response[v1alpha1.DeleteNetworkRuleResponse], error)
 }
 
 // NewWorkspaceServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -195,73 +203,99 @@ type WorkspaceServiceHandler interface {
 //
 // By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
 // and JSON codecs. They also support gzip compression.
-func NewWorkspaceServiceHandler(svc WorkspaceServiceHandler, opts ...connect_go.HandlerOption) (string, http.Handler) {
-	mux := http.NewServeMux()
-	mux.Handle(WorkspaceServiceCreateWorkspaceProcedure, connect_go.NewUnaryHandler(
+func NewWorkspaceServiceHandler(svc WorkspaceServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
+	workspaceServiceMethods := v1alpha1.File_dashboard_v1alpha1_workspace_service_proto.Services().ByName("WorkspaceService").Methods()
+	workspaceServiceCreateWorkspaceHandler := connect.NewUnaryHandler(
 		WorkspaceServiceCreateWorkspaceProcedure,
 		svc.CreateWorkspace,
-		opts...,
-	))
-	mux.Handle(WorkspaceServiceDeleteWorkspaceProcedure, connect_go.NewUnaryHandler(
+		connect.WithSchema(workspaceServiceMethods.ByName("CreateWorkspace")),
+		connect.WithHandlerOptions(opts...),
+	)
+	workspaceServiceDeleteWorkspaceHandler := connect.NewUnaryHandler(
 		WorkspaceServiceDeleteWorkspaceProcedure,
 		svc.DeleteWorkspace,
-		opts...,
-	))
-	mux.Handle(WorkspaceServiceUpdateWorkspaceProcedure, connect_go.NewUnaryHandler(
+		connect.WithSchema(workspaceServiceMethods.ByName("DeleteWorkspace")),
+		connect.WithHandlerOptions(opts...),
+	)
+	workspaceServiceUpdateWorkspaceHandler := connect.NewUnaryHandler(
 		WorkspaceServiceUpdateWorkspaceProcedure,
 		svc.UpdateWorkspace,
-		opts...,
-	))
-	mux.Handle(WorkspaceServiceGetWorkspaceProcedure, connect_go.NewUnaryHandler(
+		connect.WithSchema(workspaceServiceMethods.ByName("UpdateWorkspace")),
+		connect.WithHandlerOptions(opts...),
+	)
+	workspaceServiceGetWorkspaceHandler := connect.NewUnaryHandler(
 		WorkspaceServiceGetWorkspaceProcedure,
 		svc.GetWorkspace,
-		opts...,
-	))
-	mux.Handle(WorkspaceServiceGetWorkspacesProcedure, connect_go.NewUnaryHandler(
+		connect.WithSchema(workspaceServiceMethods.ByName("GetWorkspace")),
+		connect.WithHandlerOptions(opts...),
+	)
+	workspaceServiceGetWorkspacesHandler := connect.NewUnaryHandler(
 		WorkspaceServiceGetWorkspacesProcedure,
 		svc.GetWorkspaces,
-		opts...,
-	))
-	mux.Handle(WorkspaceServiceUpsertNetworkRuleProcedure, connect_go.NewUnaryHandler(
+		connect.WithSchema(workspaceServiceMethods.ByName("GetWorkspaces")),
+		connect.WithHandlerOptions(opts...),
+	)
+	workspaceServiceUpsertNetworkRuleHandler := connect.NewUnaryHandler(
 		WorkspaceServiceUpsertNetworkRuleProcedure,
 		svc.UpsertNetworkRule,
-		opts...,
-	))
-	mux.Handle(WorkspaceServiceDeleteNetworkRuleProcedure, connect_go.NewUnaryHandler(
+		connect.WithSchema(workspaceServiceMethods.ByName("UpsertNetworkRule")),
+		connect.WithHandlerOptions(opts...),
+	)
+	workspaceServiceDeleteNetworkRuleHandler := connect.NewUnaryHandler(
 		WorkspaceServiceDeleteNetworkRuleProcedure,
 		svc.DeleteNetworkRule,
-		opts...,
-	))
-	return "/dashboard.v1alpha1.WorkspaceService/", mux
+		connect.WithSchema(workspaceServiceMethods.ByName("DeleteNetworkRule")),
+		connect.WithHandlerOptions(opts...),
+	)
+	return "/dashboard.v1alpha1.WorkspaceService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case WorkspaceServiceCreateWorkspaceProcedure:
+			workspaceServiceCreateWorkspaceHandler.ServeHTTP(w, r)
+		case WorkspaceServiceDeleteWorkspaceProcedure:
+			workspaceServiceDeleteWorkspaceHandler.ServeHTTP(w, r)
+		case WorkspaceServiceUpdateWorkspaceProcedure:
+			workspaceServiceUpdateWorkspaceHandler.ServeHTTP(w, r)
+		case WorkspaceServiceGetWorkspaceProcedure:
+			workspaceServiceGetWorkspaceHandler.ServeHTTP(w, r)
+		case WorkspaceServiceGetWorkspacesProcedure:
+			workspaceServiceGetWorkspacesHandler.ServeHTTP(w, r)
+		case WorkspaceServiceUpsertNetworkRuleProcedure:
+			workspaceServiceUpsertNetworkRuleHandler.ServeHTTP(w, r)
+		case WorkspaceServiceDeleteNetworkRuleProcedure:
+			workspaceServiceDeleteNetworkRuleHandler.ServeHTTP(w, r)
+		default:
+			http.NotFound(w, r)
+		}
+	})
 }
 
 // UnimplementedWorkspaceServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedWorkspaceServiceHandler struct{}
 
-func (UnimplementedWorkspaceServiceHandler) CreateWorkspace(context.Context, *connect_go.Request[v1alpha1.CreateWorkspaceRequest]) (*connect_go.Response[v1alpha1.CreateWorkspaceResponse], error) {
-	return nil, connect_go.NewError(connect_go.CodeUnimplemented, errors.New("dashboard.v1alpha1.WorkspaceService.CreateWorkspace is not implemented"))
+func (UnimplementedWorkspaceServiceHandler) CreateWorkspace(context.Context, *connect.Request[v1alpha1.CreateWorkspaceRequest]) (*connect.Response[v1alpha1.CreateWorkspaceResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("dashboard.v1alpha1.WorkspaceService.CreateWorkspace is not implemented"))
 }
 
-func (UnimplementedWorkspaceServiceHandler) DeleteWorkspace(context.Context, *connect_go.Request[v1alpha1.DeleteWorkspaceRequest]) (*connect_go.Response[v1alpha1.DeleteWorkspaceResponse], error) {
-	return nil, connect_go.NewError(connect_go.CodeUnimplemented, errors.New("dashboard.v1alpha1.WorkspaceService.DeleteWorkspace is not implemented"))
+func (UnimplementedWorkspaceServiceHandler) DeleteWorkspace(context.Context, *connect.Request[v1alpha1.DeleteWorkspaceRequest]) (*connect.Response[v1alpha1.DeleteWorkspaceResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("dashboard.v1alpha1.WorkspaceService.DeleteWorkspace is not implemented"))
 }
 
-func (UnimplementedWorkspaceServiceHandler) UpdateWorkspace(context.Context, *connect_go.Request[v1alpha1.UpdateWorkspaceRequest]) (*connect_go.Response[v1alpha1.UpdateWorkspaceResponse], error) {
-	return nil, connect_go.NewError(connect_go.CodeUnimplemented, errors.New("dashboard.v1alpha1.WorkspaceService.UpdateWorkspace is not implemented"))
+func (UnimplementedWorkspaceServiceHandler) UpdateWorkspace(context.Context, *connect.Request[v1alpha1.UpdateWorkspaceRequest]) (*connect.Response[v1alpha1.UpdateWorkspaceResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("dashboard.v1alpha1.WorkspaceService.UpdateWorkspace is not implemented"))
 }
 
-func (UnimplementedWorkspaceServiceHandler) GetWorkspace(context.Context, *connect_go.Request[v1alpha1.GetWorkspaceRequest]) (*connect_go.Response[v1alpha1.GetWorkspaceResponse], error) {
-	return nil, connect_go.NewError(connect_go.CodeUnimplemented, errors.New("dashboard.v1alpha1.WorkspaceService.GetWorkspace is not implemented"))
+func (UnimplementedWorkspaceServiceHandler) GetWorkspace(context.Context, *connect.Request[v1alpha1.GetWorkspaceRequest]) (*connect.Response[v1alpha1.GetWorkspaceResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("dashboard.v1alpha1.WorkspaceService.GetWorkspace is not implemented"))
 }
 
-func (UnimplementedWorkspaceServiceHandler) GetWorkspaces(context.Context, *connect_go.Request[v1alpha1.GetWorkspacesRequest]) (*connect_go.Response[v1alpha1.GetWorkspacesResponse], error) {
-	return nil, connect_go.NewError(connect_go.CodeUnimplemented, errors.New("dashboard.v1alpha1.WorkspaceService.GetWorkspaces is not implemented"))
+func (UnimplementedWorkspaceServiceHandler) GetWorkspaces(context.Context, *connect.Request[v1alpha1.GetWorkspacesRequest]) (*connect.Response[v1alpha1.GetWorkspacesResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("dashboard.v1alpha1.WorkspaceService.GetWorkspaces is not implemented"))
 }
 
-func (UnimplementedWorkspaceServiceHandler) UpsertNetworkRule(context.Context, *connect_go.Request[v1alpha1.UpsertNetworkRuleRequest]) (*connect_go.Response[v1alpha1.UpsertNetworkRuleResponse], error) {
-	return nil, connect_go.NewError(connect_go.CodeUnimplemented, errors.New("dashboard.v1alpha1.WorkspaceService.UpsertNetworkRule is not implemented"))
+func (UnimplementedWorkspaceServiceHandler) UpsertNetworkRule(context.Context, *connect.Request[v1alpha1.UpsertNetworkRuleRequest]) (*connect.Response[v1alpha1.UpsertNetworkRuleResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("dashboard.v1alpha1.WorkspaceService.UpsertNetworkRule is not implemented"))
 }
 
-func (UnimplementedWorkspaceServiceHandler) DeleteNetworkRule(context.Context, *connect_go.Request[v1alpha1.DeleteNetworkRuleRequest]) (*connect_go.Response[v1alpha1.DeleteNetworkRuleResponse], error) {
-	return nil, connect_go.NewError(connect_go.CodeUnimplemented, errors.New("dashboard.v1alpha1.WorkspaceService.DeleteNetworkRule is not implemented"))
+func (UnimplementedWorkspaceServiceHandler) DeleteNetworkRule(context.Context, *connect.Request[v1alpha1.DeleteNetworkRuleRequest]) (*connect.Response[v1alpha1.DeleteNetworkRuleResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("dashboard.v1alpha1.WorkspaceService.DeleteNetworkRule is not implemented"))
 }

@@ -3,7 +3,7 @@ package apiconv
 import (
 	"time"
 
-	traefikv1 "github.com/traefik/traefik/v3/pkg/provider/kubernetes/crd/traefikio/v1alpha1"
+	traefikv1 "github.com/cosmo-workspace/cosmo/third_party/traefik/v1alpha1"
 	"google.golang.org/protobuf/types/known/timestamppb"
 	"k8s.io/utils/ptr"
 

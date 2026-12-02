@@ -199,7 +199,7 @@ func Test_filterTemplates(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			if got := FilterTemplates(context.TODO(), tt.args.tmpls, tt.args.user); !reflect.DeepEqual(got, tt.want) {
 				t.Errorf("filterTemplates() = %v, want %v", got, tt.want)
-				t.Errorf(cmp.Diff(got, tt.want))
+				t.Error(cmp.Diff(got, tt.want))
 			}
 		})
 	}

@@ -5,8 +5,7 @@ SnapShot = """
   \"apiVersion\": \"cosmo-workspace.github.io/v1alpha1\",
   \"metadata\": {
     \"name\": \"testws1\",
-    \"namespace\": \"cosmo-user-testuser-ws\",
-    \"creationTimestamp\": null
+    \"namespace\": \"cosmo-user-testuser-ws\"
   },
   \"spec\": {
     \"template\": {
@@ -58,8 +57,7 @@ SnapShot = """
   \"apiVersion\": \"cosmo-workspace.github.io/v1alpha1\",
   \"metadata\": {
     \"name\": \"testws3\",
-    \"namespace\": \"cosmo-user-testuser-ws\",
-    \"creationTimestamp\": null
+    \"namespace\": \"cosmo-user-testuser-ws\"
   },
   \"spec\": {
     \"template\": {

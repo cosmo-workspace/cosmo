@@ -9,9 +9,9 @@
 package dashboardv1alpha1connect
 
 import (
+	connect "connectrpc.com/connect"
 	context "context"
 	errors "errors"
-	connect_go "github.com/bufbuild/connect-go"
 	v1alpha1 "github.com/cosmo-workspace/cosmo/proto/gen/dashboard/v1alpha1"
 	http "net/http"
 	strings "strings"
@@ -22,7 +22,7 @@ import (
 // generated with a version of connect newer than the one compiled into your binary. You can fix the
 // problem by either regenerating this code with an older version of connect or updating the connect
 // version compiled into your binary.
-const _ = connect_go.IsAtLeastVersion0_1_0
+const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// StreamServiceName is the fully-qualified name of the StreamService service.
@@ -45,7 +45,7 @@ const (
 // StreamServiceClient is a client for the dashboard.v1alpha1.StreamService service.
 type StreamServiceClient interface {
 	// Streaming new events for user
-	StreamingEvents(context.Context, *connect_go.Request[v1alpha1.GetEventsRequest]) (*connect_go.ServerStreamForClient[v1alpha1.GetEventsResponse], error)
+	StreamingEvents(context.Context, *connect.Request[v1alpha1.GetEventsRequest]) (*connect.ServerStreamForClient[v1alpha1.GetEventsResponse], error)
 }
 
 // NewStreamServiceClient constructs a client for the dashboard.v1alpha1.StreamService service. By
@@ -55,31 +55,33 @@ type StreamServiceClient interface {
 //
 // The URL supplied here should be the base URL for the Connect or gRPC server (for example,
 // http://api.acme.com or https://acme.com/grpc).
-func NewStreamServiceClient(httpClient connect_go.HTTPClient, baseURL string, opts ...connect_go.ClientOption) StreamServiceClient {
+func NewStreamServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) StreamServiceClient {
 	baseURL = strings.TrimRight(baseURL, "/")
+	streamServiceMethods := v1alpha1.File_dashboard_v1alpha1_event_service_proto.Services().ByName("StreamService").Methods()
 	return &streamServiceClient{
-		streamingEvents: connect_go.NewClient[v1alpha1.GetEventsRequest, v1alpha1.GetEventsResponse](
+		streamingEvents: connect.NewClient[v1alpha1.GetEventsRequest, v1alpha1.GetEventsResponse](
 			httpClient,
 			baseURL+StreamServiceStreamingEventsProcedure,
-			opts...,
+			connect.WithSchema(streamServiceMethods.ByName("StreamingEvents")),
+			connect.WithClientOptions(opts...),
 		),
 	}
 }
 
 // streamServiceClient implements StreamServiceClient.
 type streamServiceClient struct {
-	streamingEvents *connect_go.Client[v1alpha1.GetEventsRequest, v1alpha1.GetEventsResponse]
+	streamingEvents *connect.Client[v1alpha1.GetEventsRequest, v1alpha1.GetEventsResponse]
 }
 
 // StreamingEvents calls dashboard.v1alpha1.StreamService.StreamingEvents.
-func (c *streamServiceClient) StreamingEvents(ctx context.Context, req *connect_go.Request[v1alpha1.GetEventsRequest]) (*connect_go.ServerStreamForClient[v1alpha1.GetEventsResponse], error) {
+func (c *streamServiceClient) StreamingEvents(ctx context.Context, req *connect.Request[v1alpha1.GetEventsRequest]) (*connect.ServerStreamForClient[v1alpha1.GetEventsResponse], error) {
 	return c.streamingEvents.CallServerStream(ctx, req)
 }
 
 // StreamServiceHandler is an implementation of the dashboard.v1alpha1.StreamService service.
 type StreamServiceHandler interface {
 	// Streaming new events for user
-	StreamingEvents(context.Context, *connect_go.Request[v1alpha1.GetEventsRequest], *connect_go.ServerStream[v1alpha1.GetEventsResponse]) error
+	StreamingEvents(context.Context, *connect.Request[v1alpha1.GetEventsRequest], *connect.ServerStream[v1alpha1.GetEventsResponse]) error
 }
 
 // NewStreamServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -87,19 +89,27 @@ type StreamServiceHandler interface {
 //
 // By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
 // and JSON codecs. They also support gzip compression.
-func NewStreamServiceHandler(svc StreamServiceHandler, opts ...connect_go.HandlerOption) (string, http.Handler) {
-	mux := http.NewServeMux()
-	mux.Handle(StreamServiceStreamingEventsProcedure, connect_go.NewServerStreamHandler(
+func NewStreamServiceHandler(svc StreamServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
+	streamServiceMethods := v1alpha1.File_dashboard_v1alpha1_event_service_proto.Services().ByName("StreamService").Methods()
+	streamServiceStreamingEventsHandler := connect.NewServerStreamHandler(
 		StreamServiceStreamingEventsProcedure,
 		svc.StreamingEvents,
-		opts...,
-	))
-	return "/dashboard.v1alpha1.StreamService/", mux
+		connect.WithSchema(streamServiceMethods.ByName("StreamingEvents")),
+		connect.WithHandlerOptions(opts...),
+	)
+	return "/dashboard.v1alpha1.StreamService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case StreamServiceStreamingEventsProcedure:
+			streamServiceStreamingEventsHandler.ServeHTTP(w, r)
+		default:
+			http.NotFound(w, r)
+		}
+	})
 }
 
 // UnimplementedStreamServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedStreamServiceHandler struct{}
 
-func (UnimplementedStreamServiceHandler) StreamingEvents(context.Context, *connect_go.Request[v1alpha1.GetEventsRequest], *connect_go.ServerStream[v1alpha1.GetEventsResponse]) error {
-	return connect_go.NewError(connect_go.CodeUnimplemented, errors.New("dashboard.v1alpha1.StreamService.StreamingEvents is not implemented"))
+func (UnimplementedStreamServiceHandler) StreamingEvents(context.Context, *connect.Request[v1alpha1.GetEventsRequest], *connect.ServerStream[v1alpha1.GetEventsResponse]) error {
+	return connect.NewError(connect.CodeUnimplemented, errors.New("dashboard.v1alpha1.StreamService.StreamingEvents is not implemented"))
 }

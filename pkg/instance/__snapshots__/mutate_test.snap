@@ -2,7 +2,6 @@
 [TestMutate/mutate_workspace_instance - 1]
 {
  "metadata": {
-  "creationTimestamp": null,
   "labels": {
    "cosmo-workspace.github.io/type": "workspace"
   },
@@ -41,7 +40,6 @@
 [TestMutate/mutate_useraddon_clusterinstance - 1]
 {
  "metadata": {
-  "creationTimestamp": null,
   "labels": {
    "cosmo-workspace.github.io/type": "useraddon"
   },

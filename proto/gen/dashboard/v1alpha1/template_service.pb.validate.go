@@ -79,7 +79,7 @@ type GetUserAddonTemplatesRequestMultiError []error
 
 // Error returns a concatenation of all the error messages it wraps.
 func (m GetUserAddonTemplatesRequestMultiError) Error() string {
-	var msgs []string
+	msgs := make([]string, 0, len(m))
 	for _, err := range m {
 		msgs = append(msgs, err.Error())
 	}
@@ -218,7 +218,7 @@ type GetUserAddonTemplatesResponseMultiError []error
 
 // Error returns a concatenation of all the error messages it wraps.
 func (m GetUserAddonTemplatesResponseMultiError) Error() string {
-	var msgs []string
+	msgs := make([]string, 0, len(m))
 	for _, err := range m {
 		msgs = append(msgs, err.Error())
 	}
@@ -329,7 +329,7 @@ type GetWorkspaceTemplatesRequestMultiError []error
 
 // Error returns a concatenation of all the error messages it wraps.
 func (m GetWorkspaceTemplatesRequestMultiError) Error() string {
-	var msgs []string
+	msgs := make([]string, 0, len(m))
 	for _, err := range m {
 		msgs = append(msgs, err.Error())
 	}
@@ -468,7 +468,7 @@ type GetWorkspaceTemplatesResponseMultiError []error
 
 // Error returns a concatenation of all the error messages it wraps.
 func (m GetWorkspaceTemplatesResponseMultiError) Error() string {
-	var msgs []string
+	msgs := make([]string, 0, len(m))
 	for _, err := range m {
 		msgs = append(msgs, err.Error())
 	}

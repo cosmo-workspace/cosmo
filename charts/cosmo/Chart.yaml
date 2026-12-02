@@ -4,7 +4,7 @@ description: COSMO Helm chart for Kubernetes
 type: application
 version: 1.0.0-rc8
 appVersion: v1.0.0-rc8
-kubeVersion: ">= 1.19.0-0"
+kubeVersion: ">= 1.33.0-0"
 home: https://github.com/cosmo-workspace/cosmo
 icon: https://raw.githubusercontent.com/cosmo-workspace/cosmo/main/logo/logo-square-small.png
 sources:
@@ -17,7 +17,7 @@ maintainers:
     email: jlandowner8@gmail.com
 dependencies:
   - name: traefik
-    version: "28.0.0"
+    version: "43.0.0"
     repository: https://traefik.github.io/charts
     condition: traefik.enabled
 keywords:

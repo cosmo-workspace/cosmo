@@ -44,7 +44,6 @@ func TestToYAML(t *testing.T) {
 			want: ptr.To(`apiVersion: cosmo-workspace.github.io/v1alpha1
 kind: Instance
 metadata:
-  creationTimestamp: null
   name: test
 spec:
   override: {}
@@ -79,7 +78,6 @@ func TestDecodeYAML(t *testing.T) {
 				raw: `apiVersion: cosmo-workspace.github.io/v1alpha1
 kind: Instance
 metadata:
-  creationTimestamp: null
   name: test
 spec:
   override: {}
@@ -106,7 +104,6 @@ status: {}
 				raw: `apiVersion: apps/v1
 kind: Deployment
 metadata:
-  creationTimestamp: null
   name: test
 spec:
   replicas: 1

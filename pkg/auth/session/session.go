@@ -41,6 +41,7 @@ func NewStore(hashKey, blockKey []byte, opt *http.Cookie) sessions.Store {
 	store := sessions.NewCookieStore(hashKey, blockKey)
 
 	store.Options.HttpOnly = opt.HttpOnly
+	store.Options.Secure = opt.Secure
 	store.Options.SameSite = opt.SameSite
 	store.Options.Path = opt.Path
 	store.Options.MaxAge = opt.MaxAge

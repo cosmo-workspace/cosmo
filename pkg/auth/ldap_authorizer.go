@@ -78,7 +78,7 @@ func (a *LdapAuthorizer) checkWithSearchMode(ctx context.Context, conn *ldap.Con
 	if len(result.Entries) < 1 {
 		return false, fmt.Errorf("not found user")
 	} else if len(result.Entries) > 1 {
-		return false, fmt.Errorf(fmt.Sprintf("found too many user (%d)", len(result.Entries)))
+		return false, fmt.Errorf("found too many user (%d)", len(result.Entries))
 	}
 
 	userDN := result.Entries[0].DN
