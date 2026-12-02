@@ -131,30 +131,25 @@ describe("UserPage", () => {
     });
   });
 
-  // Known issue: the search text is used as a regular expression
-  // (new RegExp(search)), and "(" throws SyntaxError.
-  it.fails(
-    "USER-16 search users with a character of regular expressions",
-    async () => {
-      const user = userEvent.setup();
-      mockServer([new User({ name: "alice" })]);
+  it("USER-16 search users with a character of regular expressions", async () => {
+    const user = userEvent.setup();
+    mockServer([new User({ name: "alice" })]);
 
-      await step("1", async () => {
-        renderPage();
-        await check.ui(async () =>
-          expect(await screen.findByText("alice")).toBeInTheDocument()
-        );
+    await step("1", async () => {
+      renderPage();
+      await check.ui(async () =>
+        expect(await screen.findByText("alice")).toBeInTheDocument()
+      );
+    });
+    await step("2", async () => {
+      await user.type(screen.getByPlaceholderText("Search"), "{(}");
+      await check.ui(() => {
+        expect(
+          screen.queryByText("Something went wrong...")
+        ).not.toBeInTheDocument();
+        expect(screen.getByPlaceholderText("Search")).toHaveValue("(");
+        expect(shownUsers()).toEqual([]);
       });
-      await step("2", async () => {
-        await user.type(screen.getByPlaceholderText("Search"), "{(}");
-        await check.ui(() => {
-          expect(
-            screen.queryByText("Something went wrong...")
-          ).not.toBeInTheDocument();
-          expect(screen.getByPlaceholderText("Search")).toHaveValue("(");
-          expect(shownUsers()).toEqual([]);
-        });
-      });
-    }
-  );
+    });
+  });
 });

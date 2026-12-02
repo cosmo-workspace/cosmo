@@ -19,6 +19,7 @@ import {
 } from "@mui/material";
 import React, { useRef } from "react";
 import { useLogin } from "../../components/LoginProvider";
+import { toSearchRegExp } from "../../components/searchRegExp";
 import { EventsDataGrid } from "../atoms/EventsDataGrid";
 import { NameAvatar } from "../atoms/NameAvatar";
 import { SearchTextField } from "../atoms/SearchTextField";
@@ -100,7 +101,7 @@ const EventList: React.VFC = () => {
   const isUpSM = useMediaQuery(theme.breakpoints.up("sm"), { noSsr: true });
   const [isLoading, setIsLoading] = React.useState(false);
 
-  const searchRegExp = new RegExp(search, "i");
+  const searchRegExp = toSearchRegExp(search);
 
   return (
     <>

@@ -99,11 +99,16 @@ func (s *Server) StreamingEvents(ctx context.Context, req *connect_go.Request[da
 }
 
 type watcher struct {
-	Klient          kosmo.Client
-	Log             *clog.Logger
-	subscribers     sync.Map
-	cancelSubscribe sync.Map
-	sendingLock     sync.Mutex
+	Klient      kosmo.Client
+	Log         *clog.Logger
+	subscribers sync.Map // key: string, value: *subscription
+	sendingLock sync.Mutex
+}
+
+type subscription struct {
+	ch     chan eventv1.Event
+	ctx    context.Context // done when the stream ends or is replaced; then nobody reads ch
+	cancel context.CancelFunc
 }
 
 func (r *watcher) subscribe(ctx context.Context, key string) <-chan eventv1.Event {
@@ -111,27 +116,25 @@ func (r *watcher) subscribe(ctx context.Context, key string) <-chan eventv1.Even
 	log.Debug().Info("create new channel")
 
 	ctx, cancel := context.WithCancel(ctx)
-	preCancel, ok := r.cancelSubscribe.Load(key)
-	if ok {
-		preCancel.(context.CancelFunc)()
+	sub := &subscription{ch: make(chan eventv1.Event), ctx: ctx, cancel: cancel}
+
+	// Replace the previous subscription of the same key, and end it.
+	if pre, loaded := r.subscribers.Swap(key, sub); loaded {
+		pre.(*subscription).cancel()
 	}
 
-	ch := make(chan eventv1.Event)
-	r.subscribers.Store(key, ch)
-	r.cancelSubscribe.Store(key, cancel)
-
-	go func(ch chan eventv1.Event) {
+	go func() {
 		log.Debug().Info("wait channel closed...")
 		<-ctx.Done()
 		log.Debug().Info("close channel")
 		r.sendingLock.Lock()
 		defer r.sendingLock.Unlock()
-		r.subscribers.Delete(key)
-		r.cancelSubscribe.Delete(key)
-		close(ch)
-	}(ch)
+		// Remove only this subscription. A newer one may have replaced it.
+		r.subscribers.CompareAndDelete(key, sub)
+		close(sub.ch)
+	}()
 
-	return ch
+	return sub.ch
 }
 
 func (r *watcher) Reconcile(ctx context.Context, req reconcile.Request) (reconcile.Result, error) {
@@ -146,16 +149,26 @@ func (r *watcher) Reconcile(ctx context.Context, req reconcile.Request) (reconci
 		log.Error(err, "failed to set regaining instance on event annotation")
 	}
 
+	r.send(event)
+	log.Debug().Info("finish reconcile")
+	return reconcile.Result{}, nil
+}
+
+func (r *watcher) send(event eventv1.Event) {
 	r.sendingLock.Lock()
 	defer r.sendingLock.Unlock()
 	r.subscribers.Range(func(key, value any) bool {
-		log.Debug().Info("send event to channel", "key", key, "event", event)
-		ch := value.(chan eventv1.Event)
-		ch <- event
+		r.Log.Debug().Info("send event to channel", "key", key, "event", event)
+		sub := value.(*subscription)
+		// Do not wait for a stream that has ended: nobody reads its channel,
+		// and its cleanup waits for sendingLock.
+		select {
+		case sub.ch <- event:
+		case <-sub.ctx.Done():
+			r.Log.Debug().Info("skip the ended channel", "key", key)
+		}
 		return true
 	})
-	log.Debug().Info("finish reconcile")
-	return reconcile.Result{}, nil
 }
 
 func (r *watcher) SetupWithManager(mgr ctrl.Manager) error {

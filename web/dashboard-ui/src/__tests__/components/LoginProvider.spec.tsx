@@ -25,6 +25,7 @@ import {
 } from "../../proto/gen/dashboard/v1alpha1/user_service_pb";
 import {
   useAuthService,
+  useStreamService,
   useUserService,
 } from "../../services/DashboardServices";
 
@@ -73,6 +74,20 @@ const userMock: MockedMemberFunction<typeof useUserService> = {
   updateUserRole: vi.fn(),
 };
 
+const streamService = useStreamService as MockedFunction<
+  typeof useStreamService
+>;
+const streamMock = {
+  streamingEvents: vi.fn(),
+};
+
+// A stream that sends nothing and fails when it is aborted.
+async function* waitAbort(signal?: AbortSignal) {
+  await new Promise((_, reject) =>
+    signal?.addEventListener("abort", () => reject(new Error("aborted")))
+  );
+}
+
 //-----------------------------------------------
 // test
 //-----------------------------------------------
@@ -83,6 +98,7 @@ describe("LoginProvider", () => {
     useProgressMock.mockReturnValue(progressMock);
     authService.mockReturnValue(authMock);
     userService.mockReturnValue(userMock);
+    streamService.mockReturnValue(streamMock as any);
   });
 
   afterEach(() => {
@@ -375,6 +391,73 @@ describe("LoginProvider", () => {
       expect(userMock.updateUserPassword.mock.calls).toMatchSnapshot(
         "putUserPassword calls"
       );
+    });
+  });
+
+  describe("watchMyEvents", () => {
+    beforeEach(async () => {
+      authMock.verify.mockResolvedValueOnce(
+        new VerifyResponse({
+          userName: "user1",
+          expireAt: Timestamp.fromDate(new Date("2022/11/4")),
+          requirePasswordUpdate: false,
+        })
+      );
+      userMock.getUser.mockResolvedValue(
+        new GetUserResponse({
+          user: {
+            name: "user1",
+            roles: ["CosmoAdmin"],
+            displayName: "user1 name",
+          },
+        })
+      );
+      streamMock.streamingEvents.mockImplementation((_, options) =>
+        waitAbort(options?.signal)
+      );
+    });
+
+    it("✅ opens one stream when called twice", async () => {
+      const { result } = await renderUseLogin();
+      act(() => {
+        result.current.watchMyEvents();
+        result.current.watchMyEvents();
+      });
+      expect(streamMock.streamingEvents).toHaveBeenCalledTimes(1);
+      expect(streamMock.streamingEvents.mock.calls[0][0]).toEqual({
+        userName: "user1",
+      });
+    });
+
+    it("✅ opens the stream again after it ends", async () => {
+      const { result } = await renderUseLogin();
+      streamMock.streamingEvents.mockImplementationOnce(async function* () {});
+      act(() => {
+        result.current.watchMyEvents();
+      });
+      // wait for the end of the stream
+      await act(async () => {});
+      act(() => {
+        result.current.watchMyEvents();
+      });
+      expect(streamMock.streamingEvents).toHaveBeenCalledTimes(2);
+    });
+
+    it("✅ closes the stream when signing out", async () => {
+      const { result } = await renderUseLogin();
+      act(() => {
+        result.current.watchMyEvents();
+      });
+      const signal: AbortSignal =
+        streamMock.streamingEvents.mock.calls[0][1].signal;
+      expect(signal.aborted).toBe(false);
+      authMock.logout.mockResolvedValueOnce({} as any);
+      await act(async () => {
+        await result.current.logout();
+      });
+      await waitFor(async () => {
+        expect(signal.aborted).toBe(true);
+      });
     });
   });
 });

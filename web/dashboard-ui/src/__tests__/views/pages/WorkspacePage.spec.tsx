@@ -126,30 +126,25 @@ describe("WorkspacePage", () => {
     });
   });
 
-  // Known issue: the search text is used as a regular expression
-  // (new RegExp(search)), and "(" throws SyntaxError.
-  it.fails(
-    "WS-19 search workspaces with a character of regular expressions",
-    async () => {
-      const user = userEvent.setup();
-      const names = ["alpha", "beta"];
-      mockServer(names.map(workspace));
-      renderPage();
+  it("WS-19 search workspaces with a character of regular expressions", async () => {
+    const user = userEvent.setup();
+    const names = ["alpha", "beta"];
+    mockServer(names.map(workspace));
+    renderPage();
 
-      await step("1", async () => {
-        expect(await screen.findByText("beta")).toBeInTheDocument();
-        await check.ui(() => expect(shownWorkspaces(names)).toEqual(names));
+    await step("1", async () => {
+      expect(await screen.findByText("beta")).toBeInTheDocument();
+      await check.ui(() => expect(shownWorkspaces(names)).toEqual(names));
+    });
+    await step("2", async () => {
+      await user.type(screen.getByPlaceholderText("Search"), "{(}");
+      await check.ui(() => {
+        expect(
+          screen.queryByText("Something went wrong...")
+        ).not.toBeInTheDocument();
+        expect(screen.getByPlaceholderText("Search")).toHaveValue("(");
+        expect(screen.getByText("No Workspaces found.")).toBeInTheDocument();
       });
-      await step("2", async () => {
-        await user.type(screen.getByPlaceholderText("Search"), "{(}");
-        await check.ui(() => {
-          expect(
-            screen.queryByText("Something went wrong...")
-          ).not.toBeInTheDocument();
-          expect(screen.getByPlaceholderText("Search")).toHaveValue("(");
-          expect(screen.getByText("No Workspaces found.")).toBeInTheDocument();
-        });
-      });
-    }
-  );
+    });
+  });
 });

@@ -7,7 +7,13 @@ import {
   Typography,
 } from "@mui/material";
 import { useSnackbar } from "notistack";
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { useNavigate } from "react-router-dom";
 import { Event } from "../proto/gen/dashboard/v1alpha1/event_pb";
 import { User } from "../proto/gen/dashboard/v1alpha1/user_pb";
@@ -39,7 +45,6 @@ export function useLogin() {
 const useLoginModule = () => {
   console.log("useLoginModule");
   const [loginUser, setLoginUser] = useState<User>();
-  const isSignIn = Boolean(loginUser);
 
   const { enqueueSnackbar } = useSnackbar();
   const { setMask, releaseMask } = useProgress();
@@ -52,7 +57,8 @@ const useLoginModule = () => {
   const [clock, setClock] = useState(new Date());
 
   const streamService = useStreamService();
-  const [isWatching, setIsWatching] = React.useState(false);
+  // The event stream that is open, or is waiting to retry.
+  const watchingRef = useRef<AbortController>();
 
   const updateClock = () => setClock(new Date());
 
@@ -75,42 +81,65 @@ const useLoginModule = () => {
     }
   };
 
-  const watchMyEvents = async () => {
-    if (isSignIn) {
-      const watchEvents = async (retryCount: number) => {
-        console.log("Start watching events...", loginUser?.name, retryCount);
-        try {
-          const result = await streamService.streamingEvents(
-            {
-              userName: loginUser?.name,
-            },
-            {}
-          );
-          for await (const event of result) {
-            updateClock();
-            setNewEventsCount((v) => v + 1);
-            handleMyEvents(event.items);
-            retryCount = 0;
-          }
-        } catch (error) {
-          console.log("watch failed", error, "retryCount", retryCount);
-          if (retryCount < 10) {
-            retryCount += 1;
-            const waitTime = Math.floor(Math.random() * 5 + 1) * 1000;
-            console.log("watch re-conntect after milisec", waitTime);
-            setTimeout(() => watchEvents(retryCount), waitTime);
-          } else {
-            console.log("Reached retry limit for watching events");
-          }
-        }
-      };
-      if (!isWatching) {
-        setIsWatching(true);
-        watchEvents(0);
-        setIsWatching(false);
-      }
+  /**
+   * watchMyEvents: open the event stream unless it is open already.
+   * The pages call it, so it opens the stream again after the stream ends.
+   */
+  const watchMyEvents = () => {
+    if (!loginUser || watchingRef.current) {
+      return;
     }
+    const abort = new AbortController();
+    watchingRef.current = abort;
+    const userName = loginUser.name;
+
+    const watchEvents = async (retryCount: number) => {
+      console.log("Start watching events...", userName, retryCount);
+      try {
+        const result = await streamService.streamingEvents(
+          {
+            userName: userName,
+          },
+          { signal: abort.signal }
+        );
+        for await (const event of result) {
+          updateClock();
+          setNewEventsCount((v) => v + 1);
+          handleMyEvents(event.items);
+          retryCount = 0;
+        }
+      } catch (error) {
+        if (abort.signal.aborted) {
+          return;
+        }
+        console.log("watch failed", error, "retryCount", retryCount);
+        if (retryCount < 10) {
+          retryCount += 1;
+          const waitTime = Math.floor(Math.random() * 5 + 1) * 1000;
+          console.log("watch re-conntect after milisec", waitTime);
+          setTimeout(() => {
+            if (!abort.signal.aborted) watchEvents(retryCount);
+          }, waitTime);
+          return;
+        } else {
+          console.log("Reached retry limit for watching events");
+        }
+      }
+      // The stream ended. Let the next call open it again.
+      if (watchingRef.current === abort) {
+        watchingRef.current = undefined;
+      }
+    };
+    watchEvents(0);
   };
+
+  // Close the event stream when the user signs out or changes.
+  useEffect(() => {
+    return () => {
+      watchingRef.current?.abort();
+      watchingRef.current = undefined;
+    };
+  }, [loginUser?.name]);
 
   /**
    * loginWithWebAuthn

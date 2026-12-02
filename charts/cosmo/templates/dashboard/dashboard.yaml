@@ -116,7 +116,7 @@ spec:
         - --ldap-url={{ .Values.dashboard.auth.ldap.url }}
         - --ldap-insecure-skip-verify={{ .Values.dashboard.auth.ldap.tls.insecureSkipVerify }}
         - --ldap-start-tls={{ .Values.dashboard.auth.ldap.tls.startTls }}
-        - --ldap-binddn={{ .Values.dashboard.auth.ldap.baseDn }}
+        - --ldap-binddn={{ .Values.dashboard.auth.ldap.bindDn }}
         - --ldap-search-binddn={{ .Values.dashboard.auth.ldap.searchBindDN }}
         - --ldap-search-password={{ .Values.dashboard.auth.ldap.searchBindPassword }}
         - --ldap-search-basedn={{ .Values.dashboard.auth.ldap.searchBaseDN }}

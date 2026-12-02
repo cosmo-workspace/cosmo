@@ -30,7 +30,6 @@ test("LDAP-11 LDAP user signs in over StartTLS", async ({ page, ldapUser }) => {
 
 test("LDAP-12 LDAP user signs in over LDAPS with a port number in the URL", async ({ page, ldapUser }) => {
   test.skip(process.env.E2E_INSTALL !== "ldaps-port", "needs COSMO installed with LDAPS on 1636: make test-ldaps-port");
-  test.fail(true, "known issue: the dashboard verifies the certificate with the host and the port of the URL");
 
   await test.step("1", async () => {
     await submitAs(page, ldapUser);
