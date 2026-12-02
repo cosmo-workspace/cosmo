@@ -59,3 +59,38 @@ func Test_watcher_subscribe(t *testing.T) {
 	cancel()
 	waitClosed(t, newCh)
 }
+
+func Test_watcher_send_to_ended_stream(t *testing.T) {
+	r := &watcher{Log: clog.NewLogger(ctrl.Log.WithName("eventwatcher"))}
+	ctx, cancel := context.WithCancel(context.Background())
+
+	// The stream subscribes, and then ends without reading the channel,
+	// e.g. when the client leaves the page while an event is being sent.
+	ch := r.subscribe(ctx, "key")
+	sent := make(chan struct{})
+	go func() {
+		r.send(eventv1.Event{ObjectMeta: metav1.ObjectMeta{Name: "event"}})
+		close(sent)
+	}()
+	cancel()
+
+	// The watcher does not wait for the ended stream, and cleans it up.
+	select {
+	case <-sent:
+	case <-time.After(5 * time.Second):
+		t.Fatal("send waits for the ended stream")
+	}
+	waitClosed(t, ch)
+
+	// The next event is sent too.
+	sent = make(chan struct{})
+	go func() {
+		r.send(eventv1.Event{ObjectMeta: metav1.ObjectMeta{Name: "event2"}})
+		close(sent)
+	}()
+	select {
+	case <-sent:
+	case <-time.After(5 * time.Second):
+		t.Fatal("send waits after the ended stream")
+	}
+}

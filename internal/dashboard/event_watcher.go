@@ -107,6 +107,7 @@ type watcher struct {
 
 type subscription struct {
 	ch     chan eventv1.Event
+	ctx    context.Context // done when the stream ends or is replaced; then nobody reads ch
 	cancel context.CancelFunc
 }
 
@@ -115,7 +116,7 @@ func (r *watcher) subscribe(ctx context.Context, key string) <-chan eventv1.Even
 	log.Debug().Info("create new channel")
 
 	ctx, cancel := context.WithCancel(ctx)
-	sub := &subscription{ch: make(chan eventv1.Event), cancel: cancel}
+	sub := &subscription{ch: make(chan eventv1.Event), ctx: ctx, cancel: cancel}
 
 	// Replace the previous subscription of the same key, and end it.
 	if pre, loaded := r.subscribers.Swap(key, sub); loaded {
@@ -158,7 +159,14 @@ func (r *watcher) send(event eventv1.Event) {
 	defer r.sendingLock.Unlock()
 	r.subscribers.Range(func(key, value any) bool {
 		r.Log.Debug().Info("send event to channel", "key", key, "event", event)
-		value.(*subscription).ch <- event
+		sub := value.(*subscription)
+		// Do not wait for a stream that has ended: nobody reads its channel,
+		// and its cleanup waits for sendingLock.
+		select {
+		case sub.ch <- event:
+		case <-sub.ctx.Done():
+			r.Log.Debug().Info("skip the ended channel", "key", key)
+		}
 		return true
 	})
 }
