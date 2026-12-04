@@ -23,6 +23,10 @@ type TraefikIngressRouteConfig struct {
 	// UserNameHeaderMiddlewareName is the name of middleware for username header
 	// Namespace must be empty to be the same as the workspace
 	UserNameHeaderMiddleware traefikv1.MiddlewareRef
+	// StripHeadersMiddleware is the name and namespace of middleware for cosmo-auth
+	// to remove the username headers sent by clients
+	// Namespace must be the same as where traefik LB is running
+	StripHeadersMiddleware traefikv1.MiddlewareRef
 
 	// HostBase is a base of hostname
 	HostBase string
@@ -66,7 +70,9 @@ func (c *TraefikIngressRouteConfig) TraefikRoute(r cosmov1alpha1.NetworkRule, ws
 
 	middlewares := make([]traefikv1.MiddlewareRef, 0)
 	if !r.Public {
-		// at first apply allowed user's middlewares to set the header X-Cosmo-UserName-${User}
+		// at first remove the username headers sent by clients, as cosmo-auth trusts them
+		middlewares = append(middlewares, c.StripHeadersMiddleware)
+		// then apply allowed user's middlewares to set the header X-Cosmo-UserName-${User}
 		for _, allowedUser := range r.AllowedUsers {
 			ref := traefikv1.MiddlewareRef{
 				Name:      c.UserNameHeaderMiddleware.Name,

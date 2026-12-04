@@ -1,11 +1,11 @@
 
 [TestCreateConfig/✅_OK - 1]
-&cosmoauth.Config{LogLevel:"INFO", CookieSessionName:"", CookieDomain:"", CookieHashKey:"----+----X----+----X----+----X----+----X----+----X----+----X----", CookieBlockKey:"----+----X----+----X----+----X--", SignInUrl:""}
+&cosmoauth.Config{LogLevel:"INFO", CookieSessionName:"", CookieDomain:"", CookieHashKey:"----+----X----+----X----+----X----+----X----+----X----+----X----", CookieBlockKey:"----+----X----+----X----+----X--", SignInUrl:"", StripUserNameHeaders:false}
 ---
 
 [TestNew/✅_OK - 1]
 &cosmoauth.CosmoAuth{
-    config:       &cosmoauth.Config{LogLevel:"DEBUG", CookieSessionName:"sessionName", CookieDomain:"domain.com", CookieHashKey:"1234567890", CookieBlockKey:"abcdefghij", SignInUrl:"https://xxxx.domain.com"},
+    config:       &cosmoauth.Config{LogLevel:"DEBUG", CookieSessionName:"sessionName", CookieDomain:"domain.com", CookieHashKey:"1234567890", CookieBlockKey:"abcdefghij", SignInUrl:"https://xxxx.domain.com", StripUserNameHeaders:false},
     next:         http.HandlerFunc {...},
     name:         "auth",
     RedirectPath: "",

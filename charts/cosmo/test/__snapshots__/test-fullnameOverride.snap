@@ -762,6 +762,7 @@ spec:
         - --traefik-authen-middleware=cosmo-auth
         - --traefik-authen-middleware-namespace=cosmo-system
         - --traefik-username-header-middleware=cosmo-username-headers
+        - --traefik-strip-headers-middleware=cosmo-auth-strip-headers
         - --workspace-urlbase-protocol=https
         - --workspace-urlbase-host={{NETRULE}}-{{WORKSPACE}}-{{USER}}
         - --workspace-urlbase-domain=example.com
@@ -1038,6 +1039,27 @@ spec:
   plugin:
     cosmoauth:
       logLevel: DEBUG
+      cookieSessionName: "${COOKIE_SESSION_NAME}"
+      cookieDomain: "${COOKIE_DOMAIN}"
+      cookieHashKey: "${COOKIE_HASHKEY}"
+      cookieBlockKey: "${COOKIE_BLOCKKEY}"
+      signInUrl: "${SIGNIN_URL}"
+---
+# Source: cosmo/templates/cosmo-auth-middleware.yaml
+# remove the username headers sent by clients at first in the Workspace routes,
+# as cosmo-auth trusts the headers set by the username header middlewares.
+# The settings of cosmo-auth are also given, though not used with stripUserNameHeaders.
+# Traefik loads the plugin only when it starts, and the plugin before stripUserNameHeaders ignores it.
+# With the settings, such a plugin authenticates users as cosmo-auth instead of rejecting all requests.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: cosmo-auth-strip-headers
+  namespace: "cosmo-system"
+spec:
+  plugin:
+    cosmoauth:
+      stripUserNameHeaders: true
       cookieSessionName: "${COOKIE_SESSION_NAME}"
       cookieDomain: "${COOKIE_DOMAIN}"
       cookieHashKey: "${COOKIE_HASHKEY}"

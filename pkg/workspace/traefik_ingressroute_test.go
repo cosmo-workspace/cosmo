@@ -21,6 +21,7 @@ func TestTraefikIngressRouteConfig_PatchTraefikIngressRouteAsDesired(t *testing.
 		TLS                      *traefikv1.TLS
 		AuthenMiddleware         traefikv1.MiddlewareRef
 		UserNameHeaderMiddleware traefikv1.MiddlewareRef
+		StripHeadersMiddleware   traefikv1.MiddlewareRef
 	}
 	type args struct {
 		ir     *traefikv1.IngressRoute
@@ -44,6 +45,10 @@ func TestTraefikIngressRouteConfig_PatchTraefikIngressRouteAsDesired(t *testing.
 				},
 				UserNameHeaderMiddleware: traefikv1.MiddlewareRef{
 					Name: "userNameHeader",
+				},
+				StripHeadersMiddleware: traefikv1.MiddlewareRef{
+					Name:      "cosmo-auth-strip-headers",
+					Namespace: "cosmo-system",
 				},
 			},
 			args: args{
@@ -92,6 +97,7 @@ func TestTraefikIngressRouteConfig_PatchTraefikIngressRouteAsDesired(t *testing.
 				TLS:                      tt.fields.TLS,
 				AuthenMiddleware:         tt.fields.AuthenMiddleware,
 				UserNameHeaderMiddleware: tt.fields.UserNameHeaderMiddleware,
+				StripHeadersMiddleware:   tt.fields.StripHeadersMiddleware,
 			}
 			if err := c.PatchTraefikIngressRouteAsDesired(tt.args.ir, tt.args.ws, tt.args.scheme); (err != nil) != tt.wantErr {
 				t.Errorf("TraefikIngressRouteConfig.PatchTraefikIngressRouteAsDesired() error = %v, wantErr %v", err, tt.wantErr)
@@ -107,6 +113,7 @@ func TestTraefikIngressRouteConfig_TraefikRoute(t *testing.T) {
 		TLS                      *traefikv1.TLS
 		AuthenMiddleware         traefikv1.MiddlewareRef
 		UserNameHeaderMiddleware traefikv1.MiddlewareRef
+		StripHeadersMiddleware   traefikv1.MiddlewareRef
 	}
 	type args struct {
 		r  cosmov1alpha1.NetworkRule
@@ -127,12 +134,51 @@ func TestTraefikIngressRouteConfig_TraefikRoute(t *testing.T) {
 				UserNameHeaderMiddleware: traefikv1.MiddlewareRef{
 					Name: "userNameHeader",
 				},
+				StripHeadersMiddleware: traefikv1.MiddlewareRef{
+					Name:      "cosmo-auth-strip-headers",
+					Namespace: "cosmo-system",
+				},
 			},
 			args: args{
 				r: cosmov1alpha1.NetworkRule{
 					PortNumber: 8080,
 					HTTPPath:   "/",
 					Public:     false,
+				},
+				ws: cosmov1alpha1.Workspace{
+					ObjectMeta: metav1.ObjectMeta{
+						Name:      "ws1",
+						Namespace: "cosmo-user-xxx",
+					},
+					Status: cosmov1alpha1.WorkspaceStatus{
+						Config: cosmov1alpha1.Config{
+							ServiceName: "backend-svc-name",
+						},
+					},
+				},
+			},
+		},
+		{
+			name: "allowed users",
+			fields: fields{
+				AuthenMiddleware: traefikv1.MiddlewareRef{
+					Name:      "cosmo-auth",
+					Namespace: "cosmo-system",
+				},
+				UserNameHeaderMiddleware: traefikv1.MiddlewareRef{
+					Name: "userNameHeader",
+				},
+				StripHeadersMiddleware: traefikv1.MiddlewareRef{
+					Name:      "cosmo-auth-strip-headers",
+					Namespace: "cosmo-system",
+				},
+			},
+			args: args{
+				r: cosmov1alpha1.NetworkRule{
+					PortNumber:   8080,
+					HTTPPath:     "/",
+					Public:       false,
+					AllowedUsers: []string{"user-a", "user-b"},
 				},
 				ws: cosmov1alpha1.Workspace{
 					ObjectMeta: metav1.ObjectMeta{
@@ -156,6 +202,10 @@ func TestTraefikIngressRouteConfig_TraefikRoute(t *testing.T) {
 				},
 				UserNameHeaderMiddleware: traefikv1.MiddlewareRef{
 					Name: "userNameHeader",
+				},
+				StripHeadersMiddleware: traefikv1.MiddlewareRef{
+					Name:      "cosmo-auth-strip-headers",
+					Namespace: "cosmo-system",
 				},
 			},
 			args: args{
@@ -188,6 +238,10 @@ func TestTraefikIngressRouteConfig_TraefikRoute(t *testing.T) {
 				UserNameHeaderMiddleware: traefikv1.MiddlewareRef{
 					Name: "userNameHeader",
 				},
+				StripHeadersMiddleware: traefikv1.MiddlewareRef{
+					Name:      "cosmo-auth-strip-headers",
+					Namespace: "cosmo-system",
+				},
 			},
 			args: args{
 				r: cosmov1alpha1.NetworkRule{
@@ -217,6 +271,7 @@ func TestTraefikIngressRouteConfig_TraefikRoute(t *testing.T) {
 				TLS:                      tt.fields.TLS,
 				AuthenMiddleware:         tt.fields.AuthenMiddleware,
 				UserNameHeaderMiddleware: tt.fields.UserNameHeaderMiddleware,
+				StripHeadersMiddleware:   tt.fields.StripHeadersMiddleware,
 			}
 			got := c.TraefikRoute(tt.args.r, tt.args.ws)
 			snaps.MatchJSON(t, got)

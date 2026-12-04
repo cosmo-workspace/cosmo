@@ -17,6 +17,10 @@
     "match": "Host(`main-ws1-xxx`)",
     "middlewares": [
      {
+      "name": "cosmo-auth-strip-headers",
+      "namespace": "cosmo-system"
+     },
+     {
       "name": "userNameHeader"
      },
      {
@@ -52,6 +56,10 @@
     "match": "Host(`port8080-ws1-xxx`) \u0026\u0026 PathPrefix(`/dev`)",
     "middlewares": [
      {
+      "name": "cosmo-auth-strip-headers",
+      "namespace": "cosmo-system"
+     },
+     {
       "name": "userNameHeader"
      },
      {
@@ -80,6 +88,10 @@
  "match": "Host(`port8080-ws1-xxx`)",
  "middlewares": [
   {
+   "name": "cosmo-auth-strip-headers",
+   "namespace": "cosmo-system"
+  },
+  {
    "name": "userNameHeader"
   },
   {
@@ -105,6 +117,10 @@
  "match": "Host(`port8080-ws1-xxx`) \u0026\u0026 PathPrefix(`/path`)",
  "middlewares": [
   {
+   "name": "cosmo-auth-strip-headers",
+   "namespace": "cosmo-system"
+  },
+  {
    "name": "userNameHeader"
   },
   {
@@ -128,6 +144,43 @@
 {
  "kind": "Rule",
  "match": "Host(`port8080-ws1-xxx`) \u0026\u0026 PathPrefix(`/path`)",
+ "priority": 100,
+ "services": [
+  {
+   "kind": "Service",
+   "name": "ws1-backend-svc-name",
+   "port": 8080,
+   "scheme": "http"
+  }
+ ]
+}
+---
+
+[TestTraefikIngressRouteConfig_TraefikRoute/allowed_users - 1]
+{
+ "kind": "Rule",
+ "match": "Host(`port8080-ws1-xxx`)",
+ "middlewares": [
+  {
+   "name": "cosmo-auth-strip-headers",
+   "namespace": "cosmo-system"
+  },
+  {
+   "name": "userNameHeader",
+   "namespace": "cosmo-user-user-a"
+  },
+  {
+   "name": "userNameHeader",
+   "namespace": "cosmo-user-user-b"
+  },
+  {
+   "name": "userNameHeader"
+  },
+  {
+   "name": "cosmo-auth",
+   "namespace": "cosmo-system"
+  }
+ ],
  "priority": 100,
  "services": [
   {

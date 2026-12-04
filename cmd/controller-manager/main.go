@@ -90,6 +90,13 @@ MIT 2023 cosmo-workspace/cosmo
 			cmd.SilenceUsage = true
 			ctrl.SetLogger(zap.New(zap.UseFlagOptions(&o.ZapOpts)))
 
+			// an empty name makes the private routes of Workspaces refer to no middleware
+			if o.TraefikIngressRouteCfg.StripHeadersMiddleware.Name == "" {
+				return fmt.Errorf("--traefik-strip-headers-middleware must not be empty")
+			}
+			// the middleware to remove the username headers is in the same namespace as the authen middleware
+			o.TraefikIngressRouteCfg.StripHeadersMiddleware.Namespace = o.TraefikIngressRouteCfg.AuthenMiddleware.Namespace
+
 			printVersion(cmd)
 			printOptions()
 
@@ -268,6 +275,7 @@ MIT 2023 cosmo-workspace/cosmo
 	rootCmd.PersistentFlags().StringVar(&o.TraefikIngressRouteCfg.AuthenMiddleware.Name, "traefik-authen-middleware", "cosmo-auth", "Traefik authen middleware")
 	rootCmd.PersistentFlags().StringVar(&o.TraefikIngressRouteCfg.AuthenMiddleware.Namespace, "traefik-authen-middleware-namespace", "cosmo-system", "Traefik authen middleware namespace")
 	rootCmd.PersistentFlags().StringVar(&o.TraefikIngressRouteCfg.UserNameHeaderMiddleware.Name, "traefik-username-header-middleware", "cosmo-username-headers", "Traefik username header middleware")
+	rootCmd.PersistentFlags().StringVar(&o.TraefikIngressRouteCfg.StripHeadersMiddleware.Name, "traefik-strip-headers-middleware", "cosmo-auth-strip-headers", "Traefik middleware to remove the username headers sent by clients. It is in the namespace of the authen middleware")
 
 	if err := rootCmd.Execute(); err != nil {
 		setupLog.Error(err, "problem executing command")
