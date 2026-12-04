@@ -306,9 +306,10 @@ CONTROLLER_GEN ?= $(LOCALBIN)/controller-gen
 ENVTEST ?= $(LOCALBIN)/setup-envtest
 HELM ?= $(LOCALBIN)/helm
 
-# kustomize and helm are downloaded from their releases and checked with their checksums.
-# Each version is kept as bin/<tool>-<version> and bin/<tool> links to it, so a new version is downloaded.
-# (the same as k3d, helm and kubectl in hack/local-run-test/Makefile)
+# Each version of the tools is kept as bin/<tool>-<version> and bin/<tool> links to it, so a new version is installed.
+# The link is made every time, so that it also follows the version when it goes back (for example, on another branch).
+# kustomize and helm are downloaded from their releases and checked with their checksums
+# (in the same way as k3d, helm and kubectl in hack/local-run-test/Makefile).
 HELM_VERSION ?= v3.22.0
 TOOLS_ARCH := $(shell uname -m | sed -e 's/x86_64/amd64/' -e 's/aarch64/arm64/')
 # retry when GitHub or the other servers refuse a download for a moment
@@ -318,30 +319,42 @@ CURL := curl -fsSL --retry 5 --retry-delay 3 --retry-all-errors
 KUSTOMIZE_RELEASE := https://github.com/kubernetes-sigs/kustomize/releases/download/kustomize%2F$(KUSTOMIZE_VERSION)
 .PHONY: kustomize
 kustomize: $(LOCALBIN) $(KUSTOMIZE)-$(KUSTOMIZE_VERSION) ## Download kustomize locally if necessary.
+	@ln -sfn $(notdir $(KUSTOMIZE))-$(KUSTOMIZE_VERSION) $(KUSTOMIZE)
 $(KUSTOMIZE)-$(KUSTOMIZE_VERSION):
 	$(CURL) -o $@.tar.gz $(KUSTOMIZE_RELEASE)/kustomize_$(KUSTOMIZE_VERSION)_linux_$(TOOLS_ARCH).tar.gz
 	echo "$$($(CURL) $(KUSTOMIZE_RELEASE)/checksums.txt | \
 		awk '$$2 == "kustomize_$(KUSTOMIZE_VERSION)_linux_$(TOOLS_ARCH).tar.gz" {print $$1}')  $@.tar.gz" | sha256sum -c -
 	tar -xzf $@.tar.gz -O kustomize > $@.download
-	chmod +x $@.download && mv $@.download $@ && ln -sfn $(notdir $@) $(KUSTOMIZE)
+	chmod +x $@.download && mv $@.download $@
 
 .PHONY: controller-gen
-controller-gen: go $(LOCALBIN) $(CONTROLLER_GEN) ## Download controller-gen locally if necessary.
-$(CONTROLLER_GEN):
-	GOBIN=$(LOCALBIN) $(GO) install sigs.k8s.io/controller-tools/cmd/controller-gen@$(CONTROLLER_TOOLS_VERSION)
+controller-gen: go $(LOCALBIN) $(CONTROLLER_GEN)-$(CONTROLLER_TOOLS_VERSION) ## Download controller-gen locally if necessary.
+	@ln -sfn $(notdir $(CONTROLLER_GEN))-$(CONTROLLER_TOOLS_VERSION) $(CONTROLLER_GEN)
+$(CONTROLLER_GEN)-$(CONTROLLER_TOOLS_VERSION):
+	$(call go-install-tool,sigs.k8s.io/controller-tools/cmd/controller-gen,$(CONTROLLER_TOOLS_VERSION))
 
 .PHONY: envtest
-envtest: go $(LOCALBIN) $(ENVTEST) ## Download envtest-setup locally if necessary.
-$(ENVTEST):
-	GOBIN=$(LOCALBIN) $(GO) install sigs.k8s.io/controller-runtime/tools/setup-envtest@$(ENVTEST_VERSION)
+envtest: go $(LOCALBIN) $(ENVTEST)-$(ENVTEST_VERSION) ## Download envtest-setup locally if necessary.
+	@ln -sfn $(notdir $(ENVTEST))-$(ENVTEST_VERSION) $(ENVTEST)
+$(ENVTEST)-$(ENVTEST_VERSION):
+	$(call go-install-tool,sigs.k8s.io/controller-runtime/tools/setup-envtest,$(ENVTEST_VERSION))
+
+# Install a Go tool as bin/<tool>-<version> (the target).
+# $(1): the package, $(2): the version
+define go-install-tool
+	rm -rf $@.tmp
+	GOBIN=$@.tmp $(GO) install $(1)@$(2)
+	mv $@.tmp/$(notdir $(1)) $@ && rm -rf $@.tmp
+endef
 
 .PHONY: helm
 helm: $(LOCALBIN) $(HELM)-$(HELM_VERSION) ## Download helm locally if necessary.
+	@ln -sfn $(notdir $(HELM))-$(HELM_VERSION) $(HELM)
 $(HELM)-$(HELM_VERSION):
 	$(CURL) -o $@.tar.gz https://get.helm.sh/helm-$(HELM_VERSION)-linux-$(TOOLS_ARCH).tar.gz
 	echo "$$($(CURL) https://get.helm.sh/helm-$(HELM_VERSION)-linux-$(TOOLS_ARCH).tar.gz.sha256sum | cut -d ' ' -f 1)  $@.tar.gz" | sha256sum -c -
 	tar -xzf $@.tar.gz -O linux-$(TOOLS_ARCH)/helm > $@.download
-	chmod +x $@.download && mv $@.download $@ && ln -sfn $(notdir $@) $(HELM)
+	chmod +x $@.download && mv $@.download $@
 
 .PHONY: go
 go: $(GO)
