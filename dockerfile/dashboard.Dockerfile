@@ -37,7 +37,7 @@ WORKDIR /cosmo/web/dashboard-ui
 COPY web/dashboard-ui/package.json package.json
 COPY web/dashboard-ui/tsconfig.json tsconfig.json
 COPY web/dashboard-ui/yarn.lock yarn.lock
-RUN yarn install
+RUN yarn install --frozen-lockfile
 
 # Copy the source and build
 COPY ./web/dashboard-ui .
