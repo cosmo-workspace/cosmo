@@ -63,9 +63,13 @@ previous runs (`global-setup.ts`), and some targets reinstall or restart COSMO.
 [`.github/workflows/e2e.yaml`](../.github/workflows/e2e.yaml) runs `make test`, `make test-installs` and
 `make test-upgrade` in parallel, each on a cluster of its own, for pull requests and pushes to main.
 Run it on another branch by hand from the Actions tab (`workflow_dispatch`).
+On pushes to main and by hand, it also runs `make test` on the minimum Kubernetes version of the chart (k3s 1.33).
+Run it locally with `make down up K3S_VERSION=v1.33.13-k3s2`, and back to the latest version with `make down up`.
 The artifact `e2e-testcases` is the page of the test cases (see below) with the results of all of them
 (the E2E tests and the vitest tests),
 and `e2e-report-<target>` has the report, the screenshots and the traces of the failed tests.
+The results on the minimum version are in `e2e-k8s-min-results-<target>` and `e2e-k8s-min-report-<target>`,
+not in the page of the test cases.
 
 ## Test cases
 
