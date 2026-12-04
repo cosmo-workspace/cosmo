@@ -210,8 +210,13 @@ run: go generate fmt vet manifests ## Run controller-manager against the configu
 		--metrics-bind-address :8085 \
 		--cert-dir .
 
+# The tarball has the source of the plugins and their vendor directory, which has pkg/auth/session of this module.
+# Rebuild it when any of them or go.mod changes. The directories are prerequisites too, so that a removed file is noticed.
+# (vendor is made by the recipe, so it is not a prerequisite. Add a package here when the plugins import another one of this module)
+TRAEFIK_PLUGINS_SRC = $(shell find traefik-plugins/src -path '*/vendor' -prune -o -print)
+.PHONY: embed-traefik-plugins
 embed-traefik-plugins: cmd/controller-manager/traefik-plugins.tar.gz
-cmd/controller-manager/traefik-plugins.tar.gz:
+cmd/controller-manager/traefik-plugins.tar.gz: $(TRAEFIK_PLUGINS_SRC) pkg/auth/session $(wildcard pkg/auth/session/*.go) go.mod
 	make -C traefik-plugins/src/github.com/cosmo-workspace/cosmoauth vendor
 	cd traefik-plugins && tar zcvf traefik-plugins.tar.gz src/
 	mv traefik-plugins/traefik-plugins.tar.gz cmd/controller-manager/
