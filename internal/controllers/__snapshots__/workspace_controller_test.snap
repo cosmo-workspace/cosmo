@@ -138,7 +138,31 @@ SnapShot = """
       ]
     }
   },
-  "status": {}
+  "status": {
+    "templateName": "code-server-test",
+    "lastApplied": [
+      {
+        "kind": "Deployment",
+        "namespace": "cosmo-user-wsctltest",
+        "name": "ws-test-ws-dep",
+        "apiVersion": "apps/v1"
+      },
+      {
+        "kind": "Ingress",
+        "namespace": "cosmo-user-wsctltest",
+        "name": "ws-test-ws-ing",
+        "apiVersion": "networking.k8s.io/v1"
+      },
+      {
+        "kind": "Service",
+        "namespace": "cosmo-user-wsctltest",
+        "name": "ws-test-ws-svc",
+        "apiVersion": "v1"
+      }
+    ],
+    "lastAppliedObjectsCount": 3,
+    "templateObjectsCount": 3
+  }
 }
 """
 

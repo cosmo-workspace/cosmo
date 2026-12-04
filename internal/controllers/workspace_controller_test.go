@@ -223,6 +223,15 @@ spec:
 				}
 				return "invalid"
 			}, time.Second*10).Should(Equal(expectedScalePatch))
+
+			// The Instance controller writes the status only after it applies all the child objects.
+			// It could not before this update, because the Service had no ports without a network rule.
+			// Wait for the status so that the snapshot does not depend on the timing.
+			Eventually(func() int {
+				err := k8sClient.Get(ctx, client.ObjectKey{Name: wsName, Namespace: nsName}, &createdInst)
+				Expect(err).ShouldNot(HaveOccurred())
+				return createdInst.Status.LastAppliedObjectsCount
+			}, time.Second*10).ShouldNot(BeZero())
 			Expect(InstanceSnapshot(&createdInst)).To(MatchSnapShot())
 
 			var createdIngRoute traefikv1.IngressRoute
