@@ -21,7 +21,7 @@ concurrency:
 
 jobs:
   e2e:
-    name: e2e (${{ matrix.target }})
+    name: e2e (${{ matrix.target }}${{ matrix.k3s && format(', k3s {0}', matrix.k3s) || '' }})
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
@@ -29,6 +29,12 @@ jobs:
       matrix:
         # each runs on a cluster of its own; test-upgrade creates the cluster again with the release
         target: [test, test-installs, test-upgrade]
+        # the version of k3s (empty: K3S_VERSION of e2e/Makefile, the latest Kubernetes).
+        # Keep this key: without it, the include below is merged into the job of `test` and replaces its version.
+        k3s: [""]
+        # On pushes to main and by hand, `make test` also runs on the minimum Kubernetes version of the chart
+        # (kubeVersion in charts/cosmo/Chart.yaml). Not for pull requests, to save time.
+        include: ${{ fromJSON(github.event_name == 'pull_request' && '[]' || '[{"target":"test","k3s":"v1.33.13-k3s2"}]') }}
     defaults:
       run:
         working-directory: e2e
@@ -57,7 +63,9 @@ jobs:
       - name: Create the cluster and install COSMO
         # test-upgrade creates the cluster with the release by itself
         if: matrix.target != 'test-upgrade'
-        run: make up
+        env:
+          K3S: ${{ matrix.k3s }}
+        run: make up ${K3S:+K3S_VERSION=$K3S}
 
       - name: Run the tests
         # -k: the other installs of test-installs run after a failed one
@@ -67,7 +75,8 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: e2e-results-${{ matrix.target }}
+          # the results on the minimum version are not in the test cases of the job cases (e2e-results-*)
+          name: ${{ matrix.k3s && format('e2e-k8s-min-results-{0}', matrix.target) || format('e2e-results-{0}', matrix.target) }}
           path: e2e/reports/results/
           if-no-files-found: ignore
 
@@ -75,7 +84,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: e2e-report-${{ matrix.target }}
+          name: ${{ matrix.k3s && format('e2e-k8s-min-report-{0}', matrix.target) || format('e2e-report-{0}', matrix.target) }}
           path: |
             e2e/playwright-report/
             e2e/test-results/
