@@ -36,6 +36,13 @@ func (s *Server) CreateSession(w http.ResponseWriter, r *http.Request, sesInfo s
 	return nil
 }
 
+// ClearSession clears the session cookie
+func (s *Server) ClearSession(w http.ResponseWriter) {
+	cookie := s.sessionCookieKey()
+	cookie.MaxAge = -1
+	http.SetCookie(w, cookie)
+}
+
 func (s *Server) SessionInfo(userName string) (session.Info, time.Time) {
 	now := time.Now()
 	expireAt := now.Add(time.Duration(s.MaxAgeSeconds) * time.Second)
@@ -123,11 +130,7 @@ func (s *Server) Logout(ctx context.Context, req *connect_go.Request[emptypb.Emp
 		return nil, ErrResponse(log, err)
 	}
 
-	// clear session
-	cookie := s.sessionCookieKey()
-	cookie.MaxAge = -1
-	w := responseWriterFromContext(ctx)
-	http.SetCookie(w, cookie)
+	s.ClearSession(responseWriterFromContext(ctx))
 
 	resp := connect_go.NewResponse(&emptypb.Empty{})
 

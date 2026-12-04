@@ -35,6 +35,7 @@ type Server struct {
 	CookieHashKey     string
 	CookieBlockKey    string
 	CookieSessionName string
+	CookieInsecure    bool
 
 	Authorizers map[cosmov1alpha1.UserAuthType]auth.Authorizer
 
@@ -79,6 +80,7 @@ func (s *Server) sessionCookieKey() *http.Cookie {
 		Domain:   s.CookieDomain,
 		MaxAge:   s.MaxAgeSeconds,
 		HttpOnly: true,
+		Secure:   !s.CookieInsecure,
 		Path:     "/",
 		SameSite: http.SameSiteLaxMode,
 	}

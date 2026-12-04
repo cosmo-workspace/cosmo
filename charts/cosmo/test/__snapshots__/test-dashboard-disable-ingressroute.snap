@@ -870,6 +870,7 @@ spec:
         - --cookie-hashkey=$(COOKIE_HASHKEY)
         - --cookie-blockkey=$(COOKIE_BLOCKKEY)
         - --cookie-session-name=$(COOKIE_SESSION_NAME)
+        - --cookie-insecure
         - --signin-url=$(SIGNIN_URL)
         - --graceful-shutdown-seconds=10
         - --timeout-seconds=5
