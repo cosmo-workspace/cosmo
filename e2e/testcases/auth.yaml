@@ -24,7 +24,9 @@ cases:
     steps:
       - do: Open the sign in page, and sign in as user A with a wrong password.
         expect:
-          - ui: The notification "incorrect user or password" is shown.
+          - ui: >-
+              The notification "incorrect user or password" is shown, with no code of the error such as
+              `[permission_denied] forbidden:`.
           - access: Not signed in. The sign in page (`/#/signin`) stays.
 
   - id: AUTH-03

@@ -292,10 +292,10 @@ SnapShot = 'unavailable: 503 Service Unavailable'
 
 ['Dashboard server [User] [CreateUser] ❌ fail with authorization by role: admin user cannot create user including other roles 1']
 SnapShot = """
-permission_denied: forbidden: denied to access 'cosmo' group"""
+permission_denied: denied to access 'cosmo' group"""
 
 ['Dashboard server [User] [CreateUser] ❌ fail with authorization by role: normal user cannot create user 1']
-SnapShot = 'permission_denied: forbidden: not admin'
+SnapShot = 'permission_denied: not admin'
 
 ['Dashboard server [User] [CreateUser] ❌ fail with invalid request: addon with a var set by COSMO 1']
 SnapShot = "invalid_argument: vars check failed for addon 'user-tmpl-reserved-var': var {{USER}} is set by COSMO and cannot be set in vars"
@@ -416,14 +416,14 @@ SnapShot = 'internal: failed to get user: mock get user error'
 
 ['Dashboard server [User] [DeleteUser] ❌ fail with authorization by role: admin user cannot delete the user which has an other roles 1']
 SnapShot = """
-permission_denied: forbidden: denied to access 'otherteam' group"""
+permission_denied: denied to access 'otherteam' group"""
 
 ['Dashboard server [User] [DeleteUser] ❌ fail with authorization by role: admin user cannot delete the user which has an other roles 2']
 SnapShot = """
-permission_denied: forbidden: denied to access 'otherteam' group"""
+permission_denied: denied to access 'otherteam' group"""
 
 ['Dashboard server [User] [DeleteUser] ❌ fail with authorization by role: normal user cannot delete anyone 1']
-SnapShot = 'permission_denied: forbidden: not admin'
+SnapShot = 'permission_denied: not admin'
 
 ['Dashboard server [User] [DeleteUser] ❌ fail with invalid request: deleting myself 1']
 SnapShot = 'invalid_argument: trying to delete yourself'
@@ -494,7 +494,7 @@ SnapShot = """
 SnapShot = 'internal: failed to get user: mock test error'
 
 ['Dashboard server [User] [GetUser] ❌ fail with authorization by role: cannot get the other 1']
-SnapShot = 'permission_denied: forbidden: not admin'
+SnapShot = 'permission_denied: not admin'
 
 ['Dashboard server [User] [GetUser] ❌ fail with invalid request: user not found 1']
 SnapShot = 'not_found: failed to get user: users.cosmo-workspace.github.io "notfound" not found'
@@ -574,7 +574,7 @@ SnapShot = """
 SnapShot = 'internal: failed to list users: mock user list error'
 
 ['Dashboard server [User] [GetUsers] ❌ fail with authorization by role: Entry: normal-user 1']
-SnapShot = 'permission_denied: forbidden: not admin'
+SnapShot = 'permission_denied: not admin'
 
 ['Dashboard server [User] [UpdateUserDisplayName] ✅ success in normal context: Entry: normal-user, user_name:"normal-user" display_name:"namechanged" 1']
 SnapShot = """
@@ -743,10 +743,10 @@ SnapShot = """
 SnapShot = 'internal: failed to update user: mock update user error'
 
 ['Dashboard server [User] [UpdateUserDisplayName] ❌ fail with authorization by role: Entry: admin-user, user_name:"normal-user" display_name:"namechanged" 1']
-SnapShot = 'permission_denied: forbidden: invalid user authentication'
+SnapShot = 'permission_denied: invalid user authentication'
 
 ['Dashboard server [User] [UpdateUserDisplayName] ❌ fail with authorization by role: Entry: normal-user, user_name:"priv-user" display_name:"namechanged" 1']
-SnapShot = 'permission_denied: forbidden: invalid user authentication'
+SnapShot = 'permission_denied: invalid user authentication'
 
 ['Dashboard server [User] [UpdateUserDisplayName] ❌ fail with invalid request: no change 1']
 SnapShot = 'invalid_argument: no change'
@@ -778,10 +778,10 @@ SnapShot = 'not_found: failed to verify password: failed to get password secret:
 SnapShot = 'internal: failed to register password: mock update error'
 
 ['Dashboard server [User] [UpdateUserPassword] ❌ fail with authorization by role: Entry: admin-user, user_name:"normal-user" current_password:"password" new_password:"newPassword" 1']
-SnapShot = 'permission_denied: forbidden: invalid user authentication'
+SnapShot = 'permission_denied: invalid user authentication'
 
 ['Dashboard server [User] [UpdateUserPassword] ❌ fail with authorization by role: Entry: normal-user, user_name:"priv-user" current_password:"password" new_password:"newPassword" 1']
-SnapShot = 'permission_denied: forbidden: invalid user authentication'
+SnapShot = 'permission_denied: invalid user authentication'
 
 ['Dashboard server [User] [UpdateUserPassword] ❌ fail with invalid request: Entry: priv-user, user_name:"XXXXXX" current_password:"password" new_password:"newPassword" 1']
 SnapShot = 'not_found: failed to verify password: failed to get password secret: secrets "password" not found'
@@ -790,7 +790,7 @@ SnapShot = 'not_found: failed to verify password: failed to get password secret:
 SnapShot = 'invalid_argument: invalid UpdateUserPasswordRequest.NewPassword: value length must be at least 1 runes'
 
 ['Dashboard server [User] [UpdateUserPassword] ❌ fail with invalid request: Entry: priv-user, user_name:"priv-user" current_password:"xxxxxx" new_password:"newPassword" 1']
-SnapShot = 'permission_denied: forbidden: incorrect user or password'
+SnapShot = 'permission_denied: incorrect user or password'
 
 ['Dashboard server [User] [UpdateUserPassword] ❌ fail with invalid request: Entry: priv-user, user_name:"priv-user" new_password:"newPassword" 1']
 SnapShot = 'invalid_argument: invalid UpdateUserPasswordRequest.CurrentPassword: value length must be at least 1 runes'
@@ -1002,18 +1002,18 @@ SnapShot = """
 
 ['Dashboard server [User] [UpdateUserRole] ❌ fail with authorization by role: admin user cannot attach other team role 1']
 SnapShot = """
-permission_denied: forbidden: denied to access 'cosmo' group"""
+permission_denied: denied to access 'cosmo' group"""
 
 ['Dashboard server [User] [UpdateUserRole] ❌ fail with authorization by role: admin user cannot attach other team role 2']
 SnapShot = """
-permission_denied: forbidden: denied to access 'otherteam' group"""
+permission_denied: denied to access 'otherteam' group"""
 
 ['Dashboard server [User] [UpdateUserRole] ❌ fail with authorization by role: admin user cannot detach other team role 1']
 SnapShot = """
-permission_denied: forbidden: denied to access 'otherteam' group"""
+permission_denied: denied to access 'otherteam' group"""
 
 ['Dashboard server [User] [UpdateUserRole] ❌ fail with authorization by role: normal user cannot update roles 1']
-SnapShot = 'permission_denied: forbidden: not admin'
+SnapShot = 'permission_denied: not admin'
 
 ['Dashboard server [User] [UpdateUserRole] ❌ fail with invalid request: no change 1']
 SnapShot = 'invalid_argument: no change'

@@ -347,8 +347,9 @@ describe("useWorkspace", () => {
       await expect(result.current.getWorkspaces(user1.name)).rejects.toThrow(
         "[mock] getWorkspaces error"
       );
+      // without the code of the error
       expect(snackbarMock.enqueueSnackbar).toHaveBeenCalledWith(
-        "[unauthenticated] [mock] getWorkspaces error",
+        "[mock] getWorkspaces error",
         { variant: "error" }
       );
     });

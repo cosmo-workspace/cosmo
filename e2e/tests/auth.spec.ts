@@ -28,7 +28,10 @@ test("AUTH-02 sign in with a wrong password", async ({ page, userA }) => {
   await test.step("1", async () => {
     await page.goto("/#/signin");
     await submitSignIn(page, userA.name, `wrong-${userA.password}`);
-    await check.ui(() => expectNotification(page, signInError));
+    // only the message, without the code of the error such as "[permission_denied] forbidden: "
+    await check.ui(() =>
+      expect(page.locator("#notistack-snackbar").filter({ hasText: signInError }).first()).toHaveText(signInError),
+    );
     await check.access(() => expectSignInPage(page));
   });
 });

@@ -2,6 +2,7 @@ import { Code, ConnectError } from "@connectrpc/connect";
 import { useSnackbar } from "notistack";
 import { useNavigate } from "react-router";
 import { vi } from "vitest";
+import { errorMessage } from "../errorMessage";
 
 /**
  * Manual mock used by vi.mock("<path>/components/LoginProvider").
@@ -29,10 +30,10 @@ export const useHandleError = vi.fn(() => {
       navigate("/signin");
       const msg = error.message.includes("302")
         ? "session expired"
-        : error?.message;
+        : errorMessage(error);
       msg && enqueueSnackbar(msg, { variant: "error" });
     } else {
-      const msg = error?.message;
+      const msg = errorMessage(error);
       msg && enqueueSnackbar(msg, { variant: "error" });
     }
     throw error;

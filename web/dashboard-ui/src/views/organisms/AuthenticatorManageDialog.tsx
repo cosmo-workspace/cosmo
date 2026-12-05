@@ -18,6 +18,7 @@ import { useSnackbar } from "notistack";
 import { useEffect, useState } from "react";
 import { base64url } from "../../components/Base64";
 import { DialogContext } from "../../components/ContextProvider";
+import { errorMessage } from "../../components/errorMessage";
 import { User } from "../../proto/gen/dashboard/v1alpha1/user_pb";
 import { Credential } from "../../proto/gen/dashboard/v1alpha1/webauthn_pb";
 import { useWebAuthnService } from "../../services/DashboardServices";
@@ -181,7 +182,7 @@ export const AuthenticatorManageDialog: React.FC<{
    */
   const handleError = (error: any) => {
     console.log(error);
-    const msg = error?.message;
+    const msg = errorMessage(error);
     error instanceof DOMException ||
       (msg && enqueueSnackbar(msg, { variant: "error" }));
   };

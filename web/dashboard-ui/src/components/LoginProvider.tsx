@@ -25,6 +25,7 @@ import {
 } from "../services/DashboardServices";
 import { latestTime } from "../views/organisms/EventModule";
 import { base64url } from "./Base64";
+import { errorMessage } from "./errorMessage";
 import { useProgress } from "./ProgressProvider";
 
 /**
@@ -359,7 +360,7 @@ const useLoginModule = () => {
    */
   const handleError = (error: any) => {
     console.log(error);
-    const msg = error?.message;
+    const msg = errorMessage(error);
     msg && enqueueSnackbar(msg, { variant: "error" });
   };
 
@@ -435,10 +436,10 @@ export function useHandleError() {
       navigate("/signin");
       const msg = error.message.includes("302")
         ? "session expired"
-        : error?.message;
+        : errorMessage(error);
       msg && enqueueSnackbar(msg, { variant: "error" });
     } else {
-      const msg = error?.message;
+      const msg = errorMessage(error);
       msg && enqueueSnackbar(msg, { variant: "error" });
     }
     throw error;

@@ -167,7 +167,7 @@ exports[`useUserModule > useUserModule getUsers > error 1`] = `[ConnectError: [u
 exports[`useUserModule > useUserModule getUsers > error 2`] = `
 [
   [
-    "[unauthenticated] [mock] getUsers error",
+    "[mock] getUsers error",
     {
       "variant": "error",
     },
