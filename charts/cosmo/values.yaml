@@ -289,14 +289,25 @@ traefik:
         args:
           # Retry with a timeout: right after the controller-manager restarts, a connection may go to the IP of
           # the old pod, which no longer exists, and wait until the connection times out (about 2 minutes).
+          # Ask for the plugins of the checksum which the controller-manager set in the pod template (none at the
+          # first start), so that the old controller-manager does not serve its plugins during a rollout. After 30
+          # tries, take the plugins of any controller-manager, e.g. when the controller-manager failed to set it.
           - |
             cd /tmp && \
             for i in $(seq 1 60); do \
-              wget -T 5 --no-check-certificate https://cosmo-webhook-service/traefik-plugins.tar.gz && break; \
+              p="traefik-plugins/${PLUGINS_CHECKSUM}.tar.gz"; \
+              if [ -z "${PLUGINS_CHECKSUM}" ] || [ "$i" -gt 30 ]; then p="traefik-plugins.tar.gz"; fi; \
+              wget -T 5 --no-check-certificate -O traefik-plugins.tar.gz "https://cosmo-webhook-service/${p}" && break; \
               rm -f traefik-plugins.tar.gz; sleep 2; \
             done && \
             [ -f traefik-plugins.tar.gz ] && \
             tar -xvC /local-plugins -f traefik-plugins.tar.gz
+        env:
+          # set by the controller-manager when the plugins change, which restarts Traefik
+          - name: PLUGINS_CHECKSUM
+            valueFrom:
+              fieldRef:
+                fieldPath: metadata.annotations['cosmo-workspace.github.io/traefik-plugins-checksum']
         volumeMounts:
           - name: local-plugins
             mountPath: /local-plugins

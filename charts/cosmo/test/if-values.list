@@ -31,3 +31,6 @@ dashboard.session.secretKeys.COOKIE_SESSION_NAME
 dashboard.tls.enabled
 fullnameOverride
 installDefaultUserAddon
+traefik.deployment.kind
+traefik.fullnameOverride
+traefik.namespaceOverride

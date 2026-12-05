@@ -140,6 +140,11 @@ spec:
         {{- end }}
         - --traefik-username-header-middleware={{ .Values.controllerManager.traefikIngressRouteTemplate.middlewares.usernameHeader }}
         - --traefik-strip-headers-middleware={{ .Values.controllerManager.traefikIngressRouteTemplate.middlewares.stripHeaders }}
+        {{- if and .Values.traefik.enabled (eq (.Values.traefik.deployment.kind | default "Deployment") "Deployment") }}
+        # restart Traefik when the plugins change, as Traefik loads them only when it starts
+        - --traefik-deployment={{ include "cosmo.traefik.fullname" . }}
+        - --traefik-deployment-namespace={{ include "cosmo.traefik.namespace" . }}
+        {{- end }}
         - --workspace-urlbase-protocol={{ .Values.urlbase.protocol }}
         - --workspace-urlbase-host={{ .Values.urlbase.host }}
         - --workspace-urlbase-domain={{ include "cosmo.domain" . }}

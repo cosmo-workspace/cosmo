@@ -692,7 +692,9 @@ spec:
         - |
           cd /tmp && \
           for i in $(seq 1 60); do \
-            wget -T 5 --no-check-certificate https://cosmo-webhook-service/traefik-plugins.tar.gz && break; \
+            p="traefik-plugins/${PLUGINS_CHECKSUM}.tar.gz"; \
+            if [ -z "${PLUGINS_CHECKSUM}" ] || [ "$i" -gt 30 ]; then p="traefik-plugins.tar.gz"; fi; \
+            wget -T 5 --no-check-certificate -O traefik-plugins.tar.gz "https://cosmo-webhook-service/${p}" && break; \
             rm -f traefik-plugins.tar.gz; sleep 2; \
           done && \
           [ -f traefik-plugins.tar.gz ] && \
@@ -700,6 +702,11 @@ spec:
         command:
         - sh
         - -c
+        env:
+        - name: PLUGINS_CHECKSUM
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.annotations['cosmo-workspace.github.io/traefik-plugins-checksum']
         image: alpine
         imagePullPolicy: IfNotPresent
         name: copy-plugins
@@ -764,6 +771,9 @@ spec:
         - --traefik-authen-middleware-namespace=cosmo-system
         - --traefik-username-header-middleware=cosmo-username-headers
         - --traefik-strip-headers-middleware=cosmo-auth-strip-headers
+        # restart Traefik when the plugins change, as Traefik loads them only when it starts
+        - --traefik-deployment=tae
+        - --traefik-deployment-namespace=cosmo-system
         - --workspace-urlbase-protocol=https
         - --workspace-urlbase-host={{NETRULE}}-{{WORKSPACE}}-{{USER}}
         - --workspace-urlbase-domain=example.com
