@@ -43,8 +43,9 @@ test("RES-02 restart the controller-manager", async ({ page, userA, workspaces }
     await check.access(() => expectWhoami(page, url, { name: "main" }));
   });
   await test.step("3", async () => {
-    // the new controller-manager reconciles after it gets the leader lease
-    waitLeader();
+    // the old controller-manager releases the leader lease when it stops, so the new one gets it at once
+    // instead of after the lease expires (15 seconds)
+    await check.cluster(() => waitLeader(10));
     await page.goto("/");
     await clickWorkspaceMenu(page, ws.name, "Stop workspace...");
     await page.getByRole("dialog").getByRole("button", { name: "Stop" }).click();
