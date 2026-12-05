@@ -22,6 +22,7 @@ export const FormSelectableChip = forwardRef(
 
     return (
       <SelectableChip
+        checked={Boolean(field.value)}
         onChecked={field.onChange}
         onBlur={field.onBlur}
         {...props}

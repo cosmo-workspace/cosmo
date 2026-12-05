@@ -37,7 +37,7 @@ async function createUserFromDialog(
   await dialog.getByLabel("User ID").fill(name);
   for (const role of opts.customRoles ?? []) {
     await dialog.getByText("Add Custom Role").locator("..").getByRole("button").click();
-    const input = dialog.getByLabel("Custom Role");
+    const input = dialog.getByLabel("Custom Role", { exact: true });
     await input.fill(role);
     await input.locator("..").getByRole("button").click();
   }

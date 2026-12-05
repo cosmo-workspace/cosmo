@@ -298,3 +298,48 @@ cases:
               It cannot create, update or delete the Instances, the Templates, the ClusterInstances and the
               ClusterTemplates. It can still create, update and delete the Users and the Workspaces, but not patch
               them.
+
+  - id: USER-18
+    title: Add custom roles with Enter in the Change Role dialog
+    priority: P3
+    status: vitest
+    preconditions:
+      - >-
+        The dialog "Change Role" of the user `tom` with the role `team-a` is opened. The existing roles are
+        `cosmo-admin` and `team-a`. The calls to the server are replaced with mocks.
+    steps:
+      - do: Open "Add Custom Role", enter `team-b` in "Custom Role", and press Enter.
+        expect:
+          - ui: >-
+              The chip `team-b` is added and selected, and "Custom Role" is cleared. The roles are not updated, and
+              the dialog stays open.
+      - do: Enter `cosmo-admin`, an existing role, in "Custom Role", and press Enter.
+        expect:
+          - ui: >-
+              The chip `cosmo-admin` is selected, without another chip of it, and "Custom Role" is cleared. The roles
+              are not updated.
+      - do: Click "Update".
+        expect:
+          - ui: The roles are updated to `cosmo-admin`, `team-a` and `team-b`, and the dialog is closed.
+
+  - id: USER-19
+    title: Add custom roles with Enter in the dialog to create a user
+    priority: P3
+    status: vitest
+    preconditions:
+      - >-
+        The dialog to create a user is opened. The existing roles are `team-a`. The calls to the server are replaced
+        with mocks.
+    steps:
+      - do: Enter the user ID `tom-1`, open "Add Custom Role", enter `team-b` in "Custom Role", and press Enter.
+        expect:
+          - ui: >-
+              The chip `team-b` is added and selected, and "Custom Role" is cleared. The confirmation "Create?" is not
+              opened.
+      - do: Enter `team-a`, an existing role, in "Custom Role", and press Enter.
+        expect:
+          - ui: >-
+              The chip `team-a` is selected, without another chip of it. The confirmation "Create?" is not opened.
+      - do: Click "Confirm", and click "Create".
+        expect:
+          - ui: The user is created with the roles `team-a` and `team-b`.

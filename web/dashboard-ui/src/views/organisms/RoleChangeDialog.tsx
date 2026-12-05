@@ -1,6 +1,5 @@
-import { Add, ExpandLess, PersonOutlineTwoTone } from "@mui/icons-material";
+import { PersonOutlineTwoTone } from "@mui/icons-material";
 import {
-  Box,
   Button,
   Dialog,
   DialogActions,
@@ -8,16 +7,15 @@ import {
   DialogTitle,
   FormHelperText,
   Grid,
-  IconButton,
   Stack,
-  TextField,
   Typography,
 } from "@mui/material";
-import React, { useState } from "react";
+import React from "react";
 import { UseFormRegisterReturn, useFieldArray, useForm } from "react-hook-form";
 import { DialogContext } from "../../components/ContextProvider";
 import { useLogin } from "../../components/LoginProvider";
 import { User } from "../../proto/gen/dashboard/v1alpha1/user_pb";
+import { CustomRoleField } from "../atoms/CustomRoleField";
 import { FormSelectableChip } from "../atoms/SelectableChips";
 import { TextFieldLabel } from "../atoms/TextFieldLabel";
 import { useUserModule } from "./UserModule";
@@ -32,7 +30,6 @@ const registerMui = ({ ref, ...rest }: UseFormRegisterReturn) => ({
  */
 interface Inputs {
   roles: { name: string; enabled: boolean }[];
-  customRole: string;
 }
 
 export const RoleChangeDialog: React.FC<{
@@ -48,16 +45,13 @@ export const RoleChangeDialog: React.FC<{
     handleSubmit,
     control,
     formState: { errors },
-    getValues,
     setValue,
-    setError,
   } = useForm<Inputs>({
     defaultValues: {
       roles: hooks.existingRoles.map((v) => ({
         name: v,
         enabled: user.roles.includes(v),
       })),
-      customRole: "",
     },
   });
 
@@ -75,8 +69,6 @@ export const RoleChangeDialog: React.FC<{
       },
     },
   });
-
-  const [openCustomInput, setOpenCustomInput] = useState<boolean>(false);
 
   return (
     <Dialog open={true} fullWidth maxWidth={"xs"}>
@@ -128,58 +120,11 @@ export const RoleChangeDialog: React.FC<{
                 {errors.roles?.root?.message}
               </FormHelperText>
             )}
-            <Box sx={{ display: "flex", alignItems: "center" }}>
-              <Typography color="text.secondary" variant="caption">
-                Add Custom Role
-              </Typography>
-              <IconButton
-                size="small"
-                onClick={() => setOpenCustomInput(!openCustomInput)}
-              >
-                {openCustomInput ? <ExpandLess /> : <Add />}
-              </IconButton>
-            </Box>
-            {openCustomInput && (
-              <TextField
-                label="Custom Role"
-                {...register(`customRole`)}
-                slotProps={{
-                  input: {
-                    endAdornment: (
-                      <IconButton
-                        size="small"
-                        onClick={() => {
-                          if (!getValues(`customRole`)) return;
-                          if (
-                            fields
-                              .map((v) => v.name)
-                              .includes(getValues(`customRole`))
-                          ) {
-                            setError(`customRole`, {
-                              message: "Role already exists",
-                            });
-                            return;
-                          }
-                          append({
-                            name: getValues(`customRole`),
-                            enabled: true,
-                          });
-                          setValue(`customRole`, "");
-                          setError(`customRole`, {});
-                        }}
-                      >
-                        <Add />
-                      </IconButton>
-                    ),
-                  },
-                }}
-              />
-            )}
-            {Boolean(errors.customRole?.message) && (
-              <FormHelperText error={Boolean(errors.customRole?.message)}>
-                {errors.customRole?.message}
-              </FormHelperText>
-            )}
+            <CustomRoleField
+              roles={fields.map((v) => v.name)}
+              onAdd={(role) => append({ name: role, enabled: true })}
+              onSelect={(index) => setValue(`roles.${index}.enabled`, true)}
+            />
           </Stack>
         </DialogContent>
         <DialogActions>
