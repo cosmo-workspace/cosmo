@@ -9,9 +9,13 @@
 #   make test  # run the E2E tests (ARGS="-g NET-" to run some of them)
 #   make down  # delete the cluster
 #
-# The dashboard and workspaces are served on 127.0.0.1:443 with hosts under
-# $(E2E_DOMAIN). The browser in the tests resolves them to 127.0.0.1, so no DNS
-# setup is required.
+# The dashboard and workspaces are served on $(E2E_LB_ADDR):443 (127.0.0.1 by
+# default) with hosts under $(E2E_DOMAIN). The browser in the tests resolves them
+# to $(E2E_LB_ADDR), so no DNS setup is required.
+#
+# Another cluster can run beside it, from another checkout, with another name and
+# another loopback address, e.g. `make up CLUSTER_NAME=cosmo-e2e2 E2E_LB_ADDR=127.0.0.2`.
+# The checkout keeps them for the other targets (bin/cluster.mk) until `make down`.
 
 SHELL := /bin/bash
 .SHELLFLAGS := -eu -o pipefail -c
@@ -26,10 +30,34 @@ unexport KUBERNETES_SERVICE_PORT
 unexport KUBERNETES_SERVICE_HOST
 unexport KUBERNETES_PORT
 
-CLUSTER_NAME ?= cosmo-e2e
+# The cluster of this checkout, and the address of its loadbalancer (the ports 80 and 443) for the tests.
+# `make cluster` saves them in $(BIN)/cluster.mk, so that the other targets use the same cluster without them.
+-include $(BIN)/cluster.mk
+CLUSTER_NAME ?= $(or $(SAVED_CLUSTER_NAME),cosmo-e2e)
+override E2E_LB_ADDR := $(or $(E2E_LB_ADDR),$(SAVED_E2E_LB_ADDR),127.0.0.1)
+export E2E_LB_ADDR
+ifneq ($(SAVED_CLUSTER_NAME),)
+ifneq ($(CLUSTER_NAME)/$(E2E_LB_ADDR),$(SAVED_CLUSTER_NAME)/$(SAVED_E2E_LB_ADDR))
+$(error This checkout is for the cluster $(SAVED_CLUSTER_NAME) on $(SAVED_E2E_LB_ADDR) ($(BIN)/cluster.mk), \
+	not $(CLUSTER_NAME) on $(E2E_LB_ADDR). Run `make down` for it first, or use another checkout)
+endif
+endif
+# An existing cluster that this checkout has not saved in $(BIN)/cluster.mk may be the cluster of another checkout:
+# `make cluster`, `make images` and `make down` use it only when its name is given (on the command line or in the
+# environment), not with the default name.
+define check-own-cluster
+@if [ ! -f $(BIN)/cluster.mk ] && [ "$(origin CLUSTER_NAME)" = file ] && k3d cluster list $(CLUSTER_NAME) >/dev/null 2>&1; then \
+	echo "The cluster $(CLUSTER_NAME) exists, and this checkout has no $(BIN)/cluster.mk: it may be the cluster of" \
+		"another checkout. To use it from this checkout, run \`make cluster CLUSTER_NAME=$(CLUSTER_NAME)" \
+		"E2E_LB_ADDR=<its address>\` once. To create another cluster, give another CLUSTER_NAME and E2E_LB_ADDR." >&2; \
+	exit 1; \
+fi
+endef
 K3S_VERSION ?= v1.37.2-k3s1
 CERT_MANAGER_VERSION ?= v1.21.3
-IMAGE_TAG ?= e2e
+# The tag of the images built from the local source. They are built in the Docker of the machine, which the clusters
+# share, so another cluster has its own tag: a build for one does not replace the images being imported to the other.
+IMAGE_TAG ?= $(if $(filter cosmo-e2e,$(CLUSTER_NAME)),e2e,$(CLUSTER_NAME))
 # the OpenLDAP server (hack/openldap, manifests/openldap.yaml)
 LDAP_IMAGE := e2e-openldap:e2e
 
@@ -79,9 +107,10 @@ help: ## Display this help.
 up: cluster ldap images install template ## Create the cluster and install COSMO built from the local source.
 
 down: tools ## Delete the cluster.
+	$(check-own-cluster)
 	-k3d cluster delete $(CLUSTER_NAME)
 	docker volume rm $(DB_VOLUME) >/dev/null 2>&1 || true
-	rm -f $(KUBECONFIG)
+	rm -f $(KUBECONFIG) $(BIN)/cluster.mk
 
 test: check cosmoctl ## Run the E2E tests.
 	npx playwright test $(ARGS)
@@ -127,7 +156,8 @@ test-session: check cosmoctl ## Run the tests of the session lifetime (1 minute)
 
 test-upgrade: check cosmoctl ## Test the upgrade from the release $(UPGRADE_FROM). The cluster is recreated.
 	$(MAKE) down
-	$(MAKE) cluster ldap install-release template images
+	# the same cluster again: down removes $(BIN)/cluster.mk
+	$(MAKE) cluster ldap install-release template images CLUSTER_NAME=$(CLUSTER_NAME) E2E_LB_ADDR=$(E2E_LB_ADDR)
 	E2E_INSTALL=upgrade npx playwright test --project upgrade
 
 check: node_modules ## Check the test cases, and the tests against them.
@@ -158,17 +188,19 @@ pull-images: tools ## Pull the images of k3s and k3d for the cluster, retrying o
 	done
 
 cluster: tools $(BIN) ## Create the k3d cluster and deploy cert-manager.
+	$(check-own-cluster)
 	@k3d cluster list $(CLUSTER_NAME) >/dev/null 2>&1 && echo "cluster $(CLUSTER_NAME) already exists" || \
 		{ docker volume create --driver local --opt type=tmpfs --opt device=tmpfs --opt o=size=$(DB_SIZE) $(DB_VOLUME) && \
 		k3d cluster create $(CLUSTER_NAME) \
 			-i rancher/k3s:$(K3S_VERSION) \
 			-v "$(DB_VOLUME):/var/lib/rancher/k3s/server/db@server:0" \
-			-p "127.0.0.1:80:80@loadbalancer" \
-			-p "127.0.0.1:443:443@loadbalancer" \
+			-p "$(E2E_LB_ADDR):80:80@loadbalancer" \
+			-p "$(E2E_LB_ADDR):443:443@loadbalancer" \
 			--k3s-arg "--disable=traefik@server:*" \
 			--kubeconfig-update-default=false \
 			--wait; }
 	k3d kubeconfig get $(CLUSTER_NAME) > $(KUBECONFIG)
+	printf 'SAVED_CLUSTER_NAME := %s\nSAVED_E2E_LB_ADDR := %s\n' $(CLUSTER_NAME) $(E2E_LB_ADDR) > $(BIN)/cluster.mk
 	helm upgrade --install cert-manager cert-manager \
 		--repo https://charts.jetstack.io --version $(CERT_MANAGER_VERSION) \
 		--namespace cert-manager --create-namespace \
@@ -193,6 +225,7 @@ ldap: tools ## Deploy an OpenLDAP server for the tests of LDAP authentication.
 		--dry-run=client -o yaml | kubectl apply -f -
 
 images: tools ## Build the images from the local source and import them to the cluster.
+	$(check-own-cluster)
 	# the two images at the same time
 	cd $(ROOT) && IMAGE_TAG=$(IMAGE_TAG) docker buildx bake -f e2e/docker-bake.hcl --load
 	# `make install` restarts COSMO to use the new images (also after a failed import of a part of them).
