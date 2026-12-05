@@ -302,8 +302,13 @@ func (o *options) RunE(cmd *cobra.Command, args []string) error {
 		return err
 	}
 
-	// setup incluster server, unless it is disabled with the port 0
-	if o.InClusterServerPort != 0 {
+	// setup incluster server, unless it is disabled with the port 0.
+	// It serves the CA certificate of the dashboard to cosmoctl in the workspaces, which logs in to the dashboard
+	// with HTTPS. Without TLS (--insecure), there is no certificate to serve, nor HTTPS to log in with.
+	if o.InClusterServerPort != 0 && o.Insecure {
+		setupLog.Info("WARNING: incluster server is not started because the dashboard serves HTTP (--insecure). " +
+			"cosmoctl in the workspaces cannot log in to the dashboard with their service accounts")
+	} else if o.InClusterServerPort != 0 {
 		inServ, err := NewInClusterServer(clog.NewLogger(ctrl.Log.WithName("incluster")),
 			o.InClusterServerPort, InClusterServeFiles{CAFile: o.CACertPath})
 		if err != nil {

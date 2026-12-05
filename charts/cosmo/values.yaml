@@ -180,6 +180,8 @@ dashboard:
   inclusterServer:
     # The port of the in-cluster HTTP server, from which cosmoctl in the workspaces gets the CA certificate of the dashboard.
     # 0 disables the server. cosmoctl uses the port 8080 unless COSMO_DASHBOARD_INCLUSTER_PORT is set in the workspaces.
+    # The server is not started when dashboard.tls.enabled is false: without TLS there is no certificate to serve, and
+    # cosmoctl in the workspaces cannot log in with their service accounts, which needs HTTPS.
     port: 8080
 
   resources:

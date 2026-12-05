@@ -537,10 +537,6 @@ spec:
     port: 8443
     protocol: TCP
     targetPort: 8443
-  - name: incluster-insecure-server
-    port: 8080
-    protocol: TCP
-    targetPort: 8080
   selector:
     cosmo-workspace.github.io: dashboard
     app.kubernetes.io/instance: chartsnap

@@ -18,7 +18,8 @@ spec:
     port: {{ .Values.dashboard.service.port }}
     protocol: TCP
     targetPort: {{ .Values.dashboard.service.port }}
-  {{- if ne (toString .Values.dashboard.inclusterServer.port) "0" }}
+  {{- /* the dashboard does not start the in-cluster server without TLS */}}
+  {{- if and .Values.dashboard.tls.enabled (ne (toString .Values.dashboard.inclusterServer.port) "0") }}
   - name: incluster-insecure-server
     port: {{ .Values.dashboard.inclusterServer.port }}
     protocol: TCP
