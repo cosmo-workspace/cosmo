@@ -91,6 +91,12 @@ var _ = BeforeSuite(func() {
 	Expect(err).NotTo(HaveOccurred())
 	Expect(cfg).NotTo(BeNil())
 
+	// the webhooks may not answer in the default timeout when the machine is busy
+	c, err := client.New(cfg, client.Options{Scheme: scheme.Scheme})
+	Expect(err).NotTo(HaveOccurred())
+	err = kubeutiltest.SetWebhookTimeout(ctx, c, kubeutiltest.MaxWebhookTimeoutSeconds)
+	Expect(err).NotTo(HaveOccurred())
+
 	mgr, err := ctrl.NewManager(cfg, ctrl.Options{
 		Scheme:  scheme.Scheme,
 		Metrics: server.Options{BindAddress: "0"},
@@ -102,7 +108,11 @@ var _ = BeforeSuite(func() {
 	Expect(err).NotTo(HaveOccurred())
 
 	// the manager's client, with a timeout of the reads from the cache, which does not end when the manager stopped
-	k8sClient = kubeutiltest.TimeoutClient{Client: mgr.GetClient(), Timeout: time.Second * 30}
+	// and retries the writes which failed because a webhook did not answer in time
+	k8sClient = kubeutiltest.WebhookRetryClient{
+		Client:  kubeutiltest.TimeoutClient{Client: mgr.GetClient(), Timeout: time.Second * 30},
+		Timeout: time.Minute * 2,
+	}
 	Expect(k8sClient).NotTo(BeNil())
 
 	(&InstanceMutationWebhookHandler{

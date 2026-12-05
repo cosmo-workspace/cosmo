@@ -96,7 +96,11 @@ var _ = BeforeSuite(func() {
 	c, err := client.New(cfg, client.Options{Scheme: clientgoscheme.Scheme})
 	Expect(err).NotTo(HaveOccurred())
 
-	k8sClient = kosmo.NewClient(c)
+	// the webhooks may not answer in the default timeout when the machine is busy
+	err = kubeutiltest.SetWebhookTimeout(ctx, c, kubeutiltest.MaxWebhookTimeoutSeconds)
+	Expect(err).NotTo(HaveOccurred())
+
+	k8sClient = kosmo.NewClient(kubeutiltest.WebhookRetryClient{Client: c, Timeout: time.Minute * 2})
 	Expect(k8sClient).NotTo(BeNil())
 
 	testUtil = test.NewTestUtil(k8sClient)
