@@ -30,6 +30,7 @@ type UpdateRoleOption struct {
 func UpdateRoleCmd(cmd *cobra.Command, cliOpt *cli.RootOptions) *cobra.Command {
 	o := &UpdateRoleOption{RootOptions: cliOpt}
 	cmd.RunE = cli.ConnectErrorHandler(o)
+	cmd.Args = cobra.MaximumNArgs(1)
 	cmd.Flags().StringSliceVar(&o.Roles, "role", nil, "user roles")
 	cmd.MarkFlagsOneRequired("role")
 	cmd.Flags().BoolVar(&o.PrivilegedRole, "privileged", false, "add cosmo-admin role (privileged)")

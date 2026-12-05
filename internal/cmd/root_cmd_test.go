@@ -93,3 +93,73 @@ var _ = Describe("aliases", func() {
 		Expect(dup).Should(BeEmpty())
 	})
 })
+
+var _ = Describe("arguments", func() {
+	// execute runs cosmoctl with the arguments, and returns its output and error
+	execute := func(args ...string) (string, error) {
+		rootCmd := NewRootCmd(cli.NewRootOptions())
+		out := bytes.Buffer{}
+		rootCmd.SetOut(&out)
+		rootCmd.SetErr(&out)
+		rootCmd.SetIn(&bytes.Buffer{})
+		rootCmd.SetArgs(args)
+		err := rootCmd.Execute()
+		return out.String(), err
+	}
+
+	// walk calls f with each command
+	var walk func(cmd *cobra.Command, f func(cmd *cobra.Command))
+	walk = func(cmd *cobra.Command, f func(cmd *cobra.Command)) {
+		f(cmd)
+		for _, c := range cmd.Commands() {
+			walk(c, f)
+		}
+	}
+
+	It("fail on an unknown subcommand of each command with subcommands", func() {
+		walk(NewRootCmd(cli.NewRootOptions()), func(cmd *cobra.Command) {
+			if !cmd.HasSubCommands() {
+				return
+			}
+			args := append(strings.Fields(cmd.CommandPath())[1:], "nosuch")
+			_, err := execute(args...)
+			Expect(err).Should(MatchError(ContainSubstring(`unknown command "nosuch" for "%s"`, cmd.CommandPath())),
+				cmd.CommandPath())
+		})
+	})
+
+	It("suggest a subcommand", func() {
+		_, err := execute("user", "creat")
+		Expect(err).Should(MatchError(ContainSubstring("Did you mean this?\n\tcreate\n")))
+	})
+
+	It("are checked by each command without subcommands", func() {
+		walk(NewRootCmd(cli.NewRootOptions()), func(cmd *cobra.Command) {
+			// the help command of cobra takes a command
+			if cmd.HasSubCommands() || cmd.Name() == "help" {
+				return
+			}
+			Expect(cmd.Args).ShouldNot(BeNil(), cmd.CommandPath())
+		})
+	})
+
+	DescribeTable("fail on extra arguments",
+		func(want string, args ...string) {
+			_, err := execute(args...)
+			Expect(err).Should(MatchError(ContainSubstring(want)))
+		},
+		Entry(nil, `unknown command "extra" for "cosmoctl version"`, "version", "extra"),
+		Entry(nil, `unknown command "extra" for "cosmoctl template generate workspace"`,
+			"template", "generate", "workspace", "extra"),
+		Entry(nil, `unknown command "extra" for "cosmoctl template validate"`, "template", "validate", "-f", "-", "extra"),
+		Entry(nil, "accepts at most 1 arg(s), received 2", "workspace", "create", "ws1", "extra", "--template", "tmpl"),
+		Entry(nil, "accepts at most 2 arg(s), received 3", "user", "update", "display-name", "tom", "Tom", "extra"),
+		Entry(nil, "accepts at most 2 arg(s), received 3", "workspace", "update", "deletepolicy", "ws1", "keep", "extra"),
+	)
+
+	It("print the help of a command with subcommands without arguments", func() {
+		out, err := execute("user")
+		Expect(err).ShouldNot(HaveOccurred())
+		Expect(out).Should(ContainSubstring("Available Commands:"))
+	})
+})

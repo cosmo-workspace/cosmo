@@ -20,7 +20,7 @@ Manipulate COSMO Workspace Template resource.
 `,
 	}
 	generateCmd := &cobra.Command{
-		Use:     "generate [< Input via Stdin or pipe]",
+		Use:     "generate",
 		Short:   "Generate Template",
 		Aliases: []string{"gen"},
 	}

@@ -25,6 +25,7 @@ type DeleteOption struct {
 func DeleteCmd(cmd *cobra.Command, cliOpt *cli.RootOptions) *cobra.Command {
 	o := &DeleteOption{RootOptions: cliOpt}
 	cmd.RunE = cli.ConnectErrorHandler(o)
+	cmd.Args = cobra.ArbitraryArgs
 	cmd.Flags().BoolVar(&o.Force, "force", false, "not ask confirmation")
 	return cmd
 }

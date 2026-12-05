@@ -27,6 +27,7 @@ func ResumeCmd(cmd *cobra.Command, cliOpt *cli.RootOptions) *cobra.Command {
 	o := &ResumeOption{RootOptions: cliOpt}
 
 	cmd.RunE = cli.ConnectErrorHandler(o)
+	cmd.Args = cobra.ArbitraryArgs
 
 	cmd.Flags().StringVarP(&o.UserName, "user", "u", "", "user name (defualt: login user)")
 

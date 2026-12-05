@@ -28,6 +28,7 @@ type generateUserAddonOption struct {
 func generateUserAddonCmd(cmd *cobra.Command, cliOpt *cli.RootOptions) *cobra.Command {
 	o := &generateUserAddonOption{RootOptions: cliOpt}
 	cmd.RunE = cli.ConnectErrorHandler(o)
+	cmd.Args = cobra.NoArgs
 
 	cmd.Flags().StringVarP(&o.Name, "name", "n", "", "template name (use directory name if not specified)")
 	cmd.Flags().StringVarP(&o.OutputFile, "output", "o", "", "write output into file (default: Stdout)")

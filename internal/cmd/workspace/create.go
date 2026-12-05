@@ -31,6 +31,7 @@ type CreateOption struct {
 func CreateCmd(cmd *cobra.Command, cliOpt *cli.RootOptions) *cobra.Command {
 	o := &CreateOption{RootOptions: cliOpt}
 	cmd.RunE = cli.ConnectErrorHandler(o)
+	cmd.Args = cobra.MaximumNArgs(1)
 	cmd.Flags().StringVarP(&o.UserName, "user", "u", "", "user name (defualt: login user)")
 	cmd.Flags().StringVarP(&o.Template, "template", "t", "", "template name (Required)")
 	cmd.MarkFlagRequired("template")

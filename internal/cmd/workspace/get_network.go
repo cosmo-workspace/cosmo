@@ -26,6 +26,7 @@ type GetNetworkOption struct {
 func GetNetworkCmd(cmd *cobra.Command, opt *cli.RootOptions) *cobra.Command {
 	o := &GetNetworkOption{RootOptions: opt}
 	cmd.RunE = cli.ConnectErrorHandler(o)
+	cmd.Args = cobra.MaximumNArgs(1)
 	cmd.Flags().StringVarP(&o.UserName, "user", "u", "", "user name (defualt: login user)")
 	return cmd
 }

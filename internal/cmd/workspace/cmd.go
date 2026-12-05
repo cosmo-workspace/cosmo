@@ -38,12 +38,12 @@ Manipulate COSMO Workspace resource.
 		Aliases: []string{"rm"},
 	}, o))
 	workspaceCmd.AddCommand(ResumeCmd(&cobra.Command{
-		Use:     "resume WORKSPACE_NAME",
+		Use:     "resume WORKSPACE_NAME...",
 		Short:   "Resume stopped workspace pod",
 		Aliases: []string{"start", "run"},
 	}, o))
 	workspaceCmd.AddCommand(SuspendCmd(&cobra.Command{
-		Use:     "suspend WORKSPACE_NAME",
+		Use:     "suspend WORKSPACE_NAME...",
 		Short:   "Suspend workspace pod",
 		Aliases: []string{"stop"},
 	}, o))
@@ -63,7 +63,7 @@ Manipulate COSMO Workspace resource.
 		Aliases: []string{"rm-net", "remove-net", "delete-net", "delete-network"},
 	}, o))
 	workspaceCmd.AddCommand(UpdateCmd(&cobra.Command{
-		Use:   "update WORKSPACE_NAME",
+		Use:   "update",
 		Short: "Update workspace",
 	}, o))
 

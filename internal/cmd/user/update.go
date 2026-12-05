@@ -8,7 +8,7 @@ import (
 
 func UpdateCmd(cmd *cobra.Command, o *cli.RootOptions) *cobra.Command {
 	cmd.AddCommand(UpdateDisplayNameCmd(&cobra.Command{
-		Use:     "display-name USER_NAME",
+		Use:     "display-name USER_NAME DISPLAY_NAME",
 		Aliases: []string{"displayname", "name"},
 		Short:   "Update display name",
 	}, o))

@@ -23,6 +23,7 @@ type GetEventsOption struct {
 func GetEventsCmd(cmd *cobra.Command, opt *cli.RootOptions) *cobra.Command {
 	o := &GetEventsOption{RootOptions: opt}
 	cmd.RunE = cli.ConnectErrorHandler(o)
+	cmd.Args = cobra.MaximumNArgs(1)
 	return cmd
 }
 

@@ -54,7 +54,40 @@ MIT 2024 cosmo-workspace/cosmo
 	workspace.AddCommand(rootCmd, o)
 	template.AddCommand(rootCmd, o)
 
+	// add the completion command now, which cobra adds when it runs, so that it is checked below too
+	rootCmd.InitDefaultCompletionCmd()
+	failOnUnknownSubcommands(rootCmd)
+
 	return rootCmd
+}
+
+// failOnUnknownSubcommands makes the commands that only group subcommands fail on an unknown subcommand,
+// as the root command does. Cobra checks it only for the root command: the other commands print their help
+// and exit with 0.
+func failOnUnknownSubcommands(cmd *cobra.Command) {
+	for _, c := range cmd.Commands() {
+		if c.HasSubCommands() && !c.Runnable() {
+			c.Args = unknownSubcommand
+			// the help, as cobra prints for a command without arguments
+			c.RunE = func(c *cobra.Command, _ []string) error { return c.Help() }
+		}
+		failOnUnknownSubcommands(c)
+	}
+}
+
+// unknownSubcommand is the error of the root command of cobra for an unknown subcommand, for other commands.
+func unknownSubcommand(cmd *cobra.Command, args []string) error {
+	if len(args) == 0 {
+		return nil
+	}
+	var suggestions strings.Builder
+	if s := cmd.SuggestionsFor(args[0]); len(s) > 0 {
+		suggestions.WriteString("\n\nDid you mean this?\n")
+		for _, v := range s {
+			fmt.Fprintf(&suggestions, "\t%v\n", v)
+		}
+	}
+	return fmt.Errorf("unknown command %q for %q%s", args[0], cmd.CommandPath(), suggestions.String())
 }
 
 func Execute(v cli.VersionInfo) {

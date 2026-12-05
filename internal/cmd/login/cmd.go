@@ -41,6 +41,7 @@ type LoginOption struct {
 func LoginCmd(cmd *cobra.Command, opt *cli.RootOptions) *cobra.Command {
 	o := &LoginOption{RootOptions: opt}
 	cmd.RunE = cli.ConnectErrorHandler(o)
+	cmd.Args = cobra.MaximumNArgs(1)
 	cmd.Flags().BoolVar(&o.PasswordStdin, "password-stdin", false, "input new password from stdin pipe")
 	cmd.Flags().BoolVar(&o.Again, "again", false, "login again")
 	return cmd
