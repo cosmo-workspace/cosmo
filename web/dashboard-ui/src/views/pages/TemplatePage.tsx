@@ -63,6 +63,7 @@ const TemplateMenu: React.FC<{ template: Template }> = ({ template }) => {
       <Box>
         <IconButton
           color="inherit"
+          aria-label={`Menu of ${template.name}`}
           onClick={(e) => setAnchorEl(e.currentTarget)}
         >
           <MoreVert data-testid="MoreVertIcon" fontSize="small" />
@@ -204,7 +205,11 @@ const WorkspaceTemplateDataGrid: React.FC<TemplateDataGridProp> = ({
       flex: 0.2,
       renderCell: (params: GridRenderCellParams<any, string[]>) => (
         <Tooltip title="Live manifests" placement="top" sx={{ ml: 1 }}>
-          <DescriptionOutlined fontSize="small" />
+          <DescriptionOutlined
+            fontSize="small"
+            role="img"
+            aria-hidden={false}
+          />
         </Tooltip>
       ),
     },
@@ -286,11 +291,19 @@ const UserAddonDataGrid: React.FC<TemplateDataGridProp> = ({ templates }) => {
             placement="top"
             sx={{ ml: 1 }}
           >
-            <CheckCircleOutlineSharp color="success" />
+            <CheckCircleOutlineSharp
+              color="success"
+              role="img"
+              aria-hidden={false}
+            />
           </Tooltip>
         ) : (
           <Tooltip title="Live manifests" placement="top" sx={{ ml: 1 }}>
-            <DescriptionOutlined fontSize="small" />
+            <DescriptionOutlined
+            fontSize="small"
+            role="img"
+            aria-hidden={false}
+          />
           </Tooltip>
         ),
     },
@@ -408,8 +421,6 @@ const TemplateList: React.FC = () => {
           <FormControl sx={{ m: 1, minWidth: 200 }} size="small">
             <Tooltip title="Choose Template Type" placement="top">
               <Select
-                labelId="demo-select-small-label"
-                id="demo-select-small"
                 value={templateType}
                 onChange={(event: SelectChangeEvent) => {
                   setTemplateType(event.target.value as string);

@@ -28,6 +28,7 @@ export const PasswordTextField: React.FC<TextFieldProps> = ({
             <InputAdornment position="end">
               <IconButton
                 tabIndex={-1}
+                aria-label="Show password while pressed"
                 onPointerDown={() => {
                   setIsPassShow(true);
                 }}

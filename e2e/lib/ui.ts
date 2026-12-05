@@ -4,7 +4,7 @@ import { Account } from "./cosmoctl";
 /** fill and submit the sign in form, without checking the result */
 export async function submitSignIn(page: Page, name: string, password: string) {
   await page.getByLabel("User ID").fill(name);
-  await page.getByLabel("Password").fill(password);
+  await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Sign In" }).click();
 }
 
@@ -63,10 +63,9 @@ export async function expectStatus(page: Page, wsName: string, status: string) {
 /** expand the network rules of the workspace card */
 export async function expandNetworkRules(page: Page, wsName: string) {
   const card = workspaceCard(page, wsName);
-  const toggle = card.getByText("Network Rules").locator("..").getByRole("button");
+  const toggle = card.getByRole("button", { name: "Network Rules" });
   await expect(toggle).toBeVisible();
-  // the arrow points down while the rules are collapsed
-  if (await toggle.getByTestId("KeyboardArrowDownTwoToneIcon").isVisible()) {
+  if ((await toggle.getAttribute("aria-expanded")) !== "true") {
     await toggle.click();
   }
   const table = card.getByRole("table");

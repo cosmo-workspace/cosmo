@@ -152,6 +152,7 @@ export const PageTemplate: React.FC<
           <IconButton
             edge="start"
             color="inherit"
+            aria-label="Menu"
             onClick={(e) => setMenuAnchorEl(e.currentTarget)}
             sx={{ mr: 2 }}
           >
@@ -239,6 +240,7 @@ export const PageTemplate: React.FC<
           <Box>
             <IconButton
               color="inherit"
+              aria-label="Notifications"
               onClick={(e) => {
                 updateClock();
                 setEventAnchorEl(e.currentTarget);
@@ -369,6 +371,7 @@ export const PageTemplate: React.FC<
             </Menu>
             <IconButton
               color="inherit"
+              aria-label="Account"
               onClick={(e) => setAnchorEl(e.currentTarget)}
               disabled={!isSignIn}
             >

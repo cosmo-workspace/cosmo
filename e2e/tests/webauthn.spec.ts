@@ -53,7 +53,7 @@ async function openSignInPage(page: Page) {
 async function signInWithWebAuthn(page: Page, user: Account) {
   await openSignInPage(page);
   await page.getByLabel("User ID").fill(user.name);
-  await expect(page.getByLabel("Password")).toHaveCount(0);
+  await expect(page.getByLabel("Password", { exact: true })).toHaveCount(0);
   await page.getByTestId("FingerprintIcon").click();
 }
 
@@ -93,7 +93,7 @@ test("WA-02 sign in with a WebAuthn credential", async ({ page, users }) => {
   await test.step("2", async () => {
     await openSignInPage(page);
     await page.getByLabel("User ID").fill(user.name);
-    await check.ui(() => expect(page.getByLabel("Password")).toHaveCount(0));
+    await check.ui(() => expect(page.getByLabel("Password", { exact: true })).toHaveCount(0));
     await page.getByTestId("FingerprintIcon").click();
     await check.access(() => expectWorkspacePage(page));
   });
@@ -118,7 +118,7 @@ test("WA-03 remove a WebAuthn credential", async ({ page, users }) => {
   await test.step("3", async () => {
     await dialog.getByRole("button", { name: "Close" }).click();
     await signOut(page);
-    await check.ui(() => expect(page.getByLabel("Password")).toBeVisible());
+    await check.ui(() => expect(page.getByLabel("Password", { exact: true })).toBeVisible());
   });
   await test.step("4", async () => {
     // the credential is not accepted even if the browser still offers it

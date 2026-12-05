@@ -105,6 +105,7 @@ const UserActionDialog: React.FC<UserActionDialogProps> = ({
       <DialogTitle>
         {title}
         <IconButton
+          aria-label="Close"
           sx={{
             position: "absolute",
             right: 8,

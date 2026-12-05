@@ -29,6 +29,7 @@ export const SearchTextField: React.FC<
                     <IconButton
                       size="small"
                       tabIndex={-1}
+                      aria-label="Clear search"
                       onClick={() => {
                         setSearch("");
                       }}

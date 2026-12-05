@@ -45,6 +45,7 @@ const WorkspaceActionDialog: React.FC<{
       <DialogTitle>
         {title}
         <IconButton
+          aria-label="Close"
           sx={{
             position: "absolute",
             right: 8,
