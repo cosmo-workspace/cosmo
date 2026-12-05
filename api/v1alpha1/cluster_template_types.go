@@ -24,11 +24,13 @@ type TemplateObject interface {
 // +kubebuilder:resource:scope="Cluster",shortName=ctmpl
 // +kubebuilder:storageversion
 // +kubebuilder:printcolumn:name="Type",type=string,JSONPath=`.metadata.labels.cosmo-workspace\.github\.io/type`
-// ClusterTemplate is the Schema for the Templates API
+// ClusterTemplate is a template of resources which can also be cluster-scoped. A ClusterInstance or a cluster-scoped
+// UserAddon creates the resources from it.
 type ClusterTemplate struct {
 	metav1.TypeMeta   `json:",inline"`
 	metav1.ObjectMeta `json:"metadata,omitempty"`
 
+	// Spec is the content of the template.
 	Spec TemplateSpec `json:"spec,omitempty"`
 }
 

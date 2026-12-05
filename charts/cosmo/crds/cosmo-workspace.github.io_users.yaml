@@ -33,7 +33,8 @@ spec:
     name: v1alpha1
     schema:
       openAPIV3Schema:
-        description: User is the Schema for the workspaces API
+        description: User is a user of COSMO. COSMO creates the namespace `cosmo-user-<name>`
+          for the user, and the UserAddons of the user.
         properties:
           apiVersion:
             description: |-
@@ -53,17 +54,29 @@ spec:
           metadata:
             type: object
           spec:
+            description: Spec is the desired state of the User.
             properties:
               addons:
+                description: |-
+                  Addons are the UserAddons of the user. A UserAddon creates the resources of a Template in the namespace of the
+                  user, or of a ClusterTemplate. The templates with the label `cosmo-workspace.github.io/type: useraddon` and the
+                  annotation `useraddon.cosmo-workspace.github.io/default: "true"` are added to a user when the User is created
+                  or updated.
                 items:
+                  description: UserAddon is a template whose resources are created
+                    for a user.
                   properties:
                     template:
-                      description: TemplateRef defines template to use in Instance
-                        creation
+                      description: Template is the template of the UserAddon.
                       properties:
                         clusterScoped:
+                          description: |-
+                            ClusterScoped is true for a ClusterTemplate. When it is false, it is set to true on the create or the update of
+                            the User if there is a ClusterTemplate of the name with the label `cosmo-workspace.github.io/type: useraddon`
+                            and no Template of the name with the label.
                           type: boolean
                         name:
+                          description: Name is the name of the Template or the ClusterTemplate.
                           type: string
                       required:
                       - name
@@ -71,18 +84,35 @@ spec:
                     vars:
                       additionalProperties:
                         type: string
+                      description: |-
+                        Vars are the values of the variables of the template. {{USER}} and {{USER_NAME}} (the name of the user)
+                        and {{NAMESPACE}} (the namespace of the user) are always set.
                       type: object
                   type: object
                 type: array
               authType:
-                description: UserAuthType enums
+                description: |-
+                  AuthType is how the user logs in: `password-secret` (the default; the password is kept in a Secret in the
+                  namespace of the user) or `ldap`.
+                enum:
+                - password-secret
+                - ldap
                 type: string
               displayName:
+                description: DisplayName is the name of the user to show in the dashboard.
                 type: string
               roles:
+                description: |-
+                  Roles are the roles of the user. `cosmo-admin` is the administrator of COSMO. A role named `<group>-admin`
+                  makes the user an administrator of the group `<group>` in the dashboard. The annotation
+                  `cosmo-workspace.github.io/userroles` of a template (role names, or patterns such as `team-*`) limits the
+                  template to the users with one of the roles, except for `cosmo-admin`.
                 items:
+                  description: UserRole is a role of a user.
                   properties:
                     name:
+                      description: Name is the name of the role, e.g. `cosmo-admin`
+                        or `<group>-<role>`.
                       type: string
                   required:
                   - name
@@ -90,16 +120,20 @@ spec:
                 type: array
             type: object
           status:
+            description: Status is the observed state of the User.
             properties:
               addons:
+                description: Addons are the Instances and the ClusterInstances of
+                  the UserAddons of the user.
                 items:
-                  description: ObjectRef is a reference of resource which is created
-                    by the Instance
+                  description: ObjectRef is a reference to a resource.
                   properties:
                     apiVersion:
                       description: API version of the referent.
                       type: string
                     creationTimestamp:
+                      description: CreationTimestamp is the time when the resource
+                        was created.
                       format: date-time
                       type: string
                     fieldPath:
@@ -141,13 +175,14 @@ spec:
                   x-kubernetes-map-type: atomic
                 type: array
               namespace:
-                description: ObjectRef is a reference of resource which is created
-                  by the Instance
+                description: Namespace is the namespace of the user.
                 properties:
                   apiVersion:
                     description: API version of the referent.
                     type: string
                   creationTimestamp:
+                    description: CreationTimestamp is the time when the resource was
+                      created.
                     format: date-time
                     type: string
                   fieldPath:
@@ -188,16 +223,22 @@ spec:
                 type: object
                 x-kubernetes-map-type: atomic
               phase:
+                description: |-
+                  Phase is the phase of the namespace of the user (`Active` or `Terminating`), or `AddonFailed` when a UserAddon
+                  cannot be created or updated.
                 type: string
               sharedWorkspaces:
+                description: SharedWorkspaces are the Workspaces of other users whose
+                  network rules allow the user.
                 items:
-                  description: ObjectRef is a reference of resource which is created
-                    by the Instance
+                  description: ObjectRef is a reference to a resource.
                   properties:
                     apiVersion:
                       description: API version of the referent.
                       type: string
                     creationTimestamp:
+                      description: CreationTimestamp is the time when the resource
+                        was created.
                       format: date-time
                       type: string
                     fieldPath:

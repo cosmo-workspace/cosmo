@@ -56,12 +56,14 @@ func UserNameByNamespace(namespace string) string {
 // +kubebuilder:printcolumn:name="Namespace",type=string,JSONPath=`.status.namespace.name`
 // +kubebuilder:printcolumn:name="Phase",type=string,JSONPath=`.status.phase`
 // +kubebuilder:printcolumn:name="Addons",type=string,JSONPath=`.spec.addons[*].template.name`
-// User is the Schema for the workspaces API
+// User is a user of COSMO. COSMO creates the namespace `cosmo-user-<name>` for the user, and the UserAddons of the user.
 type User struct {
 	metav1.TypeMeta   `json:",inline"`
 	metav1.ObjectMeta `json:"metadata,omitempty"`
 
-	Spec   UserSpec   `json:"spec,omitempty"`
+	// Spec is the desired state of the User.
+	Spec UserSpec `json:"spec,omitempty"`
+	// Status is the observed state of the User.
 	Status UserStatus `json:"status,omitempty"`
 }
 
@@ -73,33 +75,61 @@ type UserList struct {
 	Items           []User `json:"items"`
 }
 
+// UserSpec is the desired state of a User.
 type UserSpec struct {
-	DisplayName string       `json:"displayName,omitempty"`
-	Roles       []UserRole   `json:"roles,omitempty"`
-	AuthType    UserAuthType `json:"authType,omitempty"`
-	Addons      []UserAddon  `json:"addons,omitempty"`
+	// DisplayName is the name of the user to show in the dashboard.
+	DisplayName string `json:"displayName,omitempty"`
+	// Roles are the roles of the user. `cosmo-admin` is the administrator of COSMO. A role named `<group>-admin`
+	// makes the user an administrator of the group `<group>` in the dashboard. The annotation
+	// `cosmo-workspace.github.io/userroles` of a template (role names, or patterns such as `team-*`) limits the
+	// template to the users with one of the roles, except for `cosmo-admin`.
+	Roles []UserRole `json:"roles,omitempty"`
+	// AuthType is how the user logs in: `password-secret` (the default; the password is kept in a Secret in the
+	// namespace of the user) or `ldap`.
+	AuthType UserAuthType `json:"authType,omitempty"`
+	// Addons are the UserAddons of the user. A UserAddon creates the resources of a Template in the namespace of the
+	// user, or of a ClusterTemplate. The templates with the label `cosmo-workspace.github.io/type: useraddon` and the
+	// annotation `useraddon.cosmo-workspace.github.io/default: "true"` are added to a user when the User is created
+	// or updated.
+	Addons []UserAddon `json:"addons,omitempty"`
 }
 
+// UserStatus is the observed state of a User.
 type UserStatus struct {
-	Phase            corev1.NamespacePhase `json:"phase,omitempty"`
-	Namespace        ObjectRef             `json:"namespace,omitempty"`
-	Addons           []ObjectRef           `json:"addons,omitempty"`
-	SharedWorkspaces []ObjectRef           `json:"sharedWorkspaces,omitempty"`
+	// Phase is the phase of the namespace of the user (`Active` or `Terminating`), or `AddonFailed` when a UserAddon
+	// cannot be created or updated.
+	Phase corev1.NamespacePhase `json:"phase,omitempty"`
+	// Namespace is the namespace of the user.
+	Namespace ObjectRef `json:"namespace,omitempty"`
+	// Addons are the Instances and the ClusterInstances of the UserAddons of the user.
+	Addons []ObjectRef `json:"addons,omitempty"`
+	// SharedWorkspaces are the Workspaces of other users whose network rules allow the user.
+	SharedWorkspaces []ObjectRef `json:"sharedWorkspaces,omitempty"`
 }
 
+// UserAddon is a template whose resources are created for a user.
 type UserAddon struct {
+	// Template is the template of the UserAddon.
 	Template UserAddonTemplateRef `json:"template,omitempty"`
-	Vars     map[string]string    `json:"vars,omitempty"`
+	// Vars are the values of the variables of the template. {{USER}} and {{USER_NAME}} (the name of the user)
+	// and {{NAMESPACE}} (the namespace of the user) are always set.
+	Vars map[string]string `json:"vars,omitempty"`
 }
 
-// TemplateRef defines template to use in Instance creation
+// UserAddonTemplateRef is the template of a UserAddon.
 type UserAddonTemplateRef struct {
+	// Name is the name of the Template or the ClusterTemplate.
 	// +kubebuilder:validation:Required
-	Name          string `json:"name"`
-	ClusterScoped bool   `json:"clusterScoped,omitempty"`
+	Name string `json:"name"`
+	// ClusterScoped is true for a ClusterTemplate. When it is false, it is set to true on the create or the update of
+	// the User if there is a ClusterTemplate of the name with the label `cosmo-workspace.github.io/type: useraddon`
+	// and no Template of the name with the label.
+	ClusterScoped bool `json:"clusterScoped,omitempty"`
 }
 
+// UserRole is a role of a user.
 type UserRole struct {
+	// Name is the name of the role, e.g. `cosmo-admin` or `<group>-<role>`.
 	Name string `json:"name"`
 }
 
@@ -149,8 +179,8 @@ func HasPrivilegedRole(roles []UserRole) bool {
 	return false
 }
 
-// +kubebuilder:validation:enum=password-secret;ldap
-// UserAuthType enums
+// UserAuthType is how a user logs in.
+// +kubebuilder:validation:Enum=password-secret;ldap
 type UserAuthType string
 
 const (

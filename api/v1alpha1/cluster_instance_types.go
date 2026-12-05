@@ -25,12 +25,15 @@ type InstanceObject interface {
 // +kubebuilder:storageversion
 // +kubebuilder:printcolumn:name="ClusterTemplate",type=string,JSONPath=`.spec.template.name`
 // +kubebuilder:printcolumn:name="AppliedResources",type=string,JSONPath=`.status.lastAppliedObjectsCount`
-// ClusterInstance is the Schema for the instances API
+// ClusterInstance creates the resources of a ClusterTemplate, which can be cluster-scoped or in any namespace, and
+// keeps them up to date with the ClusterTemplate.
 type ClusterInstance struct {
 	metav1.TypeMeta   `json:",inline"`
 	metav1.ObjectMeta `json:"metadata,omitempty"`
 
-	Spec   InstanceSpec   `json:"spec,omitempty"`
+	// Spec is the desired state of the ClusterInstance.
+	Spec InstanceSpec `json:"spec,omitempty"`
+	// Status is the observed state of the ClusterInstance.
 	Status InstanceStatus `json:"status,omitempty"`
 }
 

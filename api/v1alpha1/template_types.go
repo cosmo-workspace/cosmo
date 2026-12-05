@@ -27,11 +27,13 @@ func init() {
 // +kubebuilder:resource:scope="Cluster",shortName=tmpl
 // +kubebuilder:storageversion
 // +kubebuilder:printcolumn:name="Type",type=string,JSONPath=`.metadata.labels.cosmo-workspace\.github\.io/type`
-// Template is the Schema for the Templates API
+// Template is a template of namespaced resources. An Instance, a Workspace or a namespaced UserAddon creates
+// the resources from it.
 type Template struct {
 	metav1.TypeMeta   `json:",inline"`
 	metav1.ObjectMeta `json:"metadata,omitempty"`
 
+	// Spec is the content of the template.
 	Spec TemplateSpec `json:"spec,omitempty"`
 }
 
@@ -47,16 +49,23 @@ type TemplateList struct {
 	Items           []Template `json:"items"`
 }
 
-// TemplateSpec defines the desired state of Template
+// TemplateSpec is the content of a Template or a ClusterTemplate.
 type TemplateSpec struct {
-	Description  string            `json:"description,omitempty"`
+	// Description is the description of the template, shown in the dashboard.
+	Description string `json:"description,omitempty"`
+	// RequiredVars are the variables in rawYaml whose values an Instance gives in its spec.vars.
 	RequiredVars []RequiredVarSpec `json:"requiredVars,omitempty"`
-	RawYaml      string            `json:"rawYaml,omitempty"`
+	// RawYaml is the manifests of the resources, as YAML documents separated by `---`.
+	// The variables in it, such as {{INSTANCE}} and the ones in RequiredVars, are replaced with their values
+	// before the resources are created.
+	RawYaml string `json:"rawYaml,omitempty"`
 }
 
-// RequiredVarSpec defines a required var spec for template
+// RequiredVarSpec is a variable in a template whose value an Instance gives.
 type RequiredVarSpec struct {
-	Var     string `json:"var"`
+	// Var is the variable as written in the template, e.g. {{IMAGE_TAG}} (or IMAGE_TAG without the braces).
+	Var string `json:"var"`
+	// Default is the value used when the Instance does not give one. Without a default, the Instance must give it.
 	Default string `json:"default,omitempty"`
 }
 

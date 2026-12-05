@@ -31,12 +31,14 @@ func init() {
 // +kubebuilder:storageversion
 // +kubebuilder:printcolumn:name="Template",type=string,JSONPath=`.spec.template.name`
 // +kubebuilder:printcolumn:name="AppliedResources",type=string,JSONPath=`.status.lastAppliedObjectsCount`
-// Instance is the Schema for the instances API
+// Instance creates the resources of a Template in its namespace, and keeps them up to date with the Template.
 type Instance struct {
 	metav1.TypeMeta   `json:",inline"`
 	metav1.ObjectMeta `json:"metadata,omitempty"`
 
-	Spec   InstanceSpec   `json:"spec,omitempty"`
+	// Spec is the desired state of the Instance.
+	Spec InstanceSpec `json:"spec,omitempty"`
+	// Status is the observed state of the Instance.
 	Status InstanceStatus `json:"status,omitempty"`
 }
 
@@ -68,44 +70,64 @@ func (l *InstanceList) InstanceObjects() []InstanceObject {
 	return i
 }
 
-// InstanceSpec defines the desired state of Instance
+// InstanceSpec is the desired state of an Instance or a ClusterInstance.
 type InstanceSpec struct {
+	// Template is the template to create the resources from: a Template for an Instance, a ClusterTemplate for a
+	// ClusterInstance.
 	// +kubebuilder:validation:Required
-	Template TemplateRef       `json:"template"`
-	Vars     map[string]string `json:"vars,omitempty"`
-	Override OverrideSpec      `json:"override,omitempty"`
+	Template TemplateRef `json:"template"`
+	// Vars are the values of the variables of the template, from the variable (e.g. {{IMAGE_TAG}}, or IMAGE_TAG
+	// without the braces) to the value.
+	Vars map[string]string `json:"vars,omitempty"`
+	// Override changes the resources created from the template.
+	Override OverrideSpec `json:"override,omitempty"`
 }
 
-// TemplateRef defines template to use in Instance creation
+// TemplateRef is a reference to a template.
 type TemplateRef struct {
+	// Name is the name of the template.
 	// +kubebuilder:validation:Required
 	Name string `json:"name"`
 }
 
-// OverrideSpec defines overrides to transform built objects
+// OverrideSpec is the changes to the resources created from a template.
 type OverrideSpec struct {
+	// PatchesJson6902 are JSON patches (RFC 6902) to apply to the resources.
 	PatchesJson6902 []Json6902 `json:"patchesJson6902,omitempty"`
 }
 
-// Json6902 defines JSONPatch specs.
+// Json6902 is a JSON patch (RFC 6902) to a resource.
 type Json6902 struct {
+	// Target is the resource to patch, chosen by its apiVersion, kind and name. The name can be the one in the
+	// template, without the name of the instance as the prefix.
 	Target ObjectRef `json:"target"`
-	Patch  string    `json:"patch,omitempty"`
+	// Patch is the JSON array of the operations,
+	// e.g. [{"op": "replace", "path": "/spec/type", "value": "LoadBalancer"}].
+	Patch string `json:"patch,omitempty"`
 }
 
-// InstanceStatus has status of Instance
+// InstanceStatus is the observed state of an Instance or a ClusterInstance.
 type InstanceStatus struct {
-	TemplateName            string      `json:"templateName,omitempty"`
-	TemplateResourceVersion string      `json:"templateResourceVersion,omitempty"`
-	LastApplied             []ObjectRef `json:"lastApplied,omitempty"`
-	LastAppliedObjectsCount int         `json:"lastAppliedObjectsCount,omitempty"`
-	TemplateObjectsCount    int         `json:"templateObjectsCount,omitempty"`
+	// TemplateName is the name of the template of the last update of the resources.
+	TemplateName string `json:"templateName,omitempty"`
+	// TemplateResourceVersion is the resourceVersion of the template. It is updated when the template changes,
+	// which makes the instance update the resources.
+	TemplateResourceVersion string `json:"templateResourceVersion,omitempty"`
+	// LastApplied are the resources applied in the last update. When an update has no errors, a resource that is
+	// no longer in the template is deleted, unless the resource or the instance has the annotation
+	// `cosmo-workspace.github.io/delete-policy: keep`.
+	LastApplied []ObjectRef `json:"lastApplied,omitempty"`
+	// LastAppliedObjectsCount is the number of the resources in lastApplied.
+	LastAppliedObjectsCount int `json:"lastAppliedObjectsCount,omitempty"`
+	// TemplateObjectsCount is the number of the resources in the template.
+	TemplateObjectsCount int `json:"templateObjectsCount,omitempty"`
 }
 
-// ObjectRef is a reference of resource which is created by the Instance
+// ObjectRef is a reference to a resource.
 type ObjectRef struct {
 	corev1.ObjectReference `json:",inline"`
-	CreationTimestamp      *metav1.Time `json:"creationTimestamp,omitempty"`
+	// CreationTimestamp is the time when the resource was created.
+	CreationTimestamp *metav1.Time `json:"creationTimestamp,omitempty"`
 }
 
 func (r *ObjectRef) SetName(name string) {
