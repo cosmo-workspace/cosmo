@@ -9,6 +9,8 @@ import (
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/types"
 	clientgoscheme "k8s.io/client-go/kubernetes/scheme"
+	"k8s.io/client-go/tools/record"
+	ctrl "sigs.k8s.io/controller-runtime"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 	"sigs.k8s.io/controller-runtime/pkg/reconcile"
 
@@ -61,5 +63,25 @@ func Test_findWorkspace(t *testing.T) {
 				t.Errorf("findWorkspace() = %v, want %v", got, tt.want)
 			}
 		})
+	}
+}
+
+func TestWorkspaceStatusReconciler_nilReplicas(t *testing.T) {
+	// a Workspace that did not pass the mutating webhook, e.g. with the webhooks disabled
+	ws := &cosmov1alpha1.Workspace{ObjectMeta: metav1.ObjectMeta{Name: "ws1", Namespace: "cosmo-user-alice"}}
+	s := newFakeSchemeForStatus(t)
+	c := fake.NewClientBuilder().WithScheme(s).WithObjects(ws).WithStatusSubresource(ws).Build()
+	r := &WorkspaceStatusReconciler{Client: c, Recorder: record.NewFakeRecorder(10), Scheme: s}
+
+	if _, err := r.Reconcile(context.Background(), ctrl.Request{NamespacedName: types.NamespacedName{Name: "ws1", Namespace: "cosmo-user-alice"}}); err != nil {
+		t.Fatal(err)
+	}
+	var got cosmov1alpha1.Workspace
+	if err := c.Get(context.Background(), types.NamespacedName{Name: "ws1", Namespace: "cosmo-user-alice"}, &got); err != nil {
+		t.Fatal(err)
+	}
+	// no Pod yet, and replicas is 1 when it is not set
+	if got.Status.Phase != "Starting" {
+		t.Errorf("Status.Phase = %q, want %q", got.Status.Phase, "Starting")
 	}
 }
