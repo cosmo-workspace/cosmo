@@ -16,7 +16,7 @@ Flags:
       --cookie-session-name string          Cookie session name (default "cosmo-auth")
       --graceful-shutdown-seconds int       Graceful shutdown seconds (default 10)
   -h, --help                                help for dashboard
-      --incluster-port int                  Port for incluster server (default 8080)
+      --incluster-port int                  Port for incluster server, or 0 to disable it (default 8080)
       --insecure                            start http server not https server
       --kubeconfig string                   Paths to a kubeconfig. Only required if out-of-cluster.
       --ldap-binddn string                  [bind mode] ex: cn=%s,ou=users,dc=example,dc=com  '%s' is replaced by the userid.
@@ -74,7 +74,7 @@ Flags:
       --cookie-session-name string          Cookie session name (default "cosmo-auth")
       --graceful-shutdown-seconds int       Graceful shutdown seconds (default 10)
   -h, --help                                help for dashboard
-      --incluster-port int                  Port for incluster server (default 8080)
+      --incluster-port int                  Port for incluster server, or 0 to disable it (default 8080)
       --insecure                            start http server not https server
       --kubeconfig string                   Paths to a kubeconfig. Only required if out-of-cluster.
       --ldap-binddn string                  [bind mode] ex: cn=%s,ou=users,dc=example,dc=com  '%s' is replaced by the userid.
@@ -132,7 +132,7 @@ Flags:
       --cookie-session-name string          Cookie session name (default "cosmo-auth")
       --graceful-shutdown-seconds int       Graceful shutdown seconds (default 10)
   -h, --help                                help for dashboard
-      --incluster-port int                  Port for incluster server (default 8080)
+      --incluster-port int                  Port for incluster server, or 0 to disable it (default 8080)
       --insecure                            start http server not https server
       --kubeconfig string                   Paths to a kubeconfig. Only required if out-of-cluster.
       --ldap-binddn string                  [bind mode] ex: cn=%s,ou=users,dc=example,dc=com  '%s' is replaced by the userid.
@@ -190,7 +190,7 @@ Flags:
       --cookie-session-name string          Cookie session name (default "cosmo-auth")
       --graceful-shutdown-seconds int       Graceful shutdown seconds (default 10)
   -h, --help                                help for dashboard
-      --incluster-port int                  Port for incluster server (default 8080)
+      --incluster-port int                  Port for incluster server, or 0 to disable it (default 8080)
       --insecure                            start http server not https server
       --kubeconfig string                   Paths to a kubeconfig. Only required if out-of-cluster.
       --ldap-binddn string                  [bind mode] ex: cn=%s,ou=users,dc=example,dc=com  '%s' is replaced by the userid.

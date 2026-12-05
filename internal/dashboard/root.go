@@ -118,7 +118,7 @@ MIT 2023 cosmo-workspace/cosmo
 	rootCmd.PersistentFlags().StringVar(&o.CACertPath, "ca-cert", "ca.crt", "CA certificate file path")
 	rootCmd.PersistentFlags().BoolVar(&o.Insecure, "insecure", false, "start http server not https server")
 	rootCmd.PersistentFlags().IntVar(&o.ServerPort, "port", 8443, "Port for dashboard server")
-	rootCmd.PersistentFlags().IntVar(&o.InClusterServerPort, "incluster-port", 8080, "Port for incluster server")
+	rootCmd.PersistentFlags().IntVar(&o.InClusterServerPort, "incluster-port", 8080, "Port for incluster server, or 0 to disable it")
 	rootCmd.PersistentFlags().IntVar(&o.MaxAgeMinutes, "maxage-minutes", 720, "session maxage minutes")
 	rootCmd.PersistentFlags().StringVar(&o.LdapURL, "ldap-url", "", "LDAP URL. ldap[s]://hostname.or.ip[:port]")
 	rootCmd.PersistentFlags().BoolVar(&o.LdapStartTLS, "ldap-start-tls", false, "Enables StartTLS functionality")
@@ -302,16 +302,20 @@ func (o *options) RunE(cmd *cobra.Command, args []string) error {
 		return err
 	}
 
-	// setup incluster server
-	inServ, err := NewInClusterServer(clog.NewLogger(ctrl.Log.WithName("incluster")),
-		o.InClusterServerPort, InClusterServeFiles{CAFile: o.CACertPath})
-	if err != nil {
-		setupLog.Error(err, "failed to create incluster server")
-		return err
-	}
-	if err := mgr.Add(inServ); err != nil {
-		setupLog.Error(err, "failed to add incluster server to controller-manager")
-		return err
+	// setup incluster server, unless it is disabled with the port 0
+	if o.InClusterServerPort != 0 {
+		inServ, err := NewInClusterServer(clog.NewLogger(ctrl.Log.WithName("incluster")),
+			o.InClusterServerPort, InClusterServeFiles{CAFile: o.CACertPath})
+		if err != nil {
+			setupLog.Error(err, "failed to create incluster server")
+			return err
+		}
+		if err := mgr.Add(inServ); err != nil {
+			setupLog.Error(err, "failed to add incluster server to controller-manager")
+			return err
+		}
+	} else {
+		setupLog.Info("incluster server is disabled")
 	}
 
 	// Start server

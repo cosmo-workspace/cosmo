@@ -116,9 +116,7 @@ spec:
         - --tls-cert=/app/cert/tls.crt
         - --ca-cert=/app/cert/ca.crt
         {{- end }}
-        {{- if ne (toString .Values.dashboard.inclusterServer.port) "0" }}
         - --incluster-port={{ .Values.dashboard.inclusterServer.port }}
-        {{- end }}
         {{- if .Values.dashboard.auth.ldap.enabled }}
         - --ldap-url={{ .Values.dashboard.auth.ldap.url }}
         - --ldap-insecure-skip-verify={{ .Values.dashboard.auth.ldap.tls.insecureSkipVerify }}
