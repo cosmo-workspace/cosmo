@@ -80,7 +80,15 @@ spec:
         {{- end }}
       annotations:
         # restart the dashboard when the data of the secret cosmo-auth-env changes
-        checksum/cosmo-auth-env: {{ (include (print $.Template.BasePath "/auth-env-secret.yaml") . | fromYaml).data | toJson | sha256sum }}
+        {{- /* and when the LDAP search password that the chart keeps changes. The password is hashed only together with
+        the random cookie keys, so that the checksum cannot be used to guess it. */}}
+        {{- $authEnv := (include (print $.Template.BasePath "/auth-env-secret.yaml") . | fromYaml).data }}
+        {{- $ldap := .Values.dashboard.auth.ldap }}
+        {{- if and $ldap.enabled $ldap.searchBindPassword (not (dig "searchBindPasswordSecret" "name" "" $ldap)) }}
+        checksum/cosmo-auth-env: {{ dict "cosmoAuthEnv" $authEnv "ldapSearchPassword" $ldap.searchBindPassword | toJson | sha256sum }}
+        {{- else }}
+        checksum/cosmo-auth-env: {{ $authEnv | toJson | sha256sum }}
+        {{- end }}
         {{- if .Values.dashboard.podAnnotations }}
         {{- toYaml .Values.dashboard.podAnnotations | nindent 8 }}
         {{- end }}
@@ -124,7 +132,6 @@ spec:
         - --ldap-start-tls={{ .Values.dashboard.auth.ldap.tls.startTls }}
         - --ldap-binddn={{ .Values.dashboard.auth.ldap.bindDn }}
         - --ldap-search-binddn={{ .Values.dashboard.auth.ldap.searchBindDN }}
-        - --ldap-search-password={{ .Values.dashboard.auth.ldap.searchBindPassword }}
         - --ldap-search-basedn={{ .Values.dashboard.auth.ldap.searchBaseDN }}
         - --ldap-search-filter={{ .Values.dashboard.auth.ldap.searchFilter }}
         {{- if .Values.dashboard.auth.ldap.tls.secretName }}
@@ -150,6 +157,22 @@ spec:
         envFrom:
           - secretRef:
               name: cosmo-auth-env
+        {{- $ldap := .Values.dashboard.auth.ldap }}
+        {{- $ldapSecretName := dig "searchBindPasswordSecret" "name" "" $ldap }}
+        {{- if and $ldap.enabled (or $ldapSecretName $ldap.searchBindPassword) }}
+        {{- /* the password of the LDAP search user, kept out of the command line */}}
+        env:
+        - name: LDAP_SEARCH_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              {{- if $ldapSecretName }}
+              name: {{ $ldapSecretName | quote }}
+              key: {{ dig "searchBindPasswordSecret" "key" "" $ldap | default "password" | quote }}
+              {{- else }}
+              name: cosmo-ldap-search-password
+              key: password
+              {{- end }}
+        {{- end }}
         ports:
         - containerPort: {{ .Values.dashboard.service.port }}
           name: https

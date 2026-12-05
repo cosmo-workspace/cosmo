@@ -247,6 +247,14 @@ dashboard:
       searchBindPassword: "" #   ex: "password"
       searchBaseDN: "" #         ex: "dc=example,dc=com"
       searchFilter: "" #         ex: "(sAMAccountname=%s)"    "%s" is replaced by the user id.
+      # An existing Secret in the namespace of COSMO with the password of searchBindDN, used instead of
+      # searchBindPassword. Otherwise the chart keeps searchBindPassword in the Secret cosmo-ldap-search-password.
+      # The dashboard gets the password from the Secret, not from its command line. When you change the password in
+      # your own Secret, restart the dashboard
+      # (kubectl rollout restart deployment cosmo-dashboard -n <the namespace of COSMO>).
+      searchBindPasswordSecret:
+        name: ""
+        key: password
 
   # Development mode for redirecting to local server
   localRunTest:

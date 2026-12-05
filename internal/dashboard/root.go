@@ -126,7 +126,7 @@ MIT 2023 cosmo-workspace/cosmo
 	rootCmd.PersistentFlags().StringVar(&o.LdapCaCertPath, "ldap-ca-cert", "", "ca cert file path")
 	rootCmd.PersistentFlags().StringVar(&o.LdapBindDN, "ldap-binddn", "", "[bind mode] ex: cn=%s,ou=users,dc=example,dc=com  '%s' is replaced by the userid.")
 	rootCmd.PersistentFlags().StringVar(&o.LdapSearchBindDN, "ldap-search-binddn", "", "[search mode] ex: cn=admin,dc=example,dc=com '%s' is replaced by the userid.")
-	rootCmd.PersistentFlags().StringVar(&o.LdapSearchBindPassword, "ldap-search-password", "", "[search mode] password for search bindDN.")
+	rootCmd.PersistentFlags().StringVar(&o.LdapSearchBindPassword, "ldap-search-password", "", "[search mode] password for search bindDN. The environment variable "+envLdapSearchPassword+" is used when this is not set, which keeps the password out of the command line")
 	rootCmd.PersistentFlags().StringVar(&o.LdapSearchBaseDN, "ldap-search-basedn", "", "[search mode] ex: dc=example,dc=com")
 	rootCmd.PersistentFlags().StringVar(&o.LdapSearchFilter, "ldap-search-filter", "", "[search mode] ex: (uid=%s)  '%s' is replaced by the userid.")
 
@@ -165,7 +165,14 @@ func (o *options) Validate(cmd *cobra.Command, args []string) error {
 	return nil
 }
 
+// envLdapSearchPassword is the environment variable of the password of the LDAP search user. It keeps the
+// password out of the command line, which other users of the node can see.
+const envLdapSearchPassword = "LDAP_SEARCH_PASSWORD"
+
 func (o *options) Complete(cmd *cobra.Command, args []string) error {
+	if o.LdapSearchBindPassword == "" {
+		o.LdapSearchBindPassword = os.Getenv(envLdapSearchPassword)
+	}
 	return nil
 }
 

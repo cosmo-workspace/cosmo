@@ -864,7 +864,6 @@ spec:
         - --ldap-start-tls=false
         - --ldap-binddn=uid=%s,ou=users,dc=cosmo,dc=io
         - --ldap-search-binddn=
-        - --ldap-search-password=
         - --ldap-search-basedn=
         - --ldap-search-filter=
         command:

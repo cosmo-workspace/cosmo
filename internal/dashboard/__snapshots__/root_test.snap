@@ -25,7 +25,7 @@ Flags:
       --ldap-search-basedn string           [search mode] ex: dc=example,dc=com
       --ldap-search-binddn string           [search mode] ex: cn=admin,dc=example,dc=com '%s' is replaced by the userid.
       --ldap-search-filter string           [search mode] ex: (uid=%s)  '%s' is replaced by the userid.
-      --ldap-search-password string         [search mode] password for search bindDN.
+      --ldap-search-password string         [search mode] password for search bindDN. The environment variable LDAP_SEARCH_PASSWORD is used when this is not set, which keeps the password out of the command line
       --ldap-start-tls                      Enables StartTLS functionality
       --ldap-url string                     LDAP URL. ldap[s]://hostname.or.ip[:port]
       --legacy_stderr_threshold_behavior    If true, stderrthreshold is ignored when logtostderr=true (legacy behavior). If false, stderrthreshold is honored even when logtostderr=true (default true)
@@ -83,7 +83,7 @@ Flags:
       --ldap-search-basedn string           [search mode] ex: dc=example,dc=com
       --ldap-search-binddn string           [search mode] ex: cn=admin,dc=example,dc=com '%s' is replaced by the userid.
       --ldap-search-filter string           [search mode] ex: (uid=%s)  '%s' is replaced by the userid.
-      --ldap-search-password string         [search mode] password for search bindDN.
+      --ldap-search-password string         [search mode] password for search bindDN. The environment variable LDAP_SEARCH_PASSWORD is used when this is not set, which keeps the password out of the command line
       --ldap-start-tls                      Enables StartTLS functionality
       --ldap-url string                     LDAP URL. ldap[s]://hostname.or.ip[:port]
       --legacy_stderr_threshold_behavior    If true, stderrthreshold is ignored when logtostderr=true (legacy behavior). If false, stderrthreshold is honored even when logtostderr=true (default true)
@@ -141,7 +141,7 @@ Flags:
       --ldap-search-basedn string           [search mode] ex: dc=example,dc=com
       --ldap-search-binddn string           [search mode] ex: cn=admin,dc=example,dc=com '%s' is replaced by the userid.
       --ldap-search-filter string           [search mode] ex: (uid=%s)  '%s' is replaced by the userid.
-      --ldap-search-password string         [search mode] password for search bindDN.
+      --ldap-search-password string         [search mode] password for search bindDN. The environment variable LDAP_SEARCH_PASSWORD is used when this is not set, which keeps the password out of the command line
       --ldap-start-tls                      Enables StartTLS functionality
       --ldap-url string                     LDAP URL. ldap[s]://hostname.or.ip[:port]
       --legacy_stderr_threshold_behavior    If true, stderrthreshold is ignored when logtostderr=true (legacy behavior). If false, stderrthreshold is honored even when logtostderr=true (default true)
@@ -199,7 +199,7 @@ Flags:
       --ldap-search-basedn string           [search mode] ex: dc=example,dc=com
       --ldap-search-binddn string           [search mode] ex: cn=admin,dc=example,dc=com '%s' is replaced by the userid.
       --ldap-search-filter string           [search mode] ex: (uid=%s)  '%s' is replaced by the userid.
-      --ldap-search-password string         [search mode] password for search bindDN.
+      --ldap-search-password string         [search mode] password for search bindDN. The environment variable LDAP_SEARCH_PASSWORD is used when this is not set, which keeps the password out of the command line
       --ldap-start-tls                      Enables StartTLS functionality
       --ldap-url string                     LDAP URL. ldap[s]://hostname.or.ip[:port]
       --legacy_stderr_threshold_behavior    If true, stderrthreshold is ignored when logtostderr=true (legacy behavior). If false, stderrthreshold is honored even when logtostderr=true (default true)

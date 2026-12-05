@@ -55,6 +55,22 @@ data:
   COOKIE_BLOCKKEY: "###DYNAMIC_FIELD###"
   COOKIE_SESSION_NAME: "###DYNAMIC_FIELD###"
 ---
+# Source: cosmo/templates/dashboard/ldap-search-password-secret.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  labels:
+    helm.sh/chart: cosmo-1.0.0-rc8
+    app.kubernetes.io/instance: chartsnap
+    app.kubernetes.io/name: cosmo
+    app.kubernetes.io/version: "v1.0.0-rc8"
+    app.kubernetes.io/managed-by: Helm
+  name: cosmo-ldap-search-password
+  namespace: cosmo-system
+type: Opaque
+data:
+  password: "cGFzcw=="
+---
 # Source: cosmo/charts/traefik/templates/rbac/clusterrole.yaml
 kind: ClusterRole
 apiVersion: rbac.authorization.k8s.io/v1
@@ -864,7 +880,6 @@ spec:
         - --ldap-start-tls=false
         - --ldap-binddn=
         - --ldap-search-binddn=cn=admin,dc=cosmo,dc=io
-        - --ldap-search-password=pass
         - --ldap-search-basedn=dc=cosmo,dc=io
         - --ldap-search-filter=(uid=%s)
         command:
@@ -882,6 +897,12 @@ spec:
         envFrom:
         - secretRef:
             name: cosmo-auth-env
+        env:
+        - name: LDAP_SEARCH_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: cosmo-ldap-search-password
+              key: password
         ports:
         - containerPort: 8443
           name: https
