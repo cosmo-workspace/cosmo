@@ -17,6 +17,7 @@ import (
 	ctrl "sigs.k8s.io/controller-runtime"
 	"sigs.k8s.io/controller-runtime/pkg/healthz"
 	"sigs.k8s.io/controller-runtime/pkg/log/zap"
+	"sigs.k8s.io/controller-runtime/pkg/metrics/filters"
 	"sigs.k8s.io/controller-runtime/pkg/metrics/server"
 	"sigs.k8s.io/controller-runtime/pkg/webhook"
 	"sigs.k8s.io/controller-runtime/pkg/webhook/admission"
@@ -60,6 +61,7 @@ type option struct {
 
 	Port                     int
 	MetricsAddr              string
+	SecureMetrics            bool
 	ProbeAddr                string
 	EnableLeaderElection     bool
 	StatusCheckIntervals     int64
@@ -101,10 +103,8 @@ MIT 2023 cosmo-workspace/cosmo
 			printOptions()
 
 			mgr, err := ctrl.NewManager(ctrl.GetConfigOrDie(), ctrl.Options{
-				Scheme: scheme,
-				Metrics: server.Options{
-					BindAddress: o.MetricsAddr,
-				},
+				Scheme:                 scheme,
+				Metrics:                metricsServerOptions(o.MetricsAddr, o.SecureMetrics),
 				HealthProbeBindAddress: o.ProbeAddr,
 				LeaderElection:         o.EnableLeaderElection,
 				LeaderElectionID:       "04c57811.cosmo-workspace",
@@ -261,7 +261,8 @@ MIT 2023 cosmo-workspace/cosmo
 
 	rootCmd.PersistentFlags().IntVar(&o.Port, "port", 9443, "Port for webhook server")
 	rootCmd.PersistentFlags().Int64Var(&o.StatusCheckIntervals, "statuscheck-interval-seconds", 5, "Status check interval seconds")
-	rootCmd.PersistentFlags().StringVar(&o.MetricsAddr, "metrics-bind-address", ":8080", "The address the metric endpoint binds to.")
+	rootCmd.PersistentFlags().StringVar(&o.MetricsAddr, "metrics-bind-address", ":8080", "The address the metric endpoint binds to. Set 0 to disable the metrics endpoint.")
+	rootCmd.PersistentFlags().BoolVar(&o.SecureMetrics, "metrics-secure", true, "Serve the metrics endpoint with HTTPS and allow only requests with a token permitted to get the path (e.g. by the ClusterRole cosmo-metrics-reader). Use --metrics-secure=false to serve it with HTTP and no authentication.")
 	rootCmd.PersistentFlags().StringVar(&o.ProbeAddr, "health-probe-bind-address", ":8081", "The address the probe endpoint binds to.")
 	rootCmd.PersistentFlags().StringVar(&o.CertDir, "cert-dir", "/tmp/k8s-webhook-server/serving-certs", "Certificate dir. The server key and certificate must be named tls.key and tls.crt")
 	rootCmd.PersistentFlags().StringVar(&o.WorkspaceURLBaseProtocol, "workspace-urlbase-protocol", "https", "http or https")
@@ -281,6 +282,20 @@ MIT 2023 cosmo-workspace/cosmo
 		setupLog.Error(err, "problem executing command")
 		os.Exit(1)
 	}
+}
+
+// metricsServerOptions returns the options of the metrics server.
+// When secure is true, the server uses a self-signed certificate and checks the bearer token of each request
+// with TokenReview and SubjectAccessReview, as kube-rbac-proxy did.
+func metricsServerOptions(addr string, secure bool) server.Options {
+	opts := server.Options{
+		BindAddress:   addr,
+		SecureServing: secure,
+	}
+	if secure {
+		opts.FilterProvider = filters.WithAuthenticationAndAuthorization
+	}
+	return opts
 }
 
 func printOptions() {

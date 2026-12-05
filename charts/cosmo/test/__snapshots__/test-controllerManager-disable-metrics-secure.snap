@@ -65,7 +65,7 @@ data:
     health:
       healthProbeBindAddress: :8081
     metrics:
-      bindAddress: 127.0.0.1:8080
+      bindAddress: :8443
     webhook:
       port: 9443
     leaderElection:
@@ -219,7 +219,7 @@ metadata:
     app.kubernetes.io/name: cosmo
     app.kubernetes.io/version: "v1.0.0-rc8"
     app.kubernetes.io/managed-by: Helm
-  name: cosmo-proxy-role
+  name: cosmo-metrics-auth-role
 rules:
 - apiGroups:
   - authentication.k8s.io
@@ -367,11 +367,11 @@ metadata:
     app.kubernetes.io/name: cosmo
     app.kubernetes.io/version: "v1.0.0-rc8"
     app.kubernetes.io/managed-by: Helm
-  name: cosmo-proxy-rolebinding
+  name: cosmo-metrics-auth-rolebinding
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: ClusterRole
-  name: cosmo-proxy-role
+  name: cosmo-metrics-auth-role
 subjects:
 - kind: ServiceAccount
   name: cosmo-controller-manager
@@ -504,9 +504,9 @@ metadata:
   namespace: cosmo-system
 spec:
   ports:
-  - name: https
+  - name: http
     port: 8443
-    targetPort: 8080
+    targetPort: metrics
   selector:
     cosmo-workspace.github.io: controller-manager
     app.kubernetes.io/instance: chartsnap
@@ -751,7 +751,8 @@ spec:
       - args:
         - --port=9443
         - --health-probe-bind-address=:8081
-        - --metrics-bind-address=0.0.0.0:8080
+        - --metrics-bind-address=:8443
+        - --metrics-secure=false
         - --leader-elect
         - --zap-log-level=info
         - --zap-time-encoding=iso8601
@@ -784,7 +785,7 @@ spec:
         - containerPort: 9443
           name: webhook-server
           protocol: TCP
-        - containerPort: 8080
+        - containerPort: 8443
           name: metrics
           protocol: TCP
         resources:

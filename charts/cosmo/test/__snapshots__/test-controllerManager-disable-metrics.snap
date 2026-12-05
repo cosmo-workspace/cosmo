@@ -217,7 +217,7 @@ metadata:
     app.kubernetes.io/name: cosmo
     app.kubernetes.io/version: "v1.0.0-rc8"
     app.kubernetes.io/managed-by: Helm
-  name: cosmo-proxy-role
+  name: cosmo-metrics-auth-role
 rules:
 - apiGroups:
   - authentication.k8s.io
@@ -365,11 +365,11 @@ metadata:
     app.kubernetes.io/name: cosmo
     app.kubernetes.io/version: "v1.0.0-rc8"
     app.kubernetes.io/managed-by: Helm
-  name: cosmo-proxy-rolebinding
+  name: cosmo-metrics-auth-rolebinding
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: ClusterRole
-  name: cosmo-proxy-role
+  name: cosmo-metrics-auth-role
 subjects:
 - kind: ServiceAccount
   name: cosmo-controller-manager
