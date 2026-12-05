@@ -539,6 +539,54 @@ spec:
 		})
 	})
 
+	Context("when the required addons of the template of an existing workspace change", func() {
+		It("should pass the updates, but deny changing the template to one that needs them", func() {
+			ctx := context.Background()
+
+			changingTmpl := requireAddonTmpl.DeepCopy()
+			changingTmpl.SetName("changing-required-addons-tmpl")
+			changingTmpl.SetResourceVersion("")
+			Expect(k8sClient.Create(ctx, changingTmpl)).Should(Succeed())
+			waitSyncedToCache(changingTmpl)
+
+			ws := cosmov1alpha1.Workspace{
+				ObjectMeta: metav1.ObjectMeta{
+					Name:      "testws9-3",
+					Namespace: cosmov1alpha1.UserNamespace("testws-user-required-addon"),
+				},
+				Spec: cosmov1alpha1.WorkspaceSpec{
+					Template: cosmov1alpha1.TemplateRef{Name: changingTmpl.GetName()},
+					Vars:     map[string]string{"DOMAIN": "example.com"},
+				},
+			}
+			Expect(k8sClient.Create(ctx, &ws)).Should(Succeed())
+
+			// the template now requires an addon that the user does not have
+			changingTmpl.Annotations[cosmov1alpha1.TemplateAnnKeyRequiredAddons] = "required-addon,another-addon"
+			Expect(k8sClient.Update(ctx, changingTmpl)).Should(Succeed())
+			// wait until the webhook sees it: a new workspace with the template is denied
+			Eventually(func() error {
+				w := ws.DeepCopy()
+				w.ObjectMeta = metav1.ObjectMeta{Name: "testws9-4", Namespace: ws.Namespace}
+				return k8sClient.Create(ctx, w, client.DryRunAll)
+			}, time.Second*10).Should(MatchError(ContainSubstring("requires useraddon")))
+
+			// the workspace can still be updated, e.g. stopped
+			Expect(k8sClient.Get(ctx, client.ObjectKeyFromObject(&ws), &ws)).Should(Succeed())
+			ws.Spec.Replicas = ptr.To(int64(0))
+			Expect(k8sClient.Update(ctx, &ws)).Should(Succeed())
+
+			// changing the template to one that needs addons that the user does not have is denied
+			otherTmpl := changingTmpl.DeepCopy()
+			otherTmpl.SetName("changing-required-addons-tmpl-2")
+			otherTmpl.SetResourceVersion("")
+			Expect(k8sClient.Create(ctx, otherTmpl)).Should(Succeed())
+			waitSyncedToCache(otherTmpl)
+			ws.Spec.Template.Name = otherTmpl.GetName()
+			Expect(k8sClient.Update(ctx, &ws)).Should(MatchError(ContainSubstring("requires useraddon")))
+		})
+	})
+
 	Context("when creating workspace without required addon for template", func() {
 		It("should deny", func() {
 			ctx := context.Background()

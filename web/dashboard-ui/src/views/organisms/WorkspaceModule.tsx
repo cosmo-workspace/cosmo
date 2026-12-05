@@ -521,10 +521,10 @@ export const useTemplates = () => {
     if (t.requiredUseraddons.length === 0) {
       return true;
     }
-    for (const requiredAddon of t.requiredUseraddons) {
-      if (user.addons.map((a) => a.template).includes(requiredAddon)) {
-        return true;
-      }
+    // the user must have all of the required addons
+    const addons = user.addons.map((a) => a.template);
+    if (t.requiredUseraddons.every((r) => addons.includes(r))) {
+      return true;
     }
     console.log(
       'user "%s" does not have required addons "%s" for template "%s"',

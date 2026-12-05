@@ -283,3 +283,46 @@ func Test_changedAddons(t *testing.T) {
 		})
 	}
 }
+
+func Test_hasRequiredAddons(t *testing.T) {
+	tmpl := func(requiredAddons string) cosmov1alpha1.TemplateObject {
+		tm := &cosmov1alpha1.Template{ObjectMeta: metav1.ObjectMeta{Name: "t"}}
+		if requiredAddons != "" {
+			tm.Annotations = map[string]string{cosmov1alpha1.TemplateAnnKeyRequiredAddons: requiredAddons}
+		}
+		return tm
+	}
+	user := func(addons ...string) *cosmov1alpha1.User {
+		u := &cosmov1alpha1.User{}
+		for _, a := range addons {
+			u.Spec.Addons = append(u.Spec.Addons, cosmov1alpha1.UserAddon{Template: cosmov1alpha1.UserAddonTemplateRef{Name: a}})
+		}
+		return u
+	}
+	tests := []struct {
+		name string
+		tmpl cosmov1alpha1.TemplateObject
+		user *cosmov1alpha1.User
+		want bool
+	}{
+		{"no annotation", tmpl(""), user(), true},
+		{"the required addon", tmpl("a"), user("a"), true},
+		{"without the required addon", tmpl("a"), user("b"), false},
+		{"all of the required addons", tmpl("a,b"), user("b", "c", "a"), true},
+		{"only one of the required addons", tmpl("a,b"), user("a"), false},
+		{"only the other of the required addons", tmpl("a,b"), user("b"), false},
+		{"no addons", tmpl("a,b"), user(), false},
+		{"spaces around the names", tmpl("a, b "), user("a", "b"), true},
+		{"spaces around the names, only one of them", tmpl("a, b"), user("a"), false},
+		{"an empty name", tmpl("a,"), user("a"), true},
+		{"only empty names", tmpl(" , "), user(), false},
+		{"only empty names, with addons", tmpl(" , "), user("a"), false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := HasRequiredAddons(context.Background(), tt.user, tt.tmpl); got != tt.want {
+				t.Errorf("HasRequiredAddons() = %v, want %v", got, tt.want)
+			}
+		})
+	}
+}

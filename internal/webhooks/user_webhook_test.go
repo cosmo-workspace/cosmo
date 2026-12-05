@@ -328,6 +328,78 @@ var _ = Describe("User webhook", func() {
 		})
 	})
 
+	Context("when the required addons of an addon of an existing user change", func() {
+		It("should pass the updates, but deny adding the addon again", func() {
+			ctx := context.Background()
+
+			addon := cosmov1alpha1.Template{
+				ObjectMeta: metav1.ObjectMeta{
+					Name: "changed-required-addons-user-addon-test",
+					Labels: map[string]string{
+						cosmov1alpha1.TemplateLabelKeyType: cosmov1alpha1.TemplateLabelEnumTypeUserAddon,
+					},
+					Annotations: map[string]string{
+						cosmov1alpha1.TemplateAnnKeyRequiredAddons: specificRolesUserAddon.GetName(),
+					},
+				},
+			}
+			Expect(k8sClient.Create(ctx, &addon)).Should(Succeed())
+			waitSyncedToCache(&addon)
+
+			user := cosmov1alpha1.User{}
+			user.SetName("testuser8-3")
+			user.Spec = cosmov1alpha1.UserSpec{
+				AuthType: cosmov1alpha1.UserAuthTypePasswordSecert,
+				Roles:    []cosmov1alpha1.UserRole{{Name: "specific-role"}},
+				Addons: []cosmov1alpha1.UserAddon{
+					{Template: cosmov1alpha1.UserAddonTemplateRef{Name: specificRolesUserAddon.GetName()}},
+					{Template: cosmov1alpha1.UserAddonTemplateRef{Name: addon.GetName()}},
+				},
+			}
+			Expect(k8sClient.Create(ctx, &user)).Should(Succeed())
+
+			// the addon now requires an addon that the user does not have
+			addon.Annotations[cosmov1alpha1.TemplateAnnKeyRequiredAddons] = specificRolesUserAddon.GetName() + "," + normalUserAddon.GetName()
+			Expect(k8sClient.Update(ctx, &addon)).Should(Succeed())
+			// wait until the webhook sees it: a new user with the addon is denied
+			Eventually(func() error {
+				u := user.DeepCopy()
+				u.ObjectMeta = metav1.ObjectMeta{Name: "testuser8-4"}
+				return k8sClient.Create(ctx, u, client.DryRunAll)
+			}, time.Second*10).Should(MatchError(ContainSubstring("requires addon")))
+
+			// the user can still be updated
+			Expect(k8sClient.Get(ctx, client.ObjectKeyFromObject(&user), &user)).Should(Succeed())
+			user.Spec.DisplayName = "updated"
+			Expect(k8sClient.Update(ctx, &user)).Should(Succeed())
+
+			// removing the addon passes, adding it again is denied
+			user.Spec.Addons = user.Spec.Addons[:1]
+			Expect(k8sClient.Update(ctx, &user)).Should(Succeed())
+			user.Spec.Addons = append(user.Spec.Addons, cosmov1alpha1.UserAddon{Template: cosmov1alpha1.UserAddonTemplateRef{Name: addon.GetName()}})
+			Expect(k8sClient.Update(ctx, &user)).Should(MatchError(ContainSubstring("requires addon")))
+		})
+	})
+
+	Context("when removing an addon that another addon of the user requires", func() {
+		It("should deny", func() {
+			ctx := context.Background()
+
+			user := cosmov1alpha1.User{}
+			Expect(k8sClient.Get(ctx, client.ObjectKey{Name: "testuser8"}, &user)).Should(Succeed())
+			Expect(user.Spec.Addons).Should(ContainElement(HaveField("Template.Name", requireSpecificRoleUserAddon.GetName())))
+
+			var addons []cosmov1alpha1.UserAddon
+			for _, a := range user.Spec.Addons {
+				if a.Template.Name != specificRolesUserAddon.GetName() {
+					addons = append(addons, a)
+				}
+			}
+			user.Spec.Addons = addons
+			Expect(k8sClient.Update(ctx, &user)).Should(MatchError(ContainSubstring("requires addon")))
+		})
+	})
+
 	Context("when creating user with cluster addon", func() {
 		It("should pass with defaulting clusterScoped: true", func() {
 			ctx := context.Background()

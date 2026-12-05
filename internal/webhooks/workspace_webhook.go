@@ -247,7 +247,11 @@ func (h *WorkspaceValidationWebhookHandler) Handle(ctx context.Context, req admi
 		}
 	}
 
-	err = h.validateTemplatePermission(ctx, ws)
+	// The required UserAddons are checked when the Workspace is created or its Template is changed, not on the other
+	// updates, so that an existing Workspace can be updated (e.g. stopped) when the User does not have them.
+	checkRequiredAddons := old == nil || old.Spec.Template.Name != ws.Spec.Template.Name
+
+	err = h.validateTemplatePermission(ctx, ws, checkRequiredAddons)
 	if err != nil {
 		log.Error(err, "validation failed")
 		return admission.Errored(http.StatusForbidden, err)
@@ -279,7 +283,7 @@ func (h *WorkspaceValidationWebhookHandler) validateVars(ctx context.Context, ws
 	return workspace.ValidateVars(ws, &tmpl)
 }
 
-func (h *WorkspaceValidationWebhookHandler) validateTemplatePermission(ctx context.Context, ws *cosmov1alpha1.Workspace) error {
+func (h *WorkspaceValidationWebhookHandler) validateTemplatePermission(ctx context.Context, ws *cosmov1alpha1.Workspace, checkRequiredAddons bool) error {
 	// fetch user
 	var user cosmov1alpha1.User
 	user.SetName(cosmov1alpha1.UserNameByNamespace(ws.GetNamespace()))
@@ -303,6 +307,9 @@ func (h *WorkspaceValidationWebhookHandler) validateTemplatePermission(ctx conte
 	}
 
 	// check user has required addon
+	if !checkRequiredAddons {
+		return nil
+	}
 	if ok := kosmo.HasRequiredAddons(ctx, &user, &tmpl); !ok {
 		requiredAddons := kubeutil.GetAnnotation(&tmpl, cosmov1alpha1.TemplateAnnKeyRequiredAddons)
 		return fmt.Errorf("template '%s' requires useraddon '%s'", tmpl.GetName(), requiredAddons)
