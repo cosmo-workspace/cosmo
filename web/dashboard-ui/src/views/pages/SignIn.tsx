@@ -14,6 +14,7 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
+import { useSnackbar } from "notistack";
 import React, { useEffect } from "react";
 import { UseFormRegisterReturn, useForm } from "react-hook-form";
 import { useLocation, useNavigate } from "react-router";
@@ -33,7 +34,13 @@ export const extractDomainFromHostname = (hostname: string) => {
 
 export const isValidRedirectURLDomain = (url: string) => {
   // check redirect domain is the same as current domain
-  const redirect_hostname = new URL(url).hostname;
+  let redirect_hostname: string;
+  try {
+    redirect_hostname = new URL(url).hostname;
+  } catch {
+    // not an absolute URL
+    return false;
+  }
   const current_hostname = window.location.hostname;
   return (
     extractDomainFromHostname(redirect_hostname) ===
@@ -74,6 +81,7 @@ const SignInContent: React.FC = () => {
   const location = useLocation();
 
   const passwordChangeDialogDispach = PasswordChangeDialogContext.useDispatch();
+  const { enqueueSnackbar } = useSnackbar();
 
   const redirect = () => {
     const query = new URLSearchParams(location.search);
@@ -84,7 +92,10 @@ const SignInContent: React.FC = () => {
         window.location.href = redirect_to;
         return;
       }
-      throw new Error("invalid redirect URL");
+      // ignore it, and open the page as without redirect_to
+      enqueueSnackbar("The redirect URL is not allowed", {
+        variant: "warning",
+      });
     }
 
     let _location = location;

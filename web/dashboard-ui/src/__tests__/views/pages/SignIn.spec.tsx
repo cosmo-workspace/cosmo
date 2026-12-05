@@ -90,6 +90,14 @@ describe("isValidRedirectURLDomain", () => {
   });
 });
 
+describe("isValidRedirectURLDomain with a URL which is not absolute", () => {
+  it("returns false", () => {
+    mockWindowHostname("dashboard.cosmo.github.io");
+    assert.equal(isValidRedirectURLDomain("/workspace"), false);
+    assert.equal(isValidRedirectURLDomain("not a url"), false);
+  });
+});
+
 const mockWindowHostname = (hostname: string) => {
   global.window = Object.create(window);
   Object.defineProperty(window, "location", {

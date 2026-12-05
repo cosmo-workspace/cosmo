@@ -2,7 +2,8 @@ import "@testing-library/jest-dom";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import React from "react";
-import { MemoryRouter } from "react-router";
+import { useSnackbar } from "notistack";
+import { MemoryRouter, Route, Routes } from "react-router";
 import { MockedFunction, afterEach, describe, expect, it, vi } from "vitest";
 import { useLogin } from "../../../components/LoginProvider";
 import { PasswordChangeDialogContext } from "../../../views/organisms/PasswordChangeDialog";
@@ -13,6 +14,10 @@ import { check, step } from "../../testcase";
 // mock definition
 //--------------------------------------------------
 vi.mock("../../../components/LoginProvider");
+vi.mock("notistack", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("notistack")>()),
+  useSnackbar: vi.fn(),
+}));
 vi.mock("../../../views/templates/PageTemplate", () => ({
   PageTemplate: ({ children }: { children: React.ReactNode }) => (
     <>{children}</>
@@ -20,23 +25,35 @@ vi.mock("../../../views/templates/PageTemplate", () => ({
 }));
 
 const useLoginMock = useLogin as MockedFunction<typeof useLogin>;
+const enqueueSnackbar = vi.fn();
 
-const renderSignIn = () => {
+/** the sign in page, at the URL, and the workspaces page */
+const renderSignIn = (url = "/signin", loginUser?: { name: string }) => {
   const loginMock = {
-    loginUser: undefined,
+    loginUser,
     login: vi.fn().mockResolvedValue({ requirePasswordUpdate: false }),
     loginWithWebAuthn: vi.fn(),
   };
   useLoginMock.mockReturnValue(loginMock as any);
+  enqueueSnackbar.mockClear();
+  (useSnackbar as MockedFunction<typeof useSnackbar>).mockReturnValue({
+    enqueueSnackbar,
+  } as any);
   render(
-    <MemoryRouter initialEntries={["/signin"]}>
+    <MemoryRouter initialEntries={[url]}>
       <PasswordChangeDialogContext.Provider>
-        <SignIn />
+        <Routes>
+          <Route path="/signin" element={<SignIn />} />
+          <Route path="/workspace" element={<p>workspaces page</p>} />
+        </Routes>
       </PasswordChangeDialogContext.Provider>
     </MemoryRouter>
   );
   return loginMock;
 };
+
+/** the sign in page with redirect_to of another domain than the dashboard (localhost in jsdom) */
+const otherDomain = `/signin?redirect_to=${encodeURIComponent("https://evil.test/")}`;
 
 //-----------------------------------------------
 // test
@@ -92,5 +109,29 @@ describe("SignIn page", () => {
         expect(loginMock.login).toHaveBeenCalledWith("tom", "password")
       );
     });
+  });
+  it("ignores redirect_to of another domain after the sign in", async () => {
+    const user = userEvent.setup();
+    const loginMock = renderSignIn(otherDomain);
+    await user.type(screen.getByLabelText("User ID"), "tom");
+    await user.type(screen.getByLabelText("Password"), "password");
+    await user.click(screen.getByRole("button", { name: "Sign In" }));
+
+    expect(loginMock.login).toHaveBeenCalledWith("tom", "password");
+    expect(await screen.findByText("workspaces page")).toBeInTheDocument();
+    expect(enqueueSnackbar).toHaveBeenCalledWith(
+      "The redirect URL is not allowed",
+      { variant: "warning" }
+    );
+  });
+
+  it("ignores redirect_to of another domain when the user has signed in", async () => {
+    renderSignIn(otherDomain, { name: "tom" });
+
+    expect(await screen.findByText("workspaces page")).toBeInTheDocument();
+    expect(enqueueSnackbar).toHaveBeenCalledWith(
+      "The redirect URL is not allowed",
+      { variant: "warning" }
+    );
   });
 });

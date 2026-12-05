@@ -221,9 +221,7 @@ cases:
       - do: Open the sign in page with `redirect_to=https://evil.test/`, and sign in as user A.
         expect:
           - access: The sign in succeeds (the response of `Login` is OK).
-          - ui: >-
-              The page stays on the sign in page without a message to the user
-              (the page throws the error "invalid redirect URL").
+          - ui: The workspaces page is shown, with the message "The redirect URL is not allowed".
           - access: The browser does not open `https://evil.test/` (no open redirect).
 
   - id: AUTH-16
