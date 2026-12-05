@@ -220,46 +220,36 @@ metadata:
     app.kubernetes.io/managed-by: Helm
   name: cosmo-dashboard
 rules:
+# the dashboard writes only the users and the workspaces. The controller-manager creates the namespaces, the
+# instances and the RoleBindings of the users, and the namespaces are deleted with their users.
 - apiGroups:
   - ''
   resources:
   - namespaces
   verbs:
-  - create
-  - delete
-  - patch
-  - update
   - get
   - list
   - watch
-- apiGroups:
-  - rbac.authorization.k8s.io
-  resources:
-  - roles
-  - rolebindings
-  verbs:
-  - create
-  - delete
-  - patch
-  - update
-  - get
-  - list
-  - watch
-  - bind
 - apiGroups:
   - cosmo-workspace.github.io
   resources:
   - workspaces
   - users
+  verbs:
+  - create
+  - delete
+  - update
+  - get
+  - list
+  - watch
+- apiGroups:
+  - cosmo-workspace.github.io
+  resources:
   - instances
   - templates
   - clusterinstances
   - clustertemplates
   verbs:
-  - create
-  - delete
-  - patch
-  - update
   - get
   - list
   - watch
@@ -278,9 +268,6 @@ rules:
   - tokenreviews
   verbs:
   - create
-  - get
-  - list
-  - watch
 # the dashboard gets the object of an event (regarding) from the API server, not from the cache, to read the label
 # of its instance. Only the resources that the Templates usually create are allowed (see
 # dashboard.additionalEventRegardingRules); the resources of COSMO are allowed above.

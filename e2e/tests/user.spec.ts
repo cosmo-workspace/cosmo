@@ -350,4 +350,30 @@ test("USER-17 the dashboard can use only the secrets of the users", async ({ use
       expect(dashboardCan("list", "secrets")).toBe(false);
     });
   });
+  await test.step("2", async () => {
+    const writes = ["create", "update", "delete"];
+    const can = (resources: string[], verbs: string[], namespace?: string) =>
+      resources.flatMap((r) => verbs.map((v) => `${v} ${r}: ${dashboardCan(v, r, namespace)}`));
+    const cannot = (resources: string[], verbs: string[]) =>
+      resources.flatMap((r) => verbs.map((v) => `${v} ${r}: false`));
+
+    await check.cluster(() => {
+      // the full names, to pin the API groups
+      const rbac = ["namespaces", "roles.rbac.authorization.k8s.io", "rolebindings.rbac.authorization.k8s.io"];
+      const bind = ["roles.rbac.authorization.k8s.io", "clusterroles.rbac.authorization.k8s.io"];
+      expect(can(rbac, writes, ns)).toEqual(cannot(rbac, writes));
+      expect(can(rbac, writes)).toEqual(cannot(rbac, writes));
+      expect(can(bind, ["bind"], ns)).toEqual(cannot(bind, ["bind"]));
+      expect(can(bind, ["bind"])).toEqual(cannot(bind, ["bind"]));
+    });
+    await check.cluster(() => {
+      const templates = ["instances", "templates", "clusterinstances", "clustertemplates"].map(
+        (r) => `${r}.cosmo-workspace.github.io`
+      );
+      expect(can(templates, writes)).toEqual(cannot(templates, writes));
+      const used = ["users", "workspaces"].map((r) => `${r}.cosmo-workspace.github.io`);
+      expect(can(used, writes)).toEqual(used.flatMap((r) => writes.map((v) => `${v} ${r}: true`)));
+      expect(can(used, ["patch"])).toEqual(cannot(used, ["patch"]));
+    });
+  });
 });

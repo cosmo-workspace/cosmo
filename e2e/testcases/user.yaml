@@ -289,3 +289,12 @@ cases:
               get or update the other Secrets there.
           - cluster: >-
               It cannot get, update or create the Secrets in `cosmo-system`, nor list the Secrets of the cluster.
+      - do: Check the other permissions of the service account of the dashboard, which it does not use.
+        expect:
+          - cluster: >-
+              It cannot create, update or delete the Namespaces, the Roles and the RoleBindings, nor bind the Roles and
+              the ClusterRoles, in the namespace of the user and in all the namespaces.
+          - cluster: >-
+              It cannot create, update or delete the Instances, the Templates, the ClusterInstances and the
+              ClusterTemplates. It can still create, update and delete the Users and the Workspaces, but not patch
+              them.
