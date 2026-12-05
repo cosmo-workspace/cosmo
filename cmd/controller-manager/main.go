@@ -70,6 +70,7 @@ type option struct {
 	WorkspaceURLBaseProtocol string
 	TraefikIngressRouteCfg   workspace.TraefikIngressRouteConfig
 	TraefikDeployment        types.NamespacedName
+	DashboardRoleBinding     controllers.DashboardRoleBinding
 }
 
 func init() {
@@ -184,6 +185,8 @@ MIT 2023 cosmo-workspace/cosmo
 				Client:   mgr.GetClient(),
 				Recorder: mgr.GetEventRecorderFor(userController),
 				Scheme:   mgr.GetScheme(),
+
+				DashboardRoleBinding: o.DashboardRoleBinding,
 			}).SetupWithManager(mgr); err != nil {
 				setupLog.Error(err, "unable to create controller", "controller", userController)
 				os.Exit(1)
@@ -297,6 +300,9 @@ MIT 2023 cosmo-workspace/cosmo
 	rootCmd.PersistentFlags().StringVar(&o.TraefikIngressRouteCfg.UserNameHeaderMiddleware.Name, "traefik-username-header-middleware", "cosmo-username-headers", "Traefik username header middleware")
 	rootCmd.PersistentFlags().StringVar(&o.TraefikDeployment.Name, "traefik-deployment", "", "Deployment of Traefik, which is restarted when the Traefik plugins served by the controller-manager change. Empty not to restart Traefik")
 	rootCmd.PersistentFlags().StringVar(&o.TraefikDeployment.Namespace, "traefik-deployment-namespace", "cosmo-system", "Namespace of the Deployment of Traefik")
+	rootCmd.PersistentFlags().StringVar(&o.DashboardRoleBinding.ClusterRole, "dashboard-user-clusterrole", "", "ClusterRole which is bound to the service account of the dashboard in the namespace of each user, so that the dashboard can read and write the Secrets of the users only there. Empty not to bind it")
+	rootCmd.PersistentFlags().StringVar(&o.DashboardRoleBinding.ServiceAccount.Name, "dashboard-serviceaccount", "cosmo-dashboard", "Service account of the dashboard")
+	rootCmd.PersistentFlags().StringVar(&o.DashboardRoleBinding.ServiceAccount.Namespace, "dashboard-serviceaccount-namespace", "cosmo-system", "Namespace of the service account of the dashboard")
 	rootCmd.PersistentFlags().StringVar(&o.TraefikIngressRouteCfg.StripHeadersMiddleware.Name, "traefik-strip-headers-middleware", "cosmo-auth-strip-headers", "Traefik middleware to remove the username headers sent by clients. It is in the namespace of the authen middleware")
 
 	if err := rootCmd.Execute(); err != nil {

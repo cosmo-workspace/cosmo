@@ -182,3 +182,20 @@ export function waitURL(ws: Workspace, pattern: RegExp): Promise<string> {
     workspaceURLs(ws).find((u) => pattern.test(u))
   );
 }
+
+/**
+ * whether the service account of the dashboard can do the verb on the resource in the namespace, or in all the
+ * namespaces without it (kubectl auth can-i)
+ */
+export function dashboardCan(verb: string, resource: string, namespace?: string): boolean {
+  const args = ["auth", "can-i", verb, resource, "--as", "system:serviceaccount:cosmo-system:cosmo-dashboard"];
+  args.push(...(namespace ? ["-n", namespace] : ["--all-namespaces"]));
+  try {
+    kubectl(args);
+    return true;
+  } catch (e) {
+    // can-i exits with 1 and prints "no" (and maybe a reason) when it is not allowed
+    if (/^no\b/.test(String((e as { stdout?: string }).stdout).trim())) return false;
+    throw e;
+  }
+}

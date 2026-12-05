@@ -17,17 +17,6 @@ rules:
   - get
   - list
   - watch
-# the dashboard reads the Secrets with GET from the API server, not from the cache, so it does not need list and watch
-- apiGroups:
-  - ''
-  resources:
-  - secrets
-  verbs:
-  - create
-  - delete
-  - patch
-  - update
-  - get
 - apiGroups:
   - rbac.authorization.k8s.io
   resources:
@@ -118,6 +107,35 @@ rules:
   verbs:
   - get
 {{- end }}
+---
+# The Secrets of a user (the password and the credentials of WebAuthn) in the namespace of the user. The
+# controller-manager binds this role to the dashboard in the namespace of each user (RoleBinding cosmo-dashboard),
+# so the dashboard cannot read the other Secrets of the cluster, nor the other Secrets in the namespace of the user.
+# The dashboard reads the Secrets with GET from the API server, not from the cache, so it does not need list and
+# watch. Kubernetes cannot limit create by name, and create does not allow to read.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  labels:
+    {{- include "cosmo.labels" . | nindent 4 }}
+  name: cosmo-dashboard-user
+rules:
+- apiGroups:
+  - ''
+  resources:
+  - secrets
+  resourceNames:
+  - password
+  - cosmo-user-creds
+  verbs:
+  - get
+  - update
+- apiGroups:
+  - ''
+  resources:
+  - secrets
+  verbs:
+  - create
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding

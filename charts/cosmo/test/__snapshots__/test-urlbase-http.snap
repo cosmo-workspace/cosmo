@@ -216,17 +216,6 @@ rules:
   - get
   - list
   - watch
-# the dashboard reads the Secrets with GET from the API server, not from the cache, so it does not need list and watch
-- apiGroups:
-  - ''
-  resources:
-  - secrets
-  verbs:
-  - create
-  - delete
-  - patch
-  - update
-  - get
 - apiGroups:
   - rbac.authorization.k8s.io
   resources:
@@ -306,6 +295,40 @@ rules:
   - get
   - list
   - watch
+---
+# Source: cosmo/templates/dashboard/roles.yaml
+# The Secrets of a user (the password and the credentials of WebAuthn) in the namespace of the user. The
+# controller-manager binds this role to the dashboard in the namespace of each user (RoleBinding cosmo-dashboard),
+# so the dashboard cannot read the other Secrets of the cluster, nor the other Secrets in the namespace of the user.
+# The dashboard reads the Secrets with GET from the API server, not from the cache, so it does not need list and
+# watch. Kubernetes cannot limit create by name, and create does not allow to read.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  labels:
+    helm.sh/chart: cosmo-1.0.0-rc8
+    app.kubernetes.io/instance: chartsnap
+    app.kubernetes.io/name: cosmo
+    app.kubernetes.io/version: "v1.0.0-rc8"
+    app.kubernetes.io/managed-by: Helm
+  name: cosmo-dashboard-user
+rules:
+- apiGroups:
+  - ''
+  resources:
+  - secrets
+  resourceNames:
+  - password
+  - cosmo-user-creds
+  verbs:
+  - get
+  - update
+- apiGroups:
+  - ''
+  resources:
+  - secrets
+  verbs:
+  - create
 ---
 # Source: cosmo/charts/traefik/templates/rbac/clusterrolebinding.yaml
 kind: ClusterRoleBinding
@@ -762,6 +785,10 @@ spec:
         # restart Traefik when the plugins change, as Traefik loads them only when it starts
         - --traefik-deployment=chartsnap-traefik
         - --traefik-deployment-namespace=cosmo-system
+        # let the dashboard read and write the Secrets in the namespaces of the users
+        - --dashboard-user-clusterrole=cosmo-dashboard-user
+        - --dashboard-serviceaccount=cosmo-dashboard
+        - --dashboard-serviceaccount-namespace=cosmo-system
         - --workspace-urlbase-protocol=http
         - --workspace-urlbase-host={{NETRULE}}-{{WORKSPACE}}-{{USER}}
         - --workspace-urlbase-domain=example.com

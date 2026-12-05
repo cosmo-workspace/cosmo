@@ -3,10 +3,12 @@ import { expect, test } from "../fixtures";
 import { check } from "../lib/check";
 import {
   configMapValue,
+  dashboardCan,
   existsInUserNamespace,
   getUser,
   getUserRoles,
   setWorkspaceDeletePolicy,
+  userNamespace,
   workspaceExists,
 } from "../lib/cosmoctl";
 import {
@@ -323,5 +325,29 @@ test("USER-15 delete a user who has a protected workspace", async ({ page, admin
     await check.cluster(() => expect.poll(() => getUser(user.name), { timeout: 60 * 1000 }).toBeUndefined());
     // current behavior: the workspace is deleted with the user, even with the policy "keep"
     await check.cluster(() => expect.poll(() => workspaceExists(ws), { timeout: 2 * 60 * 1000 }).toBe(false));
+  });
+});
+
+test("USER-17 the dashboard can use only the secrets of the users", async ({ users }) => {
+  const user = users.create("user17");
+  const ns = userNamespace(user.name);
+  const secrets = ["secrets/password", "secrets/cosmo-user-creds"];
+  const userSecrets = (namespace: string) => [
+    ...secrets.flatMap((s) => ["get", "update"].map((v) => `${v} ${s}: ${dashboardCan(v, s, namespace)}`)),
+    `create secrets: ${dashboardCan("create", "secrets", namespace)}`,
+  ];
+  const allowed = (value: boolean) => [
+    ...secrets.flatMap((s) => ["get", "update"].map((v) => `${v} ${s}: ${value}`)),
+    `create secrets: ${value}`,
+  ];
+
+  await test.step("1", async () => {
+    // the controller-manager creates the RoleBinding after the user
+    await check.cluster(() => expect.poll(() => userSecrets(ns), { timeout: 30 * 1000 }).toEqual(allowed(true)));
+    await check.cluster(() => {
+      expect(["get", "update"].map((v) => dashboardCan(v, "secrets/other", ns))).toEqual([false, false]);
+      expect(userSecrets("cosmo-system")).toEqual(allowed(false));
+      expect(dashboardCan("list", "secrets")).toBe(false);
+    });
   });
 });

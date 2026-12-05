@@ -124,6 +124,10 @@ spec:
         - --traefik-deployment={{ include "cosmo.traefik.fullname" . }}
         - --traefik-deployment-namespace={{ include "cosmo.traefik.namespace" . }}
         {{- end }}
+        # let the dashboard read and write the Secrets in the namespaces of the users
+        - --dashboard-user-clusterrole=cosmo-dashboard-user
+        - --dashboard-serviceaccount={{ .Values.dashboard.serviceAccount.name }}
+        - --dashboard-serviceaccount-namespace={{ .Release.Namespace }}
         - --workspace-urlbase-protocol={{ .Values.urlbase.protocol }}
         - --workspace-urlbase-host={{ .Values.urlbase.host }}
         - --workspace-urlbase-domain={{ include "cosmo.domain" . }}
