@@ -1,7 +1,8 @@
 import { Page } from "@playwright/test";
 import { expect, test } from "../fixtures";
 import { check } from "../lib/check";
-import { createWorkspace, deleteWorkspace } from "../lib/cosmoctl";
+import { createWorkspace, deleteWorkspace, userNamespace } from "../lib/cosmoctl";
+import { kubectl, waitFor } from "../lib/kube";
 import { signIn } from "../lib/ui";
 
 /** the rows of the events of the workspace on the events page */
@@ -78,4 +79,48 @@ test("EVT-03 new events in the header", async ({ page, users }) => {
   } finally {
     deleteWorkspace(ws);
   }
+});
+
+test("EVT-06 events of the resources of a workspace are linked to the workspace", async ({
+  page,
+  userA,
+  workspaces,
+}) => {
+  const ws = await workspaces.create(userA, "evt06");
+  // the kinds of the resources of the workspace, whose events the dashboard links with their labels
+  const kinds = ["Deployment", "ReplicaSet", "Pod"];
+
+  await test.step("1", async () => {
+    await signIn(page, userA);
+    await page.goto("/#/event");
+    await check.ui(async () => {
+      for (const kind of kinds) {
+        const row = page.getByRole("row").filter({ hasText: `${kind}/${ws.name}-workspace` }).first();
+        await expect(row.getByRole("gridcell").filter({ hasText: new RegExp(`^${ws.name}$`) })).toBeVisible();
+      }
+    });
+    await check.cluster(() =>
+      waitFor(`the events of ${kinds.join(", ")} of ${ws.name} linked to it`, () => {
+        type Event = {
+          regarding: { kind: string; name: string };
+          metadata: { annotations?: Record<string, string> };
+        };
+        const events: Event[] = JSON.parse(
+          kubectl(["get", "events.events.k8s.io", "-n", userNamespace(userA.name), "-o", "json"])
+        ).items;
+        for (const kind of kinds) {
+          const ofKind = events.filter(
+            (e) => e.regarding.kind === kind && e.regarding.name.startsWith(`${ws.name}-workspace`)
+          );
+          expect(ofKind.length, `events of the ${kind}`).toBeGreaterThan(0);
+          for (const e of ofKind) {
+            expect(e.metadata.annotations?.["cosmo-workspace.github.io/instance"], `an event of ${kind}`).toBe(
+              ws.name
+            );
+          }
+        }
+        return true;
+      }, 60 * 1000)
+    );
+  });
 });

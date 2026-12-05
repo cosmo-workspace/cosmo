@@ -225,6 +225,14 @@ dashboard:
       COOKIE_BLOCKKEY:
       COOKIE_SESSION_NAME:
 
+  # -- More resources whose events the dashboard links to the workspaces, as rules of a ClusterRole without verbs
+  # (e.g. `[{apiGroups: [apps], resources: [statefulsets]}]`). The dashboard gets the object of an event (regarding)
+  # to read the label of its instance, which needs `get` on its resource. The chart allows only the resources that
+  # the Templates usually create: pods, services, configmaps, serviceaccounts, persistentvolumeclaims and
+  # resourcequotas; deployments and replicasets of apps; ingressroutes of traefik.io; and the resources of COSMO.
+  # Add the others that your Templates create; their events are not linked to the workspaces without it.
+  additionalEventRegardingRules: []
+
   auth:
     # Default authentication: `password-secret`
     # You can enabled other authentication method in this section.

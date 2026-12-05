@@ -21,6 +21,7 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/cli-runtime/pkg/printers"
 	"k8s.io/client-go/tools/record"
+	"sigs.k8s.io/controller-runtime/pkg/client"
 
 	cosmov1alpha1 "github.com/cosmo-workspace/cosmo/api/v1alpha1"
 	"github.com/cosmo-workspace/cosmo/pkg/kubeutil"
@@ -65,6 +66,73 @@ var _ = Describe("event", func() {
 
 			w.Flush()
 			Expect(out.String()).To(MatchSnapShot())
+		})
+	})
+	Context("when update the annotations of an event", func() {
+		newEvent := func(namespace string, regarding corev1.ObjectReference) *eventsv1.Event {
+			return &eventsv1.Event{
+				ObjectMeta: metav1.ObjectMeta{
+					GenerateName: "test-annotations-",
+					Namespace:    namespace,
+				},
+				EventTime:           metav1.NowMicro(),
+				ReportingController: "test",
+				ReportingInstance:   "test",
+				Action:              "Test",
+				Reason:              "Test",
+				Type:                corev1.EventTypeNormal,
+				Regarding:           regarding,
+			}
+		}
+		configMap := func(namespace string) *corev1.ConfigMap {
+			return &corev1.ConfigMap{
+				ObjectMeta: metav1.ObjectMeta{
+					Name:      "test-annotations",
+					Namespace: namespace,
+					Labels:    map[string]string{cosmov1alpha1.LabelKeyInstanceName: "ws1"},
+				},
+			}
+		}
+		regardingOf := func(cm *corev1.ConfigMap) corev1.ObjectReference {
+			return corev1.ObjectReference{APIVersion: "v1", Kind: "ConfigMap", Name: cm.Name, Namespace: cm.Namespace}
+		}
+
+		It("should link the event in a user namespace to the instance of its regarding object", func() {
+			ctx := context.Background()
+			ns := "cosmo-user-annotations"
+			Expect(k8sClient.Create(ctx, &corev1.Namespace{ObjectMeta: metav1.ObjectMeta{Name: ns}})).To(Succeed())
+			cm := configMap(ns)
+			Expect(k8sClient.Create(ctx, cm)).To(Succeed())
+			event := newEvent(ns, regardingOf(cm))
+			Expect(k8sClient.Create(ctx, event)).To(Succeed())
+
+			k := NewClient(k8sClient)
+			Expect(k.UpdateEventAnnotations(ctx, event.DeepCopy())).To(Succeed())
+
+			Eventually(func(g Gomega) {
+				var got eventsv1.Event
+				g.Expect(k8sClient.Get(ctx, client.ObjectKeyFromObject(event), &got)).To(Succeed())
+				g.Expect(got.Annotations).To(HaveKeyWithValue(cosmov1alpha1.EventAnnKeyInstanceName, "ws1"))
+				g.Expect(got.Annotations).To(HaveKeyWithValue(cosmov1alpha1.EventAnnKeyUserName, "annotations"))
+			}).Should(Succeed())
+		})
+
+		It("should not update the event out of the user namespaces", func() {
+			ctx := context.Background()
+			ns := "default"
+			cm := configMap(ns)
+			Expect(k8sClient.Create(ctx, cm)).To(Succeed())
+			event := newEvent(ns, regardingOf(cm))
+			Expect(k8sClient.Create(ctx, event)).To(Succeed())
+
+			k := NewClient(k8sClient)
+			Expect(k.UpdateEventAnnotations(ctx, event.DeepCopy())).To(Succeed())
+
+			Consistently(func(g Gomega) {
+				var got eventsv1.Event
+				g.Expect(k8sClient.Get(ctx, client.ObjectKeyFromObject(event), &got)).To(Succeed())
+				g.Expect(got.Annotations).NotTo(HaveKey(cosmov1alpha1.EventAnnKeyInstanceName))
+			}, time.Second).Should(Succeed())
 		})
 	})
 	Context("Eventf", func() {
