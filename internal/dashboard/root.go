@@ -11,7 +11,6 @@ import (
 	"net/http"
 	"net/url"
 	"os"
-	"reflect"
 	"time"
 
 	traefikv1alpha1 "github.com/cosmo-workspace/cosmo/third_party/traefik/v1alpha1"
@@ -56,8 +55,8 @@ type options struct {
 
 	StaticFileDir           string
 	CookieDomain            string
-	CookieHashKey           string
-	CookieBlockKey          string
+	CookieHashKey           string `log:"secret"`
+	CookieBlockKey          string `log:"secret"`
 	CookieSessionName       string
 	CookieInsecure          bool
 	SigninURL               string
@@ -76,7 +75,7 @@ type options struct {
 	LdapInsecureSkipVerify  bool
 	LdapBindDN              string
 	LdapSearchBindDN        string
-	LdapSearchBindPassword  string
+	LdapSearchBindPassword  string `log:"secret"`
 	LdapSearchBaseDN        string
 	LdapSearchFilter        string
 }
@@ -332,17 +331,9 @@ func Execute() {
 	}
 }
 
+// printOptions logs the options. The fields with the tag `log:"secret"` are redacted.
 func printOptions(o *options) {
-	rv := reflect.ValueOf(*o)
-	rt := rv.Type()
-	options := make([]interface{}, rt.NumField()*2)
-
-	for i := 0; i < rt.NumField(); i++ {
-		options[i*2] = rt.Field(i).Name
-		options[i*2+1] = rv.Field(i).Interface()
-	}
-
-	setupLog.Info("options", options...)
+	setupLog.Info("options", clog.OptionsKeysAndValues(o)...)
 }
 
 func printVersion(cmd *cobra.Command) {
