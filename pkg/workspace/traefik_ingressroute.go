@@ -7,10 +7,15 @@ import (
 	traefikv1 "github.com/cosmo-workspace/cosmo/third_party/traefik/v1alpha1"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/util/intstr"
+	"k8s.io/utils/ptr"
 
 	cosmov1alpha1 "github.com/cosmo-workspace/cosmo/api/v1alpha1"
 	"github.com/cosmo-workspace/cosmo/pkg/instance"
 )
+
+// IngressClassAnnotation is the annotation which Traefik older than v3.7 reads to select the IngressRoutes it serves.
+// The later versions read spec.ingressClassName first, and log a warning for the annotation only without it.
+const IngressClassAnnotation = "kubernetes.io/ingress.class"
 
 type TraefikIngressRouteConfig struct {
 	// Entrypoints is the entrypoint of traefik ingress route
@@ -28,6 +33,12 @@ type TraefikIngressRouteConfig struct {
 	// Namespace must be the same as where traefik LB is running
 	StripHeadersMiddleware traefikv1.MiddlewareRef
 
+	// IngressClass is the class of the IngressRoute, which tells which Traefik serves it
+	// (providers.kubernetesCRD.ingressClass of Traefik). It is set in spec.ingressClassName, which Traefik v3.7 and
+	// later read, and in the annotation kubernetes.io/ingress.class, which the older versions read. Empty not to set
+	// them.
+	IngressClass string
+
 	// HostBase is a base of hostname
 	HostBase string
 	// Domain is a domain of hostname
@@ -37,6 +48,21 @@ type TraefikIngressRouteConfig struct {
 func (c *TraefikIngressRouteConfig) PatchTraefikIngressRouteAsDesired(ir *traefikv1.IngressRoute, ws cosmov1alpha1.Workspace, scheme *runtime.Scheme) error {
 	// metadata
 	cosmov1alpha1.SetControllerManaged(ir)
+
+	// metadata.annotations and spec.ingressClassName: remove the class when it is not set, e.g. after the Traefik of
+	// COSMO is disabled
+	ann := ir.GetAnnotations()
+	if c.IngressClass != "" {
+		if ann == nil {
+			ann = make(map[string]string)
+		}
+		ann[IngressClassAnnotation] = c.IngressClass
+		ir.SetAnnotations(ann)
+		ir.Spec.IngressClassName = ptr.To(c.IngressClass)
+	} else {
+		delete(ann, IngressClassAnnotation)
+		ir.Spec.IngressClassName = nil
+	}
 
 	// spec.entrypoints
 	ir.Spec.EntryPoints = c.Entrypoints

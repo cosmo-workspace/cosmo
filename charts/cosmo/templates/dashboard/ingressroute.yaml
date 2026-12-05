@@ -6,11 +6,18 @@ metadata:
   namespace: {{ .Release.Namespace }}
   labels:
     {{- include "cosmo.labels" . | nindent 4 }}
-  {{- with .Values.dashboard.ingressRoute.annotations }}
+  {{- $annotations := .Values.dashboard.ingressRoute.annotations | default dict }}
+  {{- with include "cosmo.traefik.ingressClass" . }}
+  {{- $annotations = merge (dict "kubernetes.io/ingress.class" .) $annotations }}
+  {{- end }}
+  {{- with $annotations }}
   annotations:
     {{- toYaml . | nindent 4 }}
   {{- end }}
 spec:
+  {{- with include "cosmo.traefik.ingressClass" . }}
+  ingressClassName: {{ . }}
+  {{- end }}
   {{- with .Values.dashboard.ingressRoute.entryPoints }}
   entryPoints:
     {{- toYaml . | nindent 4 }}

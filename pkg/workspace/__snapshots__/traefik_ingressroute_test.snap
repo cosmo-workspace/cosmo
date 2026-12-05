@@ -192,3 +192,108 @@
  ]
 }
 ---
+
+[TestTraefikIngressRouteConfig_PatchTraefikIngressRouteAsDesired/ingress_class - 1]
+{
+ "metadata": {
+  "annotations": {
+   "example.com/keep": "true",
+   "kubernetes.io/ingress.class": "cosmo-traefik"
+  },
+  "labels": {
+   "cosmo-workspace.github.io/controller-managed": "1"
+  }
+ },
+ "spec": {
+  "entryPoints": [
+   "web",
+   "websecure"
+  ],
+  "ingressClassName": "cosmo-traefik",
+  "routes": [
+   {
+    "kind": "Rule",
+    "match": "Host(`port8080-ws1-xxx`)",
+    "priority": 100,
+    "services": [
+     {
+      "kind": "Service",
+      "name": "ws1-svc",
+      "port": 8080,
+      "scheme": "http"
+     }
+    ]
+   }
+  ]
+ }
+}
+---
+
+[TestTraefikIngressRouteConfig_PatchTraefikIngressRouteAsDesired/ingress_class_without_annotations - 1]
+{
+ "metadata": {
+  "annotations": {
+   "kubernetes.io/ingress.class": "cosmo-traefik"
+  },
+  "labels": {
+   "cosmo-workspace.github.io/controller-managed": "1"
+  }
+ },
+ "spec": {
+  "entryPoints": [
+   "web",
+   "websecure"
+  ],
+  "ingressClassName": "cosmo-traefik",
+  "routes": [
+   {
+    "kind": "Rule",
+    "match": "Host(`port8080-ws1-xxx`)",
+    "priority": 100,
+    "services": [
+     {
+      "kind": "Service",
+      "name": "ws1-svc",
+      "port": 8080,
+      "scheme": "http"
+     }
+    ]
+   }
+  ]
+ }
+}
+---
+
+[TestTraefikIngressRouteConfig_PatchTraefikIngressRouteAsDesired/no_ingress_class_removes_the_class - 1]
+{
+ "metadata": {
+  "annotations": {
+   "example.com/keep": "true"
+  },
+  "labels": {
+   "cosmo-workspace.github.io/controller-managed": "1"
+  }
+ },
+ "spec": {
+  "entryPoints": [
+   "web",
+   "websecure"
+  ],
+  "routes": [
+   {
+    "kind": "Rule",
+    "match": "Host(`port8080-ws1-xxx`)",
+    "priority": 100,
+    "services": [
+     {
+      "kind": "Service",
+      "name": "ws1-svc",
+      "port": 8080,
+      "scheme": "http"
+     }
+    ]
+   }
+  ]
+ }
+}
+---

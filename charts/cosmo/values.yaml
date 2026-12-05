@@ -352,14 +352,28 @@ traefik:
     # use self signed certificates for backend services
     - "--serversTransport.insecureSkipVerify=true"
 
+  # Serve only the routes of COSMO, so that this Traefik and another Traefik in the cluster (e.g. the one of k3s)
+  # do not serve the routes of each other. This Traefik creates no IngressClass and ignores Ingresses, and serves
+  # only the IngressRoutes of the class `providers.kubernetesCRD.ingressClass` (`spec.ingressClassName`, or the
+  # annotation `kubernetes.io/ingress.class` without it). The chart and the controller-manager set both on the
+  # IngressRoutes of the dashboard and the workspaces: Traefik older than v3.7 reads only the annotation.
+  ingressClass:
+    enabled: false
+    isDefaultClass: false
+
   # authenticate workspace users
   providers:
     kubernetesCRD:
+      # the class of the IngressRoutes which this Traefik serves (see above). Empty to serve the IngressRoutes
+      # without a class or with the class traefik, and not to set the class
+      ingressClass: cosmo-traefik
       allowCrossNamespace: true
       # remove the route of a service without endpoints (a stopped workspace), as Traefik does by default (404)
       allowEmptyServices: false
 
     kubernetesIngress:
+      enabled: false
+      # used only when enabled
       publishedService:
         enabled: true
       allowEmptyServices: false

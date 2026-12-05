@@ -103,23 +103,8 @@ rules:
   - networking.k8s.io
   resources:
   - ingressclasses
-  - ingresses
   verbs:
   - get
-  - list
-  - watch
-- apiGroups:
-  - extensions
-  - networking.k8s.io
-  resources:
-  - ingresses/status
-  verbs:
-  - update
-- apiGroups:
-  - ""
-  resources:
-  - namespaces
-  verbs:
   - list
   - watch
 - apiGroups:
@@ -596,11 +581,9 @@ spec:
         - --metrics.prometheus.entrypoint=metrics
         - --experimental.localPlugins.cosmoauth.moduleName=github.com/cosmo-workspace/cosmoauth
         - --providers.kubernetescrd
+        - --providers.kubernetescrd.ingressClass=cosmo-traefik
         - --providers.kubernetescrd.allowCrossNamespace=true
         - --providers.kubernetescrd.allowEmptyServices=false
-        - --providers.kubernetesingress
-        - --providers.kubernetesingress.allowEmptyServices=false
-        - --providers.kubernetesingress.ingressendpoint.publishedservice=cosmo-system/chartsnap-traefik
         - --entryPoints.web.transport.lifeCycle.requestAcceptGraceTimeout=5s
         - --entryPoints.websecure.http.tls=true
         - --entryPoints.websecure.transport.lifeCycle.requestAcceptGraceTimeout=5s
@@ -753,6 +736,7 @@ spec:
         - --traefik-authen-middleware-namespace=cosmo-system
         - --traefik-username-header-middleware=cosmo-username-headers
         - --traefik-strip-headers-middleware=cosmo-auth-strip-headers
+        - --traefik-ingress-class=cosmo-traefik
         # restart Traefik when the plugins change, as Traefik loads them only when it starts
         - --traefik-deployment=chartsnap-traefik
         - --traefik-deployment-namespace=cosmo-system
@@ -884,22 +868,6 @@ spec:
           defaultMode: 420
           secretName: dashboard-server-cert
 ---
-# Source: cosmo/charts/traefik/templates/ingressclass.yaml
-apiVersion: networking.k8s.io/v1
-kind: IngressClass
-metadata:
-  annotations:
-    ingressclass.kubernetes.io/is-default-class: "true"
-  labels:
-    app.kubernetes.io/name: traefik
-    app.kubernetes.io/instance: chartsnap-cosmo-system
-    app.kubernetes.io/version: "v3.8.0"
-    helm.sh/chart: traefik-43.0.0
-    app.kubernetes.io/managed-by: Helm
-  name: chartsnap-traefik
-spec:
-  controller: traefik.io/ingress-controller
----
 # Source: cosmo/templates/controller-manager/cert.yaml
 apiVersion: cert-manager.io/v1
 kind: Certificate
@@ -955,7 +923,10 @@ metadata:
     app.kubernetes.io/name: cosmo
     app.kubernetes.io/version: "v1.0.0-rc8"
     app.kubernetes.io/managed-by: Helm
+  annotations:
+    kubernetes.io/ingress.class: cosmo-traefik
 spec:
+  ingressClassName: cosmo-traefik
   entryPoints:
   - web
   - websecure

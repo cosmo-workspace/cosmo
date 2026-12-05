@@ -293,6 +293,7 @@ MIT 2023 cosmo-workspace/cosmo
 	rootCmd.PersistentFlags().StringSliceVar(&o.TraefikIngressRouteCfg.Entrypoints, "traefik-entrypoints", []string{"web"}, "Traefik ingress entrypoint")
 	rootCmd.PersistentFlags().StringVar(&o.TraefikIngressRouteCfg.AuthenMiddleware.Name, "traefik-authen-middleware", "cosmo-auth", "Traefik authen middleware")
 	rootCmd.PersistentFlags().StringVar(&o.TraefikIngressRouteCfg.AuthenMiddleware.Namespace, "traefik-authen-middleware-namespace", "cosmo-system", "Traefik authen middleware namespace")
+	rootCmd.PersistentFlags().StringVar(&o.TraefikIngressRouteCfg.IngressClass, "traefik-ingress-class", "", "The class of the IngressRoutes of the workspaces (spec.ingressClassName and the annotation kubernetes.io/ingress.class), to be served only by the Traefik with the same providers.kubernetesCRD.ingressClass. Empty not to set it")
 	rootCmd.PersistentFlags().StringVar(&o.TraefikIngressRouteCfg.UserNameHeaderMiddleware.Name, "traefik-username-header-middleware", "cosmo-username-headers", "Traefik username header middleware")
 	rootCmd.PersistentFlags().StringVar(&o.TraefikDeployment.Name, "traefik-deployment", "", "Deployment of Traefik, which is restarted when the Traefik plugins served by the controller-manager change. Empty not to restart Traefik")
 	rootCmd.PersistentFlags().StringVar(&o.TraefikDeployment.Namespace, "traefik-deployment-namespace", "cosmo-system", "Namespace of the Deployment of Traefik")
