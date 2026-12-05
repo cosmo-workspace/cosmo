@@ -1,3 +1,6 @@
+{{- if and .Values.traefik.enabled .Values.traefik.namespaceOverride (ne .Values.traefik.namespaceOverride .Release.Namespace) }}
+{{- fail (printf "traefik.namespaceOverride must be the namespace of the release (%s) or empty: Traefik gets the plugins from the controller-manager and the Middlewares are created in the namespace of the release. It is %s." .Release.Namespace .Values.traefik.namespaceOverride) }}
+{{- end }}
 {{- if .Values.controllerManager.metrics.kubeRbacProxy }}
 {{- fail "controllerManager.metrics.kubeRbacProxy is removed: the controller-manager serves the metrics itself with authentication on controllerManager.metrics.port, now 8443 by default. Remove controllerManager.metrics.kubeRbacProxy and controllerManager.metrics.port: 8080 from your values file. With --reuse-values or --reset-then-reuse-values, add --set controllerManager.metrics.kubeRbacProxy=false --set controllerManager.metrics.port=8443 instead (with --reuse-values, null does not remove the old value, and without the port, the metrics stay on the old port 8080). Set controllerManager.metrics.secure=false to serve the metrics with HTTP and no authentication." }}
 {{- end }}
@@ -133,9 +136,8 @@ spec:
         - --traefik-authen-middleware={{ .Values.controllerManager.traefikIngressRouteTemplate.middlewares.auth }}
         {{- if .Values.controllerManager.traefikIngressRouteTemplate.namespace }}
         - --traefik-authen-middleware-namespace={{ .Values.controllerManager.traefikIngressRouteTemplate.namespace }}
-        {{- else if .Values.traefik.enabled }}
-        - --traefik-authen-middleware-namespace={{ .Values.traefik.namespaceOverride }}
         {{- else }}
+        # the namespace of the Middlewares of the chart
         - --traefik-authen-middleware-namespace={{ .Release.Namespace }}
         {{- end }}
         - --traefik-username-header-middleware={{ .Values.controllerManager.traefikIngressRouteTemplate.middlewares.usernameHeader }}

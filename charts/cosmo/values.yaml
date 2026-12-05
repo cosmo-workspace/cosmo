@@ -270,7 +270,7 @@ traefik:
   # and the older versions show the values of the secret in the API and the dashboard of Traefik.
   enabled: true
 
-  # Set the same namespace with controller and dashboard
+  # Set the namespace of the release (the same namespace with controller and dashboard), or empty
   namespaceOverride: cosmo-system
 
   # ---------- DO NOT EDIT BELOW EXCEPT UNUSUAL USECASE ----------

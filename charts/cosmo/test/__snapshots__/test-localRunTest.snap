@@ -764,6 +764,7 @@ spec:
         - --zap-time-encoding=iso8601
         - --traefik-entrypoints=web,websecure
         - --traefik-authen-middleware=cosmo-auth
+        # the namespace of the Middlewares of the chart
         - --traefik-authen-middleware-namespace=cosmo-system
         - --traefik-username-header-middleware=cosmo-username-headers
         - --traefik-strip-headers-middleware=cosmo-auth-strip-headers
