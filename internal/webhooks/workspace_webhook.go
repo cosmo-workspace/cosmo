@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"slices"
 	"sort"
 
 	admissionv1 "k8s.io/api/admission/v1"
@@ -247,6 +248,15 @@ func (h *WorkspaceValidationWebhookHandler) Handle(ctx context.Context, req admi
 		}
 	}
 
+	var oldNetwork []cosmov1alpha1.NetworkRule
+	if old != nil {
+		oldNetwork = old.Spec.Network
+	}
+	if err := checkServicePortConflicts(ws.Spec.Network, oldNetwork); err != nil {
+		log.Error(err, "validation failed")
+		return admission.Errored(http.StatusForbidden, fmt.Errorf("network rules check failed: %w", err))
+	}
+
 	// The roles and the required UserAddons of the Template are checked when the Workspace is created or its
 	// Template is changed, and the roles also when it is started, not on the other updates: an existing Workspace
 	// can be updated (e.g. stopped) when the User no longer has them.
@@ -328,6 +338,29 @@ func (h *WorkspaceValidationWebhookHandler) validateTemplatePermission(ctx conte
 		return fmt.Errorf("template '%s' requires useraddon '%s'", tmpl.GetName(), requiredAddons)
 	}
 
+	return nil
+}
+
+// checkServicePortConflicts returns an error when two network rules have the same port number but different target
+// ports. The Service of a Workspace has one port for each port number, so the target port of one of them would be
+// dropped. Only the conflicts with a rule that is not in oldRules (added or changed by the request) are checked, so
+// that an existing Workspace with such rules can still be updated, e.g. stopped.
+func checkServicePortConflicts(netRules, oldRules []cosmov1alpha1.NetworkRule) error {
+	isNew := func(r cosmov1alpha1.NetworkRule) bool {
+		return !slices.ContainsFunc(oldRules, func(o cosmov1alpha1.NetworkRule) bool { return equality.Semantic.DeepEqual(o, r) })
+	}
+	for i, a := range netRules {
+		for _, b := range netRules[i+1:] {
+			if a.PortNumber != b.PortNumber || a.ServicePort().TargetPort == b.ServicePort().TargetPort {
+				continue
+			}
+			if isNew(a) || isNew(b) {
+				ta, tb := a.ServicePort().TargetPort, b.ServicePort().TargetPort
+				return fmt.Errorf("network rules with the same port %d must have the same target port: %s and %s",
+					a.PortNumber, ta.String(), tb.String())
+			}
+		}
+	}
 	return nil
 }
 

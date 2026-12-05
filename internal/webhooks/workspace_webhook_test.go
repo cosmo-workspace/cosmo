@@ -270,6 +270,36 @@ spec:
 		})
 	})
 
+	Context("when the network rules map the same port to different target ports", func() {
+		It("should deny", func() {
+			ctx := context.Background()
+
+			ws := cosmov1alpha1.Workspace{
+				ObjectMeta: metav1.ObjectMeta{
+					Name:      "testws1-2",
+					Namespace: "cosmo-user-testuser-ws",
+				},
+				Spec: cosmov1alpha1.WorkspaceSpec{
+					Template: cosmov1alpha1.TemplateRef{Name: tmpl.GetName()},
+					Vars:     map[string]string{"DOMAIN": "example.com"},
+					Network: []cosmov1alpha1.NetworkRule{
+						{Protocol: "http", PortNumber: 80, HTTPPath: "/"},
+						{Protocol: "http", PortNumber: 80, TargetPortNumber: ptr.To(int32(8080)), HTTPPath: "/api"},
+					},
+				},
+			}
+			Expect(k8sClient.Create(ctx, ws.DeepCopy())).Should(MatchError(ContainSubstring("network rules with the same port 80 must have the same target port")))
+
+			// the same target port passes
+			ws.Spec.Network[1].TargetPortNumber = ptr.To(int32(80))
+			Expect(k8sClient.Create(ctx, &ws)).Should(Succeed())
+
+			// adding a rule with another target port is denied
+			ws.Spec.Network = append(ws.Spec.Network, cosmov1alpha1.NetworkRule{Protocol: "http", PortNumber: 80, TargetPortNumber: ptr.To(int32(8081)), HTTPPath: "/x"})
+			Expect(k8sClient.Update(ctx, &ws)).Should(MatchError(ContainSubstring("must have the same target port")))
+		})
+	})
+
 	Context("when creating workspace without replica", func() {
 		It("should pass and defaulting replica", func() {
 			ctx := context.Background()
@@ -1042,6 +1072,37 @@ func Test_sortNetworkRule(t *testing.T) {
 			if string(got) != string(want) {
 				t.Errorf("sortNetworkRule() got = %v", string(got))
 				t.Errorf("diff: %v", cmp.Diff(string(got), string(want)))
+			}
+		})
+	}
+}
+
+func Test_checkServicePortConflicts(t *testing.T) {
+	rule := func(port int32, target *int32, path string) cosmov1alpha1.NetworkRule {
+		return cosmov1alpha1.NetworkRule{Protocol: "http", PortNumber: port, TargetPortNumber: target, HTTPPath: path}
+	}
+	root := rule(80, nil, "/")
+	sameTarget := rule(80, ptr.To(int32(80)), "/same")
+	zeroTarget := rule(80, ptr.To(int32(0)), "/zero")
+	api := rule(80, ptr.To(int32(8080)), "/api")
+	other := rule(3000, nil, "/")
+	tests := []struct {
+		name    string
+		rules   []cosmov1alpha1.NetworkRule
+		old     []cosmov1alpha1.NetworkRule
+		wantErr bool
+	}{
+		{name: "different ports", rules: []cosmov1alpha1.NetworkRule{root, other}},
+		{name: "the same target port", rules: []cosmov1alpha1.NetworkRule{root, sameTarget, zeroTarget}},
+		{name: "another target port", rules: []cosmov1alpha1.NetworkRule{root, api}, wantErr: true},
+		{name: "another target port added to an existing rule", rules: []cosmov1alpha1.NetworkRule{root, api}, old: []cosmov1alpha1.NetworkRule{root}, wantErr: true},
+		{name: "existing rules with another target port", rules: []cosmov1alpha1.NetworkRule{root, api}, old: []cosmov1alpha1.NetworkRule{root, api}},
+		{name: "a rule added to existing rules with another target port", rules: []cosmov1alpha1.NetworkRule{root, api, other}, old: []cosmov1alpha1.NetworkRule{root, api}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if err := checkServicePortConflicts(tt.rules, tt.old); (err != nil) != tt.wantErr {
+				t.Errorf("checkServicePortConflicts() error = %v, wantErr %v", err, tt.wantErr)
 			}
 		})
 	}
