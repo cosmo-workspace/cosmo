@@ -159,7 +159,7 @@ func (o *UpdateVarsOption) UpdateWorkspaceWithKubeClient(ctx context.Context) (*
 	}
 	c := o.KosmoClient
 	o.Logr.DebugAll().Info("UpdateWorkspace", "userName", o.UserName, "workspaceName", o.WorkspaceName, "opts", opts)
-	ws, err := c.UpdateWorkspace(ctx, o.UserName, o.WorkspaceName, opts)
+	ws, err := c.UpdateWorkspace(ctx, o.WorkspaceName, o.UserName, opts)
 	if err != nil {
 		return nil, err
 	}
@@ -184,7 +184,7 @@ func (o *UpdateVarsOption) GetWorkspaceWithDashClient(ctx context.Context) (*das
 
 func (o *UpdateVarsOption) GetWorkspaceWithKubeClient(ctx context.Context) (*dashv1alpha1.Workspace, error) {
 	c := o.KosmoClient
-	ws, err := c.GetWorkspace(ctx, o.UserName, o.WorkspaceName)
+	ws, err := c.GetWorkspaceByUserName(ctx, o.WorkspaceName, o.UserName)
 	if err != nil {
 		return nil, err
 	}
