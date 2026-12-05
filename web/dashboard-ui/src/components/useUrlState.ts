@@ -1,5 +1,11 @@
 import queryString, { ParseOptions, StringifyOptions } from "query-string";
-import React, { useCallback, useMemo, useReducer, useRef } from "react";
+import React, {
+  useCallback,
+  useLayoutEffect,
+  useMemo,
+  useReducer,
+  useRef,
+} from "react";
 import { useLocation, useNavigate } from "react-router";
 
 // Keep the state in the query string of the URL.
@@ -56,18 +62,37 @@ export const useUrlState = <S extends UrlState = UrlState>(
     [queryFromUrl]
   );
 
+  // The query that the setState of this hook last navigated to, which a render shows only later: the router
+  // applies a new location in a transition, after a render with the old one. A setState before that (e.g. the search
+  // typed right after a filter is set) builds on it, not on the query of the last render, so that it does not drop
+  // the change of the previous setState. It follows the URL when a render of a new URL is committed (e.g. after the
+  // back button), not in the render, which may not be committed.
+  const latestQueryRef = useRef(queryFromUrl);
+  const committedSearchRef = useRef(location.search);
+  useLayoutEffect(() => {
+    if (committedSearchRef.current !== location.search) {
+      committedSearchRef.current = location.search;
+      latestQueryRef.current = queryFromUrl;
+    }
+  }, [location.search, queryFromUrl]);
+
   const setState = (s: React.SetStateAction<State>) => {
-    const newQuery = typeof s === "function" ? s(targetQuery) : s;
+    const latestQuery = latestQueryRef.current;
+    const newQuery =
+      typeof s === "function"
+        ? s({ ...initialStateRef.current, ...latestQuery })
+        : s;
+    latestQueryRef.current = { ...latestQuery, ...newQuery };
     // Re-render even when the query string does not change.
     update();
     navigate(
       {
         hash: location.hash,
         search:
-          queryString.stringify(
-            { ...queryFromUrl, ...newQuery },
-            { ...baseStringifyOptions, ...stringifyOptions }
-          ) || "?",
+          queryString.stringify(latestQueryRef.current, {
+            ...baseStringifyOptions,
+            ...stringifyOptions,
+          }) || "?",
       },
       { replace: navigateMode === "replace", state: location.state }
     );
