@@ -61,6 +61,12 @@ jobs:
       - name: Install Chromium and its OS libraries
         run: make deps
 
+      - name: Pull the images of the cluster
+        # k3d does not retry pulling them
+        env:
+          K3S: ${{ matrix.k3s }}
+        run: make pull-images ${K3S:+K3S_VERSION=$K3S}
+
       - name: Create the cluster and install COSMO
         # test-upgrade creates the cluster with the release by itself
         if: matrix.target != 'test-upgrade'
