@@ -20,7 +20,12 @@ See the [README](../README.md) for what COSMO is.
 
 ## Reference
 
-- [The API of the dashboard](../proto/gen/index.md) (generated from `proto/`).
+Generated from the source by `make docs` (and `make proto-generate` for the API).
+
+- [The values of the Helm chart](../charts/cosmo/README.md#values)
+- [The custom resources](reference/crds.md) (`Workspace`, `User`, `Template`, ...)
+- [cosmoctl](reference/cosmoctl/cosmoctl.md): the commands and their flags
+- [The API of the dashboard](../proto/gen/index.md)
 
 ## Development
 

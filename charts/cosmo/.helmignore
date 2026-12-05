@@ -23,3 +23,5 @@
 .vscode/
 # helm unittest
 test
+# the template of README.md for helm-docs
+README.md.gotmpl

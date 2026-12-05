@@ -15,7 +15,7 @@ work together, and [CONTRIBUTING.md](../../CONTRIBUTING.md) for how to send a ch
   argocd CLI with sudo).
 
 The Makefiles install the other tools at fixed versions into `bin/` of their directories: controller-gen,
-setup-envtest, kustomize and helm into `bin/` (each version kept as `bin/<tool>-<version>`), and the generators
+setup-envtest, kustomize, helm, helm-docs and crd-ref-docs into `bin/` (each version kept as `bin/<tool>-<version>`), and the generators
 of `proto/` into `proto/bin/`.
 
 ## Source layout
@@ -42,6 +42,7 @@ make manager cosmoctl dashboard   # build the binaries into bin/
 make docker-build                 # build the images (runs make test first)
 make manifests generate           # generate the CRDs, the webhook manifests and the DeepCopy functions
 make proto-generate               # generate the code of the API from proto/ (Go and TypeScript)
+make docs                         # generate the reference documentation (docs/reference, the values in charts/cosmo/README.md)
 make kustomize && make -C charts  # copy the generated CRDs and webhook manifests into the chart
 ```
 
@@ -52,7 +53,7 @@ kubeconfig.
 
 | What | Command | Notes |
 |---|---|---|
-| Go (controllers, webhooks, dashboard server, cosmoctl) | `make test` | Runs the generators and `go fmt` first. Uses envtest (a local kube-apiserver and etcd), downloaded by `setup-envtest`. Many tests compare with snapshots in `__snapshots__/`; `make clear-snapshots` removes them to write them again. |
+| Go (controllers, webhooks, dashboard server, cosmoctl) | `make test` | Runs the generators, `make docs` and `go fmt` first. Uses envtest (a local kube-apiserver and etcd), downloaded by `setup-envtest`. Many tests compare with snapshots in `__snapshots__/`; `make clear-snapshots` removes them to write them again. |
 | Helm chart | `make helm && PATH="$PWD/bin:$PATH" make -C charts test` | Snapshot tests with [chartsnap](https://github.com/jlandowner/helm-chartsnap) (installed as a helm plugin by the Makefile). Update the snapshots with `CHARTSNAP_OPT=-u`. |
 | Dashboard UI | `make ui-test`, or `bun run test --run` in `web/dashboard-ui` | Vitest. `bun run test` watches the files. Not `bun test`, which is the test runner of Bun. |
 | End to end | `make -C e2e up test` | Playwright against COSMO built from the source on a k3d cluster. Run `make -C e2e deps` once on each machine first (it installs the libraries for Chromium with sudo). See [`e2e/README.md`](../../e2e/README.md). |

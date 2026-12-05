@@ -1,24 +1,26 @@
-# Default values for charts.
+# Default values for the chart of COSMO.
+# The table of the values in README.md is generated from the comments starting with `# --` by helm-docs
+# (`make docs` in the root of the repository).
 
 #
 # Common network setting for COSMO
 #
-# domain is a domain name for cosmo components
+# -- The domain of COSMO. The dashboard and the workspaces are served on its subdomains.
 domain:
 # URLBase for Workspace URL to be unique
 urlbase:
-  # protocol for Workspace. 'http' or 'https'
-  # 'http' (or dashboard.tls.enabled=false) also removes the Secure attribute of the session cookie of the dashboard
+  # -- The protocol of the URLs of the workspaces, `http` or `https`.
+  # `http` (or `dashboard.tls.enabled=false`) also removes the Secure attribute of the session cookie of the dashboard.
   protocol: https
-  # hostname template for Workspace URL
-  # You must include {{NETRULE}}, {{WORKSPACE}} and {{USER}} variables which are used for each Workspace URL to be unique
+  # -- The template of the host names of the workspaces.
+  # It must include `{{NETRULE}}`, `{{WORKSPACE}}` and `{{USER}}`, so that the URL of each workspace is unique.
   host: "{{NETRULE}}-{{WORKSPACE}}-{{USER}}"
 
-# The name in the label app.kubernetes.io/name of the resources (default: cosmo).
+# -- The name in the label `app.kubernetes.io/name` of the resources (default: `cosmo`).
 # Set it only at the first install: it is also in the selectors of the Deployments, which cannot be changed.
 nameOverride: ""
-# The common name of the certificates of the webhooks and the dashboard that the chart makes when
-# certManager.enabled is false (default: the release name, followed by "-" and nameOverride or "cosmo" unless it
+# -- The common name of the certificates of the webhooks and the dashboard that the chart makes when
+# `certManager.enabled` is false (default: the release name, followed by `-` and `nameOverride` or `cosmo` unless it
 # contains that name).
 # The chart keeps the certificates in the existing Secrets, so it takes effect only when they do not exist,
 # e.g. at the first install.
@@ -29,33 +31,41 @@ fullnameOverride: ""
 #
 controllerManager:
   image:
+    # -- The image of the controller-manager
     repository: ghcr.io/cosmo-workspace/cosmo-controller-manager
+    # -- The pull policy of the image
     pullPolicy: IfNotPresent
-    # Overrides the image tag whose default is the chart appVersion.
+    # -- Overrides the image tag whose default is the chart appVersion.
     tag: ""
 
+  # -- The number of the Pods of the controller-manager
   replicaCount: 1
+  # -- The image pull secrets of the Pods
   imagePullSecrets: []
 
   serviceAccount:
-    # Specifies whether a service account should be created
+    # -- Specifies whether a service account should be created
     create: true
-    # Annotations to add to the service account
+    # -- Annotations to add to the service account
     annotations: {}
-    # The name of the service account to use.
+    # -- The name of the service account to use.
     name: "cosmo-controller-manager"
 
+  # -- Annotations of the Pods
   podAnnotations: {}
 
+  # -- The security context of the Pods
   podSecurityContext:
     runAsNonRoot: true
 
+  # -- The security context of the container
   securityContext:
     # capabilities:
     #   drop:
     #   - ALL
     allowPrivilegeEscalation: false
 
+  # -- The resources of the container
   resources:
     limits:
       cpu: 500m
@@ -64,66 +74,81 @@ controllerManager:
       cpu: 100m
       memory: 20Mi
 
+  # -- The node selector of the Pods
   nodeSelector: {}
 
+  # -- The tolerations of the Pods
   tolerations: []
 
+  # -- The affinity of the Pods
   affinity: {}
 
   logging:
-    # The log level: debug, info, error, panic, or an integer greater than 0 for more detailed logs.
-    # debug and the integers also turn on the development mode of the logger (console format, stack traces on warnings).
+    # -- The log level (`--zap-log-level`): `debug`, `info`, `error`, `panic`, or an integer greater than 0 for more detailed logs.
+    # `debug` and the integers also enable the development mode of the logger (`--zap-devel`: the console format and stack traces on warnings).
     level: info
+    # -- The time encoding of the logs (`iso8601`, `epoch`, `millis`, `nanos`, `rfc3339` or `rfc3339nano`)
     timeEncoding: iso8601
 
   webhook:
+    # -- Enables the admission webhooks
     enabled: true
-    # if `hostNetwork: true` set available host port
+    # -- The port of the webhook server. With `hostNetwork: true`, set a port available on the hosts.
     port: 9443
 
-  # Specifies if cosmo-controller-manager should be started in hostNetwork mode.
-  # set true if kubeapiserver cannot reach to the webhook endpoint(e.g. using custom CNI)
+  # -- Runs the controller-manager in the host network.
+  # Set true if the kube-apiserver cannot reach the webhook endpoint (e.g. with a custom CNI).
   hostNetwork: false
-  # This may need to be used to be changed given certain conditions. For instance, if one uses the cilium CNI
-  # with certain settings, one may need to set `hostNetwork: true` and webhooks won't work unless `dnsPolicy`
-  # is set to `ClusterFirstWithHostNet`. See https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/#pod-s-dns-policy
+  # -- The DNS policy of the Pods. For instance, with the cilium CNI and certain settings, one may need to set
+  # `hostNetwork: true`, and the webhooks won't work unless `dnsPolicy` is `ClusterFirstWithHostNet`.
+  # See https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/#pod-s-dns-policy
   dnsPolicy:
 
   healthz:
+    # -- Enables the health probes
     enabled: true
+    # -- The port of the health probes
     port: 8081
 
   metrics:
+    # -- Enables the metrics
     enabled: true
-    # Serve the metrics with HTTPS (self-signed certificate) and allow only requests with a bearer token
+    # -- Serve the metrics with HTTPS (self-signed certificate) and allow only requests with a bearer token
     # permitted to get /metrics, e.g. of a ServiceAccount bound to the ClusterRole `cosmo-metrics-reader`.
     # Set false to serve them with HTTP and no authentication.
     secure: true
-    # port of the controller-manager and the Service `cosmo-controller-manager-metrics-service`
+    # -- The port of the controller-manager and the Service `cosmo-controller-manager-metrics-service`
     port: 8443
 
   # Development mode for redirecting webhook request to local server
   localRunTest:
+    # -- For the development of COSMO: sends the webhook requests to a controller-manager outside the cluster
     enabled: false
     webhookEndpoint:
+      # -- For the development of COSMO: the IP address of the controller-manager outside the cluster
       ip: 127.0.0.1
+      # -- For the development of COSMO: the webhook port of the controller-manager outside the cluster
       port: 9443
 
   # common setting for traefik ingress routes created for each Workspaces
   traefikIngressRouteTemplate:
+    # -- The entry points of Traefik for the workspaces
     entrypoints:
       - web
       - websecure
+    # -- The namespace of the middlewares `auth` and `stripHeaders`. If empty, the namespace of the release, where the
+    # chart creates them.
     namespace:
     middlewares:
-      # auth is an authentication plugin for Workspaces
+      # -- The name of the Middleware that authenticates the users of the workspaces (the plugin cosmo-auth)
       auth: cosmo-auth
-      # usernameHeader is an authorization plugin for Workspaces to authorize Workspace owners
+      # -- The name of the Middlewares that add the user name headers. The default UserAddon creates one
+      # in the namespace of each user.
       usernameHeader: cosmo-username-headers
-      # stripHeaders is a plugin for Workspaces to remove the username headers sent by clients.
-      # It must be the cosmoauth plugin with stripUserNameHeaders (as cosmo-auth-strip-headers),
-      # which also makes auth deny the requests without the username header.
-      # It must be in the same namespace as auth
+      # -- The name of the Middleware that removes the user name headers sent by clients.
+      # It must be the plugin `cosmoauth` with `stripUserNameHeaders` (as cosmo-auth-strip-headers),
+      # which also makes `auth` deny the requests without the user name header.
+      # It must be in the same namespace as `auth`.
       stripHeaders: cosmo-auth-strip-headers
 
 #
@@ -131,26 +156,33 @@ controllerManager:
 #
 dashboard:
   image:
+    # -- The image of the dashboard
     repository: ghcr.io/cosmo-workspace/cosmo-dashboard
+    # -- The pull policy of the image
     pullPolicy: IfNotPresent
-    # Overrides the image tag whose default is the chart appVersion.
+    # -- Overrides the image tag whose default is the chart appVersion.
     tag: ""
 
+  # -- The number of the Pods of the dashboard
   replicaCount: 1
+  # -- The image pull secrets of the Pods
   imagePullSecrets: []
 
   serviceAccount:
-    # Specifies whether a service account should be created
+    # -- Specifies whether a service account should be created
     create: true
-    # Annotations to add to the service account
+    # -- Annotations to add to the service account
     annotations: {}
-    # The name of the service account to use.
+    # -- The name of the service account to use.
     name: "cosmo-dashboard"
 
+  # -- Annotations of the Pods
   podAnnotations: {}
 
+  # -- The security context of the Pods
   podSecurityContext: {}
 
+  # -- The security context of the container
   securityContext:
     {}
     # capabilities:
@@ -161,29 +193,38 @@ dashboard:
     # runAsUser: 1000
 
   service:
+    # -- The type of the Service
     type: ClusterIP
-    # The port of the dashboard and its Service. cosmoctl in the workspaces uses the port 8443 unless
-    # COSMO_DASHBOARD_PORT is set in the workspaces.
+    # -- The port of the Service and the dashboard. cosmoctl in the workspaces uses the port 8443 unless
+    # `COSMO_DASHBOARD_PORT` is set in the workspaces.
     port: 8443
 
   ingressRoute:
+    # -- Creates the Traefik IngressRoute of the dashboard
     enabled: true
+    # -- Annotations of the IngressRoute
     annotations: {}
+    # -- The host name of the dashboard, a subdomain of `domain`
     host: dashboard
+    # -- The entry points of Traefik for the dashboard
     entryPoints: ["web", "websecure"]
+    # -- The middlewares of the route of the IngressRoute for the paths other than the UI (`/`, `/logo`, `/assets/`),
+    # the AuthService and the WebAuthnService
     middlewares:
       - name: cosmo-auth
 
   tls:
+    # -- Serves the dashboard with HTTPS
     enabled: true
 
   inclusterServer:
-    # The port of the in-cluster HTTP server, from which cosmoctl in the workspaces gets the CA certificate of the dashboard.
-    # 0 disables the server. cosmoctl uses the port 8080 unless COSMO_DASHBOARD_INCLUSTER_PORT is set in the workspaces.
-    # The server is not started when dashboard.tls.enabled is false: without TLS there is no certificate to serve, and
+    # -- The port of the HTTP server in the cluster, from which cosmoctl in the workspaces gets the CA certificate of the dashboard.
+    # `0` disables the server. cosmoctl uses the port 8080 unless `COSMO_DASHBOARD_INCLUSTER_PORT` is set in the workspaces.
+    # The server is not started when `dashboard.tls.enabled` is false: without TLS there is no certificate to serve, and
     # cosmoctl in the workspaces cannot log in with their service accounts, which needs HTTPS.
     port: 8080
 
+  # -- The resources of the container
   resources:
     limits:
       cpu: 100m
@@ -192,37 +233,45 @@ dashboard:
       cpu: 100m
       memory: 20Mi
 
+  # -- The node selector of the Pods
   nodeSelector: {}
 
+  # -- The tolerations of the Pods
   tolerations: []
 
+  # -- The affinity of the Pods
   affinity: {}
 
   logging:
-    # The log level: debug, info, error, panic, or an integer greater than 0 for more detailed logs.
-    # debug and the integers also turn on the development mode of the logger (console format, stack traces on warnings).
+    # -- The log level (`--zap-log-level`): `debug`, `info`, `error`, `panic`, or an integer greater than 0 for more detailed logs.
+    # `debug` and the integers also enable the development mode of the logger (`--zap-devel`: the console format and stack traces on warnings).
     level: info
+    # -- The time encoding of the logs (`iso8601`, `epoch`, `millis`, `nanos`, `rfc3339` or `rfc3339nano`)
     timeEncoding: iso8601
 
+  # -- The seconds to wait for the requests in progress on shutdown
   gracefulShutdownSeconds: 10
+  # -- The timeout of the responses in seconds
   responseTimeoutSeconds: 5
 
   session:
-    # session timeout minutes
+    # -- The timeout of the sessions in minutes
     maxMinutes: 720
-    # by default, these secret keys are generated by helm random function at first helm install
-    # and keep them by helm lookup function at helm upgrade.
-    # but when you are using ArgoCD, these secret keys are changed every sync
-    # because it uses 'helm template' command and lookup function does not work.
-    # So set them when you use ArgoCD. Otherwise all users are signed out on every sync.
+    # By default, the keys of the session cookies below are generated by the `randAlphaNum` function of Helm at the
+    # first install and kept by the `lookup` function at upgrades. But Argo CD changes them on every sync, because it
+    # uses `helm template` and `lookup` does not work. So set them when you use Argo CD. Otherwise all users are
+    # signed out on every sync.
     secretKeys:
-      # Make the Secret cosmo-auth-env immutable. It is changed only by deleting it and upgrading again, e.g. to
+      # -- Makes the Secret cosmo-auth-env immutable. It is changed only by deleting it and upgrading again, e.g. to
       # regenerate the keys or to set this false. After that, restart the dashboard with no pod of it left, e.g.
       # scale it to 0 and back: a node may give the old values of an immutable Secret to a new pod while another
       # pod uses the Secret, and then the dashboard uses the old keys and Traefik the new ones, and nobody can sign in.
       immutable: false
+      # -- The hash key of the session cookies, base64-encoded. Generated when empty.
       COOKIE_HASHKEY:
+      # -- The block (encryption) key of the session cookies, base64-encoded. Generated when empty.
       COOKIE_BLOCKKEY:
+      # -- The name of the session cookies, base64-encoded. Generated when empty.
       COOKIE_SESSION_NAME:
 
   # -- More resources whose events the dashboard links to the workspaces, as rules of a ClusterRole without verbs
@@ -237,51 +286,69 @@ dashboard:
     # Default authentication: `password-secret`
     # You can enabled other authentication method in this section.
     ldap:
-      # enable ldap authentication
+      # -- Enables the LDAP authentication
       enabled: false
 
       ### values for connection
-      url: "ldap://example.com:389" # url is ldap server url. protocol is supported "ldap://" or "ldaps://"
+      # -- The URL of the LDAP server, `ldap://` or `ldaps://`
+      url: "ldap://example.com:389"
       tls:
+        # -- Skips the verification of the certificate of the LDAP server
         insecureSkipVerify: false
+        # -- The Secret with the CA certificate (`ca.crt`) of the LDAP server
         secretName: ""
+        # -- Uses StartTLS
         startTls: false
 
       ### values for bind Mode
-      bindDn: "" #               ex: "uid=%s,ou=users,dc=example,dc=com"  "%s" is replaced by the user id.
+      # -- Bind mode: the DN to bind as, e.g. `uid=%s,ou=users,dc=example,dc=com`. `%s` is replaced by the user ID.
+      bindDn: ""
 
       ### values for search Mode
-      searchBindDN: "" #         ex: "cn=admin,dc=example,dc=com"
-      searchBindPassword: "" #   ex: "password"
-      searchBaseDN: "" #         ex: "dc=example,dc=com"
-      searchFilter: "" #         ex: "(sAMAccountname=%s)"    "%s" is replaced by the user id.
-      # An existing Secret in the namespace of COSMO with the password of searchBindDN, used instead of
-      # searchBindPassword. Otherwise the chart keeps searchBindPassword in the Secret cosmo-ldap-search-password.
-      # The dashboard gets the password from the Secret, not from its command line. When you change the password in
-      # your own Secret, restart the dashboard
-      # (kubectl rollout restart deployment cosmo-dashboard -n <the namespace of COSMO>).
+      # -- Search mode: the DN to bind as for the search, e.g. `cn=admin,dc=example,dc=com`
+      searchBindDN: ""
+      # -- Search mode: the password of `searchBindDN`
+      searchBindPassword: ""
+      # -- Search mode: the base DN of the search, e.g. `dc=example,dc=com`
+      searchBaseDN: ""
+      # -- Search mode: the filter of the search, e.g. `(sAMAccountname=%s)`. `%s` is replaced by the user ID.
+      searchFilter: ""
       searchBindPasswordSecret:
+        # -- Search mode: the name of an existing Secret in the namespace of COSMO with the password of `searchBindDN`,
+        # used instead of `searchBindPassword`. If empty, the chart keeps `searchBindPassword` in the Secret
+        # `cosmo-ldap-search-password`. The dashboard gets the password from the Secret, not from its command line.
+        # When you change the password in your own Secret, restart the dashboard
+        # (`kubectl rollout restart deployment cosmo-dashboard -n <the namespace of COSMO>`).
         name: ""
+        # -- Search mode: the key of the password in the Secret `searchBindPasswordSecret.name`
         key: password
 
   # Development mode for redirecting to local server
   localRunTest:
+    # -- For the development of COSMO: sends the requests to the dashboard and the UI outside the cluster
     enabled: false
     dashboardEndpoint:
+      # -- For the development of COSMO: the IP address of the dashboard outside the cluster
       ip: 127.0.0.1
+      # -- For the development of COSMO: the port of the dev server of the UI
       uiServerPort: 3000
+      # -- For the development of COSMO: the port of the dashboard outside the cluster
       serverPort: 8443
 
 # Configure when using cert-manager for self-signed certificates: https://cert-manager.io/docs/installation/helm/
-# If cert-manager disabled, helm cert generation feature is used
 certManager:
+  # -- Uses cert-manager for the certificates of the webhooks and the dashboard
+  # (https://cert-manager.io/docs/installation/helm/). If false, the chart generates them.
   enabled: true
   issuer:
+    # -- Creates the self-signed issuer
     create: true
+    # -- Makes the issuer a ClusterIssuer
     clusterIssuer: false
+    # -- The name of the issuer
     name: cosmo-selfsigned-issuer
 
-# set false if error occurs like `ensure CRDs are installed first`. e.g. dry-run
+# -- Installs the default UserAddon template `cosmo-username-headers`. Set false if an error like `ensure CRDs are installed first` occurs, e.g. on a dry run.
 installDefaultUserAddon: true
 
 #
@@ -289,7 +356,8 @@ installDefaultUserAddon: true
 #
 cosmoAuth:
   logging:
-    # error, info or debug. A new level takes effect when Traefik loads the Middleware again, without a restart.
+    # -- The log level of the Traefik plugin cosmo-auth: `error`, `info` or `debug`.
+    # A new level takes effect when Traefik loads the Middleware again, without a restart.
     level: info
 
 #
@@ -297,21 +365,27 @@ cosmoAuth:
 # We need to install Traefik with `cosmo-auth` plugin for authentication of COSMO Dashboard and Workspaces
 #
 traefik:
+  # -- Installs Traefik (the chart https://github.com/traefik/traefik-helm-chart) with the plugin cosmo-auth.
   # When you set false and use your own Traefik, it must be v3.8 or later.
   # The middleware cosmo-auth reads its settings from the secret cosmo-auth-env with `urn:k8s:secret:`,
   # and the older versions show the values of the secret in the API and the dashboard of Traefik.
   enabled: true
 
-  # Set the namespace of the release (the same namespace with controller and dashboard), or empty
+  # -- The namespace of Traefik. Set the namespace of the release (the same namespace as the controller-manager and
+  # the dashboard), or empty.
   namespaceOverride: cosmo-system
 
   # ---------- DO NOT EDIT BELOW EXCEPT UNUSUAL USECASE ----------
-  # Load the plugin cosmoauth (cosmo-auth) from the volume local-plugins, where the init container copy-plugins
-  # extracts the plugins downloaded from the controller-manager. The Traefik chart adds the volume mount and the
-  # argument of the plugin. Only the directory of cosmoauth is mounted: another plugin needs an entry of its own.
-  # Traefik writes nothing for the local plugins. For the plugins of the catalog (experimental.plugins), which
-  # Traefik downloads into /plugins-storage, the Traefik chart adds the volume `plugins` and its mount by itself,
-  # unless deployment.additionalVolumes has a volume `plugins`: then add its mount in additionalVolumeMounts.
+  # -- Do not change the entry `cosmoauth` of `localPlugins`: it loads the plugin cosmoauth (cosmo-auth) from the volume
+  # local-plugins, where the init container copy-plugins extracts the plugins downloaded from the controller-manager.
+  # The Traefik chart adds the volume mount and the argument of the plugin. Only the directory of cosmoauth is mounted
+  # (another local plugin needs an entry of its own). Traefik does not write into the volume local-plugins. The plugins
+  # of the catalog (`experimental.plugins`) can be added: Traefik downloads them into /plugins-storage, and the Traefik
+  # chart adds the volume `plugins` and its mount by itself, unless `deployment.additionalVolumes` has a volume
+  # `plugins` (e.g. one kept from older values). Then either remove the volume and any mount at /plugins-storage in
+  # `additionalVolumeMounts`, so that the Traefik chart adds both, or keep the volume with its mount at /plugins-storage
+  # in `additionalVolumeMounts`.
+  # @default -- See values.yaml
   experimental:
     localPlugins:
       cosmoauth:
@@ -320,6 +394,11 @@ traefik:
         type: localPath
         volumeName: local-plugins
         subPath: src/github.com/cosmo-workspace/cosmoauth
+  # -- Do not change `initContainers`, and keep the volume local-plugins in `additionalVolumes` (a list in your values
+  # replaces the whole list): the init container copy-plugins downloads the plugin cosmo-auth from the
+  # controller-manager into the volume local-plugins, which `experimental.localPlugins` mounts. The other keys of the
+  # Deployment of the Traefik chart (e.g. `replicas`) can be set.
+  # @default -- See values.yaml
   deployment:
     initContainers:
       - name: copy-plugins
@@ -356,20 +435,27 @@ traefik:
       - name: local-plugins
         emptyDir: {}
 
+  # -- Do not change. Skips the verification of the certificates of all the HTTPS backends, e.g. the self-signed
+  # certificate of the dashboard with `dashboard.tls.enabled`.
   additionalArguments:
     # use self signed certificates for backend services
     - "--serversTransport.insecureSkipVerify=true"
 
-  # Serve only the routes of COSMO, so that this Traefik and another Traefik in the cluster (e.g. the one of k3s)
-  # do not serve the routes of each other. This Traefik creates no IngressClass and ignores Ingresses, and serves
-  # only the IngressRoutes of the class `providers.kubernetesCRD.ingressClass` (`spec.ingressClassName`, or the
-  # annotation `kubernetes.io/ingress.class` without it). The chart and the controller-manager set both on the
-  # IngressRoutes of the dashboard and the workspaces: Traefik older than v3.7 reads only the annotation.
+  # -- Creates no IngressClass, as this Traefik serves no Ingress (see `traefik.providers`).
+  # @default -- See values.yaml
   ingressClass:
     enabled: false
     isDefaultClass: false
 
-  # authenticate workspace users
+  # -- The providers of Traefik. COSMO uses the IngressRoutes in the namespaces of the users. So that this Traefik and
+  # another Traefik in the cluster (e.g. the one of k3s) do not serve the routes of each other, this Traefik serves no
+  # Ingress, and only the IngressRoutes of the class `kubernetesCRD.ingressClass` (`spec.ingressClassName`, or the
+  # annotation `kubernetes.io/ingress.class` without it, the only one that Traefik older than v3.7 reads), which the
+  # chart and the controller-manager set on the IngressRoutes of the dashboard and the workspaces.
+  # `kubernetesCRD.allowCrossNamespace` allows the references across namespaces, for the Middlewares of COSMO (see
+  # docs/admin/traefik.md). A stopped workspace (a service without endpoints) gets no route (404), as Traefik does by
+  # default.
+  # @default -- See values.yaml
   providers:
     kubernetesCRD:
       # the class of the IngressRoutes which this Traefik serves (see above). Empty to serve the IngressRoutes
@@ -387,4 +473,5 @@ traefik:
       allowEmptyServices: false
 
   global:
+    # -- Sends anonymous usage data to Traefik Labs
     sendAnonymousUsage: true

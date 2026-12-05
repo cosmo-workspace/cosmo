@@ -72,6 +72,27 @@ ifeq ($(QUICK_BUILD),no)
 	$(MAKE) -C charts
 endif
 
+# helm-docs writes the table of the values into the README of the chart, from the comments in values.yaml.
+# gen-cosmoctl-docs fails on the files of removed commands, to be removed by hand.
+.PHONY: docs
+docs: go helm-docs crd-ref-docs ## Generate the reference documentation (docs/reference and the README of the chart).
+ifeq ($(QUICK_BUILD),no)
+	@# helm-docs exits with 0 even when it skips the chart (e.g. a broken values.yaml) or cannot write the README
+	@# (e.g. a broken README.md.gotmpl), and only logs it. The whole output is taken first and then checked.
+	@status=0; out=$$($(HELM_DOCS) --chart-search-root charts --chart-to-generate charts/cosmo \
+		--template-files README.md.gotmpl --sort-values-order file 2>&1) || status=$$?; echo "$$out"; [ $$status -eq 0 ] && \
+		grep -q 'Generating README Documentation for chart charts/cosmo' <<<"$$out" && \
+		! grep -qE 'level=(warning|error|fatal)' <<<"$$out"
+	@# the links to the Kubernetes API reference follow the version of k8s.io/api in go.mod
+	@v=1.$$($(GO) list -m -f '{{.Version}}' k8s.io/api | cut -d. -f2); \
+		grep -q "kubernetesVersion: \"$$v\"" hack/crd-ref-docs/config.yaml || \
+		{ echo "Set kubernetesVersion: \"$$v\" in hack/crd-ref-docs/config.yaml (the version of k8s.io/api)"; exit 1; }
+	mkdir -p docs/reference
+	$(CRD_REF_DOCS) --source-path ./api/v1alpha1 --config hack/crd-ref-docs/config.yaml --renderer markdown \
+		--output-path docs/reference/crds.md
+	$(GO) run ./hack/gen-cosmoctl-docs docs/reference/cosmoctl
+endif
+
 .PHONY: fmt
 fmt: go ## Run go fmt against code.
 ifeq ($(QUICK_BUILD),no)
@@ -113,7 +134,7 @@ go-test.env:
 	@echo PATH=$(PATH) >> ./.vscode/go-test.env
 
 .PHONY: test
-test: manifests generate chart-manifests fmt vet envtest go-test.env go-test ## Run tests.
+test: manifests generate chart-manifests docs fmt vet envtest go-test.env go-test ## Run tests.
 
 .PHONY: go-test
 go-test: go ingressroute.yaml kustomize
@@ -280,6 +301,8 @@ KUSTOMIZE_VERSION ?= v5.8.3
 CONTROLLER_TOOLS_VERSION ?= v0.23.0
 # setup-envtest of the same release as controller-runtime
 ENVTEST_VERSION ?= v0.25.3
+HELM_DOCS_VERSION ?= v1.15.1
+CRD_REF_DOCS_VERSION ?= v0.3.0
 
 # ENVTEST_K8S_VERSION refers to the version of kubebuilder assets to be downloaded by envtest binary.
 ENVTEST_K8S_VERSION ?= 1.37.x
@@ -304,6 +327,8 @@ KUSTOMIZE ?= $(LOCALBIN)/kustomize
 CONTROLLER_GEN ?= $(LOCALBIN)/controller-gen
 ENVTEST ?= $(LOCALBIN)/setup-envtest
 HELM ?= $(LOCALBIN)/helm
+HELM_DOCS ?= $(LOCALBIN)/helm-docs
+CRD_REF_DOCS ?= $(LOCALBIN)/crd-ref-docs
 
 # Each version of the tools is kept as bin/<tool>-<version> and bin/<tool> links to it, so a new version is installed.
 # The link is made every time, so that it also follows the version when it goes back (for example, on another branch).
@@ -338,6 +363,18 @@ envtest: go $(LOCALBIN) $(ENVTEST)-$(ENVTEST_VERSION) ## Download envtest-setup 
 $(ENVTEST)-$(ENVTEST_VERSION):
 	$(call go-install-tool,sigs.k8s.io/controller-runtime/tools/setup-envtest,$(ENVTEST_VERSION))
 
+.PHONY: helm-docs
+helm-docs: go $(LOCALBIN) $(HELM_DOCS)-$(HELM_DOCS_VERSION) ## Download helm-docs locally if necessary.
+	@ln -sfn $(notdir $(HELM_DOCS))-$(HELM_DOCS_VERSION) $(HELM_DOCS)
+$(HELM_DOCS)-$(HELM_DOCS_VERSION):
+	$(call go-install-tool,github.com/norwoodj/helm-docs/cmd/helm-docs,$(HELM_DOCS_VERSION))
+
+.PHONY: crd-ref-docs
+crd-ref-docs: go $(LOCALBIN) $(CRD_REF_DOCS)-$(CRD_REF_DOCS_VERSION) ## Download crd-ref-docs locally if necessary.
+	@ln -sfn $(notdir $(CRD_REF_DOCS))-$(CRD_REF_DOCS_VERSION) $(CRD_REF_DOCS)
+$(CRD_REF_DOCS)-$(CRD_REF_DOCS_VERSION):
+	$(call go-install-tool,github.com/elastic/crd-ref-docs,$(CRD_REF_DOCS_VERSION))
+
 # Install a Go tool as bin/<tool>-<version> (the target).
 # $(1): the package, $(2): the version
 define go-install-tool
@@ -362,4 +399,4 @@ $(GO):
 	$(GO) download
 
 .PHONY: configure
-configure: kustomize controller-gen envtest
+configure: kustomize controller-gen envtest helm-docs crd-ref-docs
