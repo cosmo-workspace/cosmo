@@ -1,6 +1,7 @@
 package useraddon
 
 import (
+	"errors"
 	"fmt"
 	"slices"
 
@@ -10,6 +11,7 @@ import (
 	"k8s.io/apimachinery/pkg/util/validation"
 
 	cosmov1alpha1 "github.com/cosmo-workspace/cosmo/api/v1alpha1"
+	"github.com/cosmo-workspace/cosmo/pkg/instance"
 	"github.com/cosmo-workspace/cosmo/pkg/kubeutil"
 	"github.com/cosmo-workspace/cosmo/pkg/template"
 )
@@ -66,9 +68,34 @@ var ReservedVars = []string{
 	cosmov1alpha1.TemplateVarUserName,
 }
 
-// ValidateVars returns an error when the vars of the UserAddon set a reserved var or set a var twice.
-func ValidateVars(addon cosmov1alpha1.UserAddon, tmpl cosmov1alpha1.TemplateObject) error {
-	return template.ValidateVarNames(addon.Vars, ReservedVars, tmpl.GetSpec().RequiredVars)
+// ValidateVars returns an error when the vars of the UserAddon set a reserved var or set a var twice, or when the value
+// of a var changes the structure of the template. It builds the template with the vars in the same way as the
+// controller, but returns only the errors of the vars.
+func ValidateVars(addon cosmov1alpha1.UserAddon, username string, tmpl cosmov1alpha1.TemplateObject) error {
+	if err := template.ValidateVarNames(addon.Vars, ReservedVars, tmpl.GetSpec().RequiredVars); err != nil {
+		return err
+	}
+	inst := EmptyInstanceObject(addon, username)
+	if inst == nil {
+		return nil
+	}
+	inst.GetSpec().Template = cosmov1alpha1.TemplateRef{Name: tmpl.GetName()}
+	inst.GetSpec().Vars = instanceVars(addon, username)
+	instance.Mutate(inst, tmpl)
+	if _, err := template.BuildObjects(*tmpl.GetSpec(), inst, "example.com"); errors.Is(err, template.ErrVarChangesStructure) {
+		return err
+	}
+	return nil
+}
+
+// instanceVars returns the vars of the Instance of the UserAddon. The vars set by COSMO always win over the vars of
+// the UserAddon.
+func instanceVars(addon cosmov1alpha1.UserAddon, username string) map[string]string {
+	vars := template.WithoutReservedVars(addon.Vars, ReservedVars)
+	vars[template.DefaultVarsNamespace] = cosmov1alpha1.UserNamespace(username)
+	vars[cosmov1alpha1.TemplateVarUser] = username
+	vars[cosmov1alpha1.TemplateVarUserName] = username
+	return vars
 }
 
 // VarsChanged returns true when oldAddons has no UserAddon of the same template (and scope) with the same vars as addon.
@@ -91,13 +118,7 @@ func PatchUserAddonInstanceAsDesired(inst cosmov1alpha1.InstanceObject, addon co
 	// set template name
 	inst.GetSpec().Template = cosmov1alpha1.TemplateRef{Name: EmptyTemplateObject(addon).GetName()}
 
-	// add default vars
-	// the vars set by COSMO always win over the vars of the UserAddon
-	vars := template.WithoutReservedVars(addon.Vars, ReservedVars)
-	vars[template.DefaultVarsNamespace] = cosmov1alpha1.UserNamespace(user.Name)
-	vars[cosmov1alpha1.TemplateVarUser] = user.Name
-	vars[cosmov1alpha1.TemplateVarUserName] = user.Name
-	inst.GetSpec().Vars = vars
+	inst.GetSpec().Vars = instanceVars(addon, user.Name)
 
 	if err := cosmov1alpha1.SetOwnerReferenceIfNotKeepPolicy(&user, inst, scheme); err != nil {
 		return fmt.Errorf("failed to set owner reference: %w", err)

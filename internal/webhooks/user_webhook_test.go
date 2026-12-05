@@ -365,6 +365,48 @@ var _ = Describe("User webhook", func() {
 		})
 	})
 
+	Context("when creating user with a var of an addon which changes the structure of the template", func() {
+		It("should deny", func() {
+			ctx := context.Background()
+
+			varsAddon := cosmov1alpha1.ClusterTemplate{
+				ObjectMeta: metav1.ObjectMeta{
+					Name: "vars-check-cluster-addon-test",
+					Labels: map[string]string{
+						cosmov1alpha1.TemplateLabelKeyType: cosmov1alpha1.TemplateLabelEnumTypeUserAddon,
+					},
+				},
+				Spec: cosmov1alpha1.TemplateSpec{
+					RawYaml: `apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: '{{USER}}-cm'
+  namespace: '{{NAMESPACE}}'
+data:
+  key: {{VALUE}}
+`,
+				},
+			}
+			Expect(k8sClient.Create(ctx, &varsAddon)).Should(Succeed())
+			waitSyncedToCache(&varsAddon)
+
+			user := cosmov1alpha1.User{}
+			user.SetName("testuser-addon-vars-check")
+			user.Spec = cosmov1alpha1.UserSpec{
+				Addons: []cosmov1alpha1.UserAddon{
+					{
+						Template: cosmov1alpha1.UserAddonTemplateRef{Name: varsAddon.GetName()},
+						Vars:     map[string]string{"VALUE": "a\nkey2: b"},
+					},
+				},
+			}
+			Expect(k8sClient.Create(ctx, &user)).Should(MatchError(ContainSubstring("var {{VALUE}}")))
+
+			user.Spec.Addons[0].Vars["VALUE"] = "a b"
+			Expect(k8sClient.Create(ctx, &user)).Should(Succeed())
+		})
+	})
+
 	Context("when updating user with an addon with a var set by COSMO", func() {
 		It("should pass the updates which do not change the addon, but deny changing its vars", func() {
 			ctx := context.Background()

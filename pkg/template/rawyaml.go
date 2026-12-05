@@ -35,7 +35,7 @@ func NewRawYAMLBuilder(rawYaml string) *RawYAMLBuilder {
 }
 
 func (t *RawYAMLBuilder) Build() ([]unstructured.Unstructured, error) {
-	splitString := regexp.MustCompile(`(?m)^---$`).Split(t.rawYaml, -1)
+	splitString := docSeparator.Split(t.rawYaml, -1)
 	resources := make([]unstructured.Unstructured, 0, len(splitString))
 	for _, v := range splitString {
 		if strings.TrimSpace(v) == "" {

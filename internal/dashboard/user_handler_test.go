@@ -12,6 +12,7 @@ import (
 
 	apierrs "k8s.io/apimachinery/pkg/api/errors"
 	"k8s.io/apimachinery/pkg/runtime/schema"
+	"k8s.io/apimachinery/pkg/types"
 	ctrl_client "sigs.k8s.io/controller-runtime/pkg/client"
 
 	cosmov1alpha1 "github.com/cosmo-workspace/cosmo/api/v1alpha1"
@@ -96,6 +97,10 @@ var _ = Describe("Dashboard server [User]", func() {
 		withUserAddon := func(name string) func(req *dashv1alpha1.CreateUserRequest) *time.Timer {
 			return func(req *dashv1alpha1.CreateUserRequest) *time.Timer {
 				testUtil.CreateTemplate(cosmov1alpha1.TemplateLabelEnumTypeUserAddon, name)
+				// the dashboard gets the templates from the cache
+				Eventually(func() error {
+					return serverKlient.Get(context.Background(), types.NamespacedName{Name: name}, &cosmov1alpha1.Template{})
+				}, time.Second*10, time.Millisecond*100).Should(Succeed())
 				return nil
 			}
 		}

@@ -2,12 +2,14 @@ package workspace
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 
 	corev1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/runtime"
 
 	cosmov1alpha1 "github.com/cosmo-workspace/cosmo/api/v1alpha1"
+	"github.com/cosmo-workspace/cosmo/pkg/instance"
 	"github.com/cosmo-workspace/cosmo/pkg/kubeutil"
 	"github.com/cosmo-workspace/cosmo/pkg/template"
 )
@@ -96,9 +98,33 @@ var ReservedVars = []string{
 	cosmov1alpha1.WorkspaceTemplateVarServiceName,
 }
 
-// ValidateVars returns an error when the vars of the Workspace set a reserved var or set a var twice.
-func ValidateVars(ws *cosmov1alpha1.Workspace, tmpl cosmov1alpha1.TemplateObject) error {
-	return template.ValidateVarNames(ws.Spec.Vars, ReservedVars, tmpl.GetSpec().RequiredVars)
+// ValidateVars returns an error when the vars of the Workspace set a reserved var or set a var twice, or when the value
+// of a var changes the structure of the template. It builds the template with the vars in the same way as the
+// controller, but returns only the errors of the vars.
+func ValidateVars(ws *cosmov1alpha1.Workspace, tmpl *cosmov1alpha1.Template) error {
+	if err := template.ValidateVarNames(ws.Spec.Vars, ReservedVars, tmpl.Spec.RequiredVars); err != nil {
+		return err
+	}
+	cfg, err := ConfigFromTemplateAnnotations(tmpl)
+	if err != nil {
+		// the webhook of Workspace reports it
+		return nil
+	}
+	w := ws.DeepCopy()
+	w.Status.Config = cfg
+
+	inst := &cosmov1alpha1.Instance{}
+	inst.SetName(ws.GetName())
+	inst.SetNamespace(ws.GetNamespace())
+	inst.Spec = cosmov1alpha1.InstanceSpec{
+		Template: ws.Spec.Template,
+		Vars:     varsWithWorkspaceDefault(w),
+	}
+	instance.Mutate(inst, tmpl)
+	if _, err := template.BuildObjects(tmpl.Spec, inst, "example.com"); errors.Is(err, template.ErrVarChangesStructure) {
+		return err
+	}
+	return nil
 }
 
 func varsWithWorkspaceDefault(ws *cosmov1alpha1.Workspace) map[string]string {

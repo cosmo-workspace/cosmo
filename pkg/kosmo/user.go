@@ -74,7 +74,7 @@ func (c *Client) CreateUser(ctx context.Context, username string, displayName st
 		Addons:      addons,
 	}
 
-	if err := c.validateAddonVars(ctx, addons, nil); err != nil {
+	if err := c.validateAddonVars(ctx, username, addons, nil); err != nil {
 		return nil, err
 	}
 
@@ -179,7 +179,7 @@ func (c *Client) UpdateUser(ctx context.Context, username string, opts UpdateUse
 	}
 	if !equality.Semantic.DeepEqual(before.Spec.Addons, user.Spec.Addons) {
 		logr.Debug().Info("addons changed", "addons", opts.UserAddons)
-		if err := c.validateAddonVars(ctx, user.Spec.Addons, before.Spec.Addons); err != nil {
+		if err := c.validateAddonVars(ctx, username, user.Spec.Addons, before.Spec.Addons); err != nil {
 			return nil, err
 		}
 	}
@@ -194,7 +194,7 @@ func (c *Client) UpdateUser(ctx context.Context, username string, opts UpdateUse
 
 // validateAddonVars returns a BadRequest error when the vars of an addon which is added or whose vars change are
 // invalid. The same check is done in the webhook.
-func (c *Client) validateAddonVars(ctx context.Context, addons, oldAddons []cosmov1alpha1.UserAddon) error {
+func (c *Client) validateAddonVars(ctx context.Context, username string, addons, oldAddons []cosmov1alpha1.UserAddon) error {
 	if len(addons) == 0 {
 		return nil
 	}
@@ -203,7 +203,7 @@ func (c *Client) validateAddonVars(ctx context.Context, addons, oldAddons []cosm
 		return err
 	}
 	for _, a := range changedAddons(addonTmpls, addons, oldAddons) {
-		if err := useraddon.ValidateVars(a.addon, a.tmpl); err != nil {
+		if err := useraddon.ValidateVars(a.addon, username, a.tmpl); err != nil {
 			return apierrs.NewBadRequest(fmt.Sprintf("vars check failed for addon '%s': %v", a.addon.Template.Name, err))
 		}
 	}

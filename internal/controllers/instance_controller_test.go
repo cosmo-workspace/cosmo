@@ -352,6 +352,60 @@ rules:
 			Expect(apierrs.IsNotFound(err)).Should(BeTrue())
 		})
 	})
+	Context("when the value of a var changes the structure of the template", func() {
+		It("should not create the resources and record an event", func() {
+			ctx := context.Background()
+
+			varsTmpl := cosmov1alpha1.Template{
+				ObjectMeta: metav1.ObjectMeta{
+					Name: "vars-check-tmpl",
+				},
+				Spec: cosmov1alpha1.TemplateSpec{
+					RawYaml: `apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cm
+  namespace: '{{NAMESPACE}}'
+data:
+  key: {{VALUE}}
+`,
+				},
+			}
+			Expect(k8sClient.Create(ctx, &varsTmpl)).Should(Succeed())
+
+			inst := cosmov1alpha1.Instance{
+				ObjectMeta: metav1.ObjectMeta{
+					Name:      "vars-check-inst",
+					Namespace: "default",
+				},
+				Spec: cosmov1alpha1.InstanceSpec{
+					Template: cosmov1alpha1.TemplateRef{Name: varsTmpl.Name},
+					Vars: map[string]string{
+						"VALUE": "a\n---\napiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: cm2\n  namespace: default\ndata:\n  key: b",
+					},
+				},
+			}
+			Expect(k8sClient.Create(ctx, &inst)).Should(Succeed())
+
+			Eventually(func() []string {
+				var events corev1.EventList
+				Expect(k8sClient.List(ctx, &events, client.InNamespace(inst.Namespace))).Should(Succeed())
+				messages := make([]string, 0)
+				for _, e := range events.Items {
+					if e.InvolvedObject.Name == inst.Name && e.Reason == "BuildFailed" {
+						messages = append(messages, e.Message)
+					}
+				}
+				return messages
+			}, time.Second*10).Should(ContainElement(ContainSubstring("var {{VALUE}}")))
+
+			for _, name := range []string{"vars-check-inst-cm", "vars-check-inst-cm2"} {
+				var cm corev1.ConfigMap
+				err := k8sClient.Get(ctx, types.NamespacedName{Name: name, Namespace: inst.Namespace}, &cm)
+				Expect(apierrs.IsNotFound(err)).Should(BeTrue(), name)
+			}
+		})
+	})
 })
 
 func Test_unstToObjectRef(t *testing.T) {

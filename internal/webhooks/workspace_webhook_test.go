@@ -575,8 +575,55 @@ spec:
 		},
 		Entry("❌ a var set by COSMO", map[string]string{"DOMAIN": "example.com", "USER": "bob"}, "var {{USER}} is set by COSMO"),
 		Entry("❌ a var set by COSMO in braces", map[string]string{"DOMAIN": "example.com", "{{WORKSPACE_SERVICE_NAME}}": "svc"}, "var {{WORKSPACE_SERVICE_NAME}} is set by COSMO"),
+		Entry("❌ a var which changes the structure of the template", map[string]string{"DOMAIN": "example.com", "IMAGE_TAG": "v1' # "}, "var {{IMAGE_TAG}}"),
 		Entry("❌ the same var twice", map[string]string{"DOMAIN": "example.com", "IMAGE_TAG": "latest", "{{IMAGE_TAG}}": "v1"}, "vars IMAGE_TAG and {{IMAGE_TAG}} are the same var"),
 	)
+
+	Context("when the default of a var of a template changes", func() {
+		// The webhook checks the vars only when they change. (The Instance of the workspace still fails to build, because
+		// the value is no longer the default of the template; not checked here.)
+		It("should not check the vars of an existing workspace when they do not change, but deny changing them", func() {
+			ctx := context.Background()
+
+			// the default of the template is not checked
+			structTmpl := tmpl.DeepCopy()
+			structTmpl.SetName("struct-default-tmpl")
+			structTmpl.SetResourceVersion("")
+			structTmpl.Spec.RequiredVars = []cosmov1alpha1.RequiredVarSpec{{Var: "{{DOMAIN}}"}, {Var: "{{IMAGE_TAG}}", Default: "v1' # "}}
+			Expect(k8sClient.Create(ctx, structTmpl)).Should(Succeed())
+			waitSyncedToCache(structTmpl)
+
+			ws := cosmov1alpha1.Workspace{
+				ObjectMeta: metav1.ObjectMeta{
+					Name:      "testws-struct-default",
+					Namespace: "cosmo-user-testuser-ws",
+				},
+				Spec: cosmov1alpha1.WorkspaceSpec{
+					Template: cosmov1alpha1.TemplateRef{Name: structTmpl.GetName()},
+					Vars:     map[string]string{"DOMAIN": "example.com", "IMAGE_TAG": "v1' # "},
+				},
+			}
+			Expect(k8sClient.Create(ctx, &ws)).Should(Succeed())
+
+			structTmpl.Spec.RequiredVars = tmpl.Spec.RequiredVars
+			Expect(k8sClient.Update(ctx, structTmpl)).Should(Succeed())
+			// wait until the webhook sees it: a new workspace with the value is denied
+			Eventually(func() error {
+				w := ws.DeepCopy()
+				w.ObjectMeta = metav1.ObjectMeta{Name: "testws-struct-default-2", Namespace: ws.Namespace}
+				return k8sClient.Create(ctx, w, client.DryRunAll)
+			}, time.Second*10).Should(MatchError(ContainSubstring("var {{IMAGE_TAG}}")))
+
+			// the webhook passes other updates of the workspace
+			Expect(k8sClient.Get(ctx, client.ObjectKeyFromObject(&ws), &ws)).Should(Succeed())
+			ws.Spec.Replicas = ptr.To(int64(0))
+			Expect(k8sClient.Update(ctx, &ws)).Should(Succeed())
+
+			// changing the vars is denied
+			ws.Spec.Vars["DOMAIN"] = "example.org"
+			Expect(k8sClient.Update(ctx, &ws)).Should(MatchError(ContainSubstring("var {{IMAGE_TAG}}")))
+		})
+	})
 
 	Context("when a template stops requiring a var set by COSMO", func() {
 		It("should pass the updates of an existing workspace with the var, but deny changing its vars", func() {

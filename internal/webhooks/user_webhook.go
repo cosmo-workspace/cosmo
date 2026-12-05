@@ -195,7 +195,7 @@ func (h *UserValidationWebhookHandler) Handle(ctx context.Context, req admission
 			// check the vars only when the addon is added or its vars change, so that an existing User can still be
 			// updated
 			if useraddon.VarsChanged(addon, oldAddons) {
-				if err := useraddon.ValidateVars(addon, tmpl); err != nil {
+				if err := useraddon.ValidateVars(addon, user.Name, tmpl); err != nil {
 					log.Info("invalid vars of addon", "user", user.Name, "addon", tmpl.GetName(), "error", err.Error())
 					return admission.Denied(fmt.Sprintf("vars check failed for addon '%s': %v", tmpl.GetName(), err))
 				}
