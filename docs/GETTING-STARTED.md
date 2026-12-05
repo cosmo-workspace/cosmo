@@ -12,6 +12,9 @@ COSMO is targeting to run on any Kubernetes distribution.
 
 COSMO uses Traefik Ingress Controller and Host-header routing for each Workspaces.
 
+The chart installs Traefik for COSMO. If the cluster has another Traefik, e.g. the Traefik of k3s, disable it or use
+it for COSMO: see [admin/traefik.md](admin/traefik.md).
+
 Configure a wildcard-host domain record like `*.YOUR_DOMAIN.com` in your name server targeting to your Load Balancer for Traefik Proxy.
 
 For example in Amazon EKS using AWS Load Balancer Controller and Route53 for a name server

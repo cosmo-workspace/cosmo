@@ -202,7 +202,9 @@ dashboard:
   ingressRoute:
     # -- Creates the Traefik IngressRoute of the dashboard
     enabled: true
-    # -- Annotations of the IngressRoute
+    # -- Annotations of the IngressRoute. With the Traefik of the chart, the chart sets the annotation
+    # `kubernetes.io/ingress.class` (and `spec.ingressClassName`) to `traefik.providers.kubernetesCRD.ingressClass`,
+    # which tells the Traefik to serve it, over the value given here.
     annotations: {}
     # -- The host name of the dashboard, a subdomain of `domain`
     host: dashboard
@@ -366,7 +368,7 @@ cosmoAuth:
 #
 traefik:
   # -- Installs Traefik (the chart https://github.com/traefik/traefik-helm-chart) with the plugin cosmo-auth.
-  # When you set false and use your own Traefik, it must be v3.8 or later.
+  # When you set false and use your own Traefik, it must be v3.7.17 or later (the chart uses v3.8).
   # The middleware cosmo-auth reads its settings from the secret cosmo-auth-env with `urn:k8s:secret:`,
   # and the older versions show the values of the secret in the API and the dashboard of Traefik.
   enabled: true

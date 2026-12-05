@@ -231,12 +231,13 @@ dashboard uses the old keys and Traefik the new ones, and nobody can sign in.
   values and the release notes of the Traefik chart (https://github.com/traefik/traefik-helm-chart/releases) for the
   others. `traefik.enabled` and `traefik.namespaceOverride` do not change.
 - The Traefik of the chart now serves only the routes of COSMO, so that it and another Traefik in the cluster, e.g. the
-  Traefik of k3s, do not serve the routes of each other. It no longer creates its IngressClass (`cosmo-traefik` for
-  the release `cosmo`), which was the default IngressClass of the cluster, and no longer serves Ingresses. It serves
-  only the IngressRoutes of the class `cosmo-traefik` (`traefik.providers.kubernetesCRD.ingressClass`): with
-  `spec.ingressClassName: cosmo-traefik`, or without it, with the annotation `kubernetes.io/ingress.class:
-  cosmo-traefik`. The chart and the controller-manager set both on the IngressRoutes of the dashboard and the
-  workspaces. With your own Traefik (`traefik.enabled: false`), nothing changes: no class is set.
+  Traefik of k3s, do not serve the routes of each other (see [traefik.md](traefik.md)). It no longer creates its
+  IngressClass (`cosmo-traefik` for the release `cosmo`), which was the default IngressClass of the cluster, and no
+  longer serves Ingresses. It serves only the IngressRoutes of the class `cosmo-traefik`
+  (`traefik.providers.kubernetesCRD.ingressClass`): with `spec.ingressClassName: cosmo-traefik`, or without it, with
+  the annotation `kubernetes.io/ingress.class: cosmo-traefik`. The chart and the controller-manager set both on the
+  IngressRoutes of the dashboard and the workspaces. With your own Traefik (`traefik.enabled: false`), nothing
+  changes: no class is set.
 
   If other applications use the Traefik of the chart, change them:
   - Set the class in their IngressRoutes, including your own IngressRoutes with the Middleware `cosmo-auth`. Without
