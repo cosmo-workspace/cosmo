@@ -31,6 +31,12 @@ func accessLog(r *http.Request, statusCode int, ses session.Info, msg string) {
 	LoggerINFO.Printf("%s %s %s %d %s %s: %s", r.RemoteAddr, r.Method, r.URL, statusCode, ses.UserName, deadline.Format(time.RFC3339), msg)
 }
 
+// userNameRequiredHeader is set by the middleware with StripUserNameHeaders,
+// which is only in the Workspace routes, to make the authentication middleware
+// deny the requests without the user name header X-Cosmo-UserName.
+// The routes without it (e.g. the dashboard) do not require the header.
+const userNameRequiredHeader = "X-Cosmo-Auth-UserName-Required"
+
 // Config the plugin configuration.
 type Config struct {
 	LogLevel          string `json:"logLevel,omitempty" yaml:"logLevel,omitempty"`
@@ -95,9 +101,14 @@ func New(ctx context.Context, next http.Handler, config *Config, name string) (h
 func (p *CosmoAuth) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if p.config.StripUserNameHeaders {
 		stripUserNameHeaders(r)
+		// only the Workspace routes have this middleware, where the user name header is required
+		r.Header.Set(userNameRequiredHeader, "true")
 		p.next.ServeHTTP(w, r)
 		return
 	}
+
+	userNameRequired := r.Header.Get(userNameRequiredHeader) != ""
+	r.Header.Del(userNameRequiredHeader)
 
 	// Bypass the web app manifest not to check session. By default, the manifest is requested without cookie.
 	// https://developer.mozilla.org/en-US/docs/Web/Manifest
@@ -123,6 +134,11 @@ func (p *CosmoAuth) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 	// check user name is owner's
 	userName := r.Header.Get("X-Cosmo-UserName")
+	if userName == "" && userNameRequired {
+		accessLog(r, http.StatusForbidden, sesInfo, "access is denied: no user name header")
+		p.forbidden(w, r)
+		return
+	}
 	if userName != "" && sesInfo.UserName != userName {
 
 		// check workspace is shared

@@ -111,6 +111,8 @@ controllerManager:
       # usernameHeader is an authorization plugin for Workspaces to authorize Workspace owners
       usernameHeader: cosmo-username-headers
       # stripHeaders is a plugin for Workspaces to remove the username headers sent by clients.
+      # It must be the cosmoauth plugin with stripUserNameHeaders (as cosmo-auth-strip-headers),
+      # which also makes auth deny the requests without the username header.
       # It must be in the same namespace as auth
       stripHeaders: cosmo-auth-strip-headers
 
