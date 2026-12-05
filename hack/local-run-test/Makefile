@@ -111,12 +111,12 @@ deploy-argocd: create-k3d-cluster helm argocd ## Deploy argocd.
 	@echo ====== $@ ======
 	helm repo add argo https://argoproj.github.io/argo-helm
 	helm repo update
-	helm template -n argocd --create-namespace argocd argo/argo-cd \
+	helm template -n argocd --create-namespace argocd argo/argo-cd --version $(ARGOCD_CHART_VERSION) \
 		--set configs.params."server\.insecure"=true \
 		--set server.service.type=NodePort \
 		--set server.service.nodePortHttp=30080 \
 		> ./bin/argocd.manifest.yaml
-	helm upgrade --install -n argocd --create-namespace argocd argo/argo-cd \
+	helm upgrade --install -n argocd --create-namespace argocd argo/argo-cd --version $(ARGOCD_CHART_VERSION) \
 		--set configs.params."server\.insecure"=true \
 		--set server.service.type=NodePort \
 		--set server.service.nodePortHttp=30080 \
@@ -456,41 +456,51 @@ $(GO):
 K3D_VERSION ?= v5.9.0
 HELM_VERSION ?= v3.22.0
 KUBECTL_VERSION ?= v1.37.3
+# the chart of Argo CD, and its CLI of the appVersion of the chart
+ARGOCD_CHART_VERSION ?= 10.20.4
+ARGOCD_VERSION ?= v3.6.4
 ARCH := $(shell uname -m | sed -e 's/x86_64/amd64/' -e 's/aarch64/arm64/')
 # retry when GitHub or the other servers refuse a download for a moment
 CURL := curl -fsSL --retry 5 --retry-delay 3 --retry-all-errors
 
+.PHONY: k3d helm kubectl argocd
 k3d: bin bin/k3d-$(K3D_VERSION) ## k3d
+	@ln -sfn k3d-$(K3D_VERSION) bin/k3d
 bin/k3d-$(K3D_VERSION):
 	@echo ====== $@ ======
 	$(CURL) -o $@.download https://github.com/k3d-io/k3d/releases/download/$(K3D_VERSION)/k3d-linux-$(ARCH)
 	echo "$$($(CURL) https://github.com/k3d-io/k3d/releases/download/$(K3D_VERSION)/checksums.txt | \
 		awk '$$2 == "_dist/k3d-linux-$(ARCH)" {print $$1}')  $@.download" | sha256sum -c -
-	chmod +x $@.download && mv $@.download $@ && ln -sfn $(notdir $@) bin/k3d
+	chmod +x $@.download && mv $@.download $@
 
 
 # the archive is kept as bin/helm-<version>.tar.gz
 helm: bin bin/helm-$(HELM_VERSION) ## helm
+	@ln -sfn helm-$(HELM_VERSION) bin/helm
 bin/helm-$(HELM_VERSION):
 	@echo ====== $@ ======
 	$(CURL) -o $@.tar.gz https://get.helm.sh/helm-$(HELM_VERSION)-linux-$(ARCH).tar.gz
 	echo "$$($(CURL) https://get.helm.sh/helm-$(HELM_VERSION)-linux-$(ARCH).tar.gz.sha256sum | cut -d ' ' -f 1)  $@.tar.gz" | sha256sum -c -
 	tar -xzf $@.tar.gz -O linux-$(ARCH)/helm > $@.download
-	chmod +x $@.download && mv $@.download $@ && ln -sfn $(notdir $@) bin/helm
+	chmod +x $@.download && mv $@.download $@
 
 
 kubectl: bin bin/kubectl-$(KUBECTL_VERSION) ## kubectl
+	@ln -sfn kubectl-$(KUBECTL_VERSION) bin/kubectl
 bin/kubectl-$(KUBECTL_VERSION):
 	@echo ====== $@ ======
 	$(CURL) -o $@.download https://dl.k8s.io/release/$(KUBECTL_VERSION)/bin/linux/$(ARCH)/kubectl
 	echo "$$($(CURL) https://dl.k8s.io/release/$(KUBECTL_VERSION)/bin/linux/$(ARCH)/kubectl.sha256)  $@.download" | sha256sum -c -
-	chmod +x $@.download && mv $@.download $@ && ln -sfn $(notdir $@) bin/kubectl
+	chmod +x $@.download && mv $@.download $@
 
-argocd: bin bin/argocd ## argocd
-bin/argocd:
-	curl -sSL -o argocd-linux-amd64 https://github.com/argoproj/argo-cd/releases/latest/download/argocd-linux-amd64
-	sudo install -m 555 argocd-linux-amd64 bin/argocd
-	rm -f argocd-linux-amd64
+argocd: bin bin/argocd-$(ARGOCD_VERSION) ## argocd
+	@ln -sfn argocd-$(ARGOCD_VERSION) bin/argocd
+bin/argocd-$(ARGOCD_VERSION):
+	@echo ====== $@ ======
+	$(CURL) -o $@.download https://github.com/argoproj/argo-cd/releases/download/$(ARGOCD_VERSION)/argocd-linux-$(ARCH)
+	echo "$$($(CURL) https://github.com/argoproj/argo-cd/releases/download/$(ARGOCD_VERSION)/cli_checksums.txt | \
+		awk '$$2 == "argocd-linux-$(ARCH)" {print $$1}')  $@.download" | sha256sum -c -
+	chmod +x $@.download && mv $@.download $@
 
 ##---------------------------------------------------------------------
 ##@ Utility
