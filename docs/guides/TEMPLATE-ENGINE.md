@@ -32,7 +32,7 @@ You can download useful Helm charts from public repositories, configure your env
 
 It is expressed as a diagram as follows.
 
-![template-flow](assets/template-flow.drawio.svg)
+![template-flow](../assets/template-flow.drawio.svg)
 
 ## Template
 

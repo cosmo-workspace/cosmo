@@ -65,15 +65,18 @@ helm repo add cosmo https://cosmo-workspace.github.io/charts
 
 Install cosmo
 
+The version 1.0.0 of the chart is released as release candidates (e.g. `1.0.0-rc8`) for now, so add `--devel`
+(or `--version <version>`). Without it, Helm installs the old version 0.11.0.
+
 ```sh
 WORKSPACE_DOMAIN=YOUR_DOMAIN.com
 
 # When you configured TLS cert '*.YOURDOMAIN.com' for traefik
-helm upgrade --install -n cosmo-system --create-namespace cosmo-controller-manager cosmo/cosmo-controller-manager \
+helm upgrade --install -n cosmo-system --create-namespace cosmo cosmo/cosmo --devel \
   --set domain=$WORKSPACE_DOMAIN
 
 # When you did't configured TLS cert '*.YOURDOMAIN.com' for traefik
-helm upgrade --install -n cosmo-system --create-namespace cosmo-controller-manager cosmo/cosmo-controller-manager \
+helm upgrade --install -n cosmo-system --create-namespace cosmo cosmo/cosmo --devel \
   --set domain=$WORKSPACE_DOMAIN \
   --set urlbase.protocol=http
 ```

@@ -1,54 +1,46 @@
-# local test env for COSMO development
+# Local environment for COSMO development
 
-## Include in a single container
+A k3d cluster with COSMO, cert-manager, Argo CD and OpenLDAP, for developing COSMO.
+See the [development guide](../../docs/development/README.md) for the other ways to build and test COSMO,
+and [`e2e/`](../../e2e/README.md) for the E2E tests, which use a cluster of their own.
 
+The Makefile downloads k3d, kubectl and helm into `bin/`, installs the argocd CLI there with sudo, and uses
+`bin/kubeconfig` for the cluster. `make run-local` needs tmux.
+
+## URLs
+
+The environment is made to run in a workspace of COSMO (code-server). The dashboard and the workspaces
+in the cluster are served on the hosts under the domain of the workspace, taken from `$VSCODE_PROXY_URI`
+(e.g. the dashboard on `https://dash-k3d-<name>.<domain>`). Elsewhere, set `DOMAIN` and `PARENT_URLBASE`.
+Either way, `https://*.<domain>` must reach the port 15000 (HTTP) of the cluster with the Host header kept, and you
+must set it up yourself. In a workspace, add a route to the port 15000 of the Pod of code-server (COSMO does not make
+it: the routes of a workspace match only the hosts of its network rules; the DNS of `*.<domain>` is usually there
+already). Elsewhere, resolve `*.<domain>` to the machine and serve it with a proxy. `make show-url` shows the URLs.
+
+## COSMO in the cluster
 
 ![overview](assets/test-env-1.dio.svg)
 
-
-#### creat 
-```
-$ cd hack/local-run-test
-$ make create-all
-
-$ make console
-$ kubectl get po -A
+```sh
+cd hack/local-run-test
+make create-all   # create the cluster, build the images, and install COSMO with templates, users and workspaces
+make console      # use the kubeconfig of the cluster in a new shell
+kubectl get po -A
+make delete-all   # delete the cluster
 ```
 
-#### delete
-```
-$ make delete-all
-```
+## COSMO outside the cluster
 
-#### See help for more information
-```
-$ make help
-```
-
-## Run the COSMO modules outside of K8S
-
-For repeating programming and testing.
-
+For repeating changes and tests: the controller-manager, the dashboard and the UI run from the source on the
+machine, and the cluster sends the webhooks and the requests to the dashboard to them.
 
 ![overview](assets/test-env-2.dio.svg)
 
-
-#### creat 
-```
-$ cd hack/local-run-test
-$ make create-all
-$ make run-local
-
-$ make console
-$ kubectl get po -A
+```sh
+cd hack/local-run-test
+make create-all
+make run-local    # run the components in a tmux session
+make delete-all
 ```
 
-#### delete
-```
-$ make delete-all
-```
-
-#### See help for more information
-```
-$ make help
-```
+`make help` lists all the targets.

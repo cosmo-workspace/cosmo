@@ -1,69 +1,36 @@
-# cosmo-dashboard UI 
+# cosmo-dashboard UI
 
-## How to create this project
+The web UI of the dashboard of COSMO, built with React, MUI and Vite. It calls the API of the dashboard server
+([Connect](https://connectrpc.com/), defined in [`proto/`](../../proto)). The dashboard image serves the built UI.
+See the [development guide](../../docs/development/README.md) for the whole project.
 
-```
-git clone https://github.com/cosmo-workspace/cosmo
-cd cosmo
+## Source
 
-WEBUI=$(pwd)/web/dashboard-ui
+| Path | Contents |
+|---|---|
+| `src/views/` | The pages and the components (atoms, organisms, templates, pages) |
+| `src/services/` | The clients of the API |
+| `src/components/` | Shared providers and components |
+| `src/proto/gen/` | The API code generated from `proto/` (`make proto-generate` in the root). Do not edit it. |
+| `src/__tests__/` | The tests |
 
-npm create vite@latest -- dashboard-ui --template react-ts
+## Commands
 
-cd $WEBUI
+Run them in this directory.
 
-yarn add \
-  @mui/material @mui/icons-material \
-  @emotion/react @emotion/styled \
-  react-router-dom \
-  notistack \
-  react-error-boundary \
-  react-hook-form \
-  copy-to-clipboard \
-  web-vitals \
-  @types/node \
-  @bufbuild/connect-web @bufbuild/protobuf
-
-yarn add  -D \
-  @testing-library/react \
-  @testing-library/user-event \
-  @testing-library/jest-dom \
-  @emotion/jest \
-  vitest \
-  @vitest/coverage-c8 \
-  happy-dom \
-  eslint-plugin-jest-dom \
-  eslint-plugin-testing-library
-
-
-  "dependencies": {
-    "react": "^18.2.0",
-    "react-dom": "^18.2.0"
-  },
-  "devDependencies": {
-    "@types/react": "^18.0.22",
-    "@types/react-dom": "^18.0.7",
-    "@vitejs/plugin-react": "^2.2.0",
-    "typescript": "^4.6.4",
-    "vite": "^3.2.0"
-  }
-
-mkdir -p \
-  $WEBUI/src/views/atoms \
-  $WEBUI/src/views/molecules \
-  $WEBUI/src/views/organisms \
-  $WEBUI/src/views/templates \
-  $WEBUI/src/views/pages \
-  $WEBUI/src/hooks \
-  $WEBUI/src/components \
-  $WEBUI/src/rest
-
-
+```sh
+bun install --frozen-lockfile    # install the dependencies
+bun run start                    # the dev server on http://localhost:3000
+bun run test --run               # the tests (Vitest); `bun run test` watches the files
+bun run build                    # type check and build into dist/
 ```
 
-## How to start
+Bun installs the packages, and `bun run` runs the tools with Node.js. Use `bun run test`, not `bun test`, which is
+the test runner of Bun.
 
-```
-$ cd web/dashboard-ui
-$ yarn install && yarn start
-```
+The dev server sends the API requests (`/dashboard.v1alpha1`) to a dashboard server on `http://localhost:8443`,
+e.g. one started by `make run-dashboard COOKIE_DOMAIN=<domain>` in the root, or by `make run-local` in
+[`hack/local-run-test`](../../hack/local-run-test/README.md).
+
+The tests replace the API with mocks, so they need no server. Many of them compare with snapshots in
+`__snapshots__/`; `make clear-snapshots-ui` in the root removes them to write them again.

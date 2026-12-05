@@ -50,7 +50,7 @@ For example, limitting resource quota, granting ClusterRole, binding external ID
 
 UserAddon can be defined as `Template` or `ClusterTemplate` if including cluster-scoped resources.
 
-See [TEMPLATE-ENGINE.md](https://github.com/cosmo-workspace/cosmo/blob/main/docs/TEMPLATE-ENGINE.md) for deepdive into `Template` and `ClusterTemplate`.
+See [TEMPLATE-ENGINE.md](TEMPLATE-ENGINE.md) for deepdive into `Template` and `ClusterTemplate`.
 
 <details>
 <summary>resource-limitter.yaml</summary>

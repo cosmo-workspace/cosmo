@@ -13,6 +13,4 @@ helm repo add cosmo https://cosmo-workspace.github.io/charts
 
 ## Links
 
-- [cosmo-controller-manager](https://github.com/cosmo-workspace/cosmo/tree/main/charts/cosmo-controller-manager)
-
-- [cosmo-dashboard](https://github.com/cosmo-workspace/cosmo/tree/main/charts/cosmo-dashboard)
+- [cosmo](https://github.com/cosmo-workspace/cosmo/tree/main/charts/cosmo): the chart of COSMO (the controller-manager, the dashboard and Traefik with the authentication plugin)
