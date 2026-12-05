@@ -4,6 +4,8 @@
 helm chart for [COSMO](https://github.com/cosmo-workspace/cosmo)
 
 For general installation instructions, see [GETTING-STARTED.md](https://github.com/cosmo-workspace/cosmo/blob/main/docs/GETTING-STARTED.md).
+To upgrade, see [upgrade.md](https://github.com/cosmo-workspace/cosmo/blob/main/docs/admin/upgrade.md): `helm upgrade`
+does not update the CRDs, and `--reuse-values` fails from 1.0.0-rc8.
 
 ## Install options
 

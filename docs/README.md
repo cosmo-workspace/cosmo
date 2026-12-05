@@ -10,6 +10,7 @@ See the [README](../README.md) for what COSMO is.
 
 - [GETTING-STARTED.md](GETTING-STARTED.md): requirements and installation.
 - [The Helm chart](../charts/cosmo/README.md) and its [values](../charts/cosmo/values.yaml).
+- [admin/upgrade.md](admin/upgrade.md): upgrade COSMO, and the steps from 1.0.0-rc8.
 
 ## Guides for template authors
 
