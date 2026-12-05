@@ -205,5 +205,5 @@ Template with the following annotations have special behavior.
 | Annotatio keys | Avairable values(default) | Description | cosmoctl option |
 |:--|:--|:--|:--|
 | `cosmo-workspace.github.io/disable-nameprefix` | `["true", "false"]`("false") | The names of the resources do not get the name of the instance as a prefix | `template generate useraddon` without `--user-prefix` |
-| `cosmo-workspace.github.io/userroles` | comma-separated UserRoles(None) | User who use this Template must have all of the UserRoles specified in this annotation | `--userroles` |
+| `cosmo-workspace.github.io/userroles` | comma-separated UserRoles(None) | User who use this Template must have one of the UserRoles specified in this annotation. Each of them is a glob pattern, e.g. `team-a-*`, and spaces around them are ignored. A User with the role `cosmo-admin` is not limited by this annotation | `--userroles` |
 | `cosmo-workspace.github.io/required-useraddons` | comma-separated UserAddon names(None)  | User who use this Template must be attached all of the UserAddons specified in this annotation | `--required-useraddons` |

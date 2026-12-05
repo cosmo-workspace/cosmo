@@ -40,7 +40,7 @@ Authentication type. Currently supports:
 
 Role is a role for User. Role itself is just like a label.
 
-If `Template` or `ClusterTemplate` has an annotation `cosmo-workspace.github.io/userroles`, the Template is only shown on the Users who has the Role.
+If `Template` or `ClusterTemplate` has an annotation `cosmo-workspace.github.io/userroles`, only the Users who have one of the Roles in it can use the Template, and the dashboard shows it only to them. Each of the Roles in it is a glob pattern, e.g. `team-a-*`. A User with the role `cosmo-admin` is not limited by this annotation.
 
 ## UserAddon
 
@@ -207,11 +207,11 @@ UserAddons with the following annotations have special behavior.
 |:--|:--|:--|:--|
 | `useraddon.cosmo-workspace.github.io/default` | `["true", "false"]`("false") | UserAddon with this annotation is applied to all Users automatically | `--default` |
 | `cosmo-workspace.github.io/disable-nameprefix` | `["true", "false"]`("false") | The names of the resources do not get the name of the instance as a prefix | set without `--user-prefix` |
-| `cosmo-workspace.github.io/userroles` | comma-separated UserRoles(None) | User who use this Template must have all of the UserRoles specified in this annotation | `--userroles` |
+| `cosmo-workspace.github.io/userroles` | comma-separated UserRoles(None) | User who use this Template must have one of the UserRoles specified in this annotation. Each of them is a glob pattern, e.g. `team-a-*`, and spaces around them are ignored. A User with the role `cosmo-admin` is not limited by this annotation. A default UserAddon is applied to all Users, whatever their UserRoles | `--userroles` |
 | `cosmo-workspace.github.io/required-useraddons` | comma-separated UserAddon names(None)  | User who use this Template must be attached all of the UserAddons specified in this annotation | `--required-useraddons` |
 
 
-### More infomation
+### More information
 
 When you create `Workspace`, you can also see the Kubernetes resource `Instance` is created.
 
