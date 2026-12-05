@@ -761,7 +761,6 @@ webhooks:
   - v1
   - v1alpha1
   clientConfig:
-    caBundle: Cg==
     service:
       name: cosmo-webhook-service
       namespace: cosmo-system
@@ -783,7 +782,6 @@ webhooks:
   - v1
   - v1alpha1
   clientConfig:
-    caBundle: Cg==
     service:
       name: cosmo-webhook-service
       namespace: cosmo-system
@@ -805,7 +803,6 @@ webhooks:
   - v1
   - v1alpha1
   clientConfig:
-    caBundle: Cg==
     service:
       name: cosmo-webhook-service
       namespace: cosmo-system
@@ -827,7 +824,6 @@ webhooks:
   - v1
   - v1alpha1
   clientConfig:
-    caBundle: Cg==
     service:
       name: cosmo-webhook-service
       namespace: cosmo-system
@@ -894,7 +890,6 @@ webhooks:
   - v1
   - v1alpha1
   clientConfig:
-    caBundle: Cg==
     service:
       name: cosmo-webhook-service
       namespace: cosmo-system
@@ -916,7 +911,6 @@ webhooks:
   - v1
   - v1alpha1
   clientConfig:
-    caBundle: Cg==
     service:
       name: cosmo-webhook-service
       namespace: cosmo-system
@@ -938,7 +932,6 @@ webhooks:
   - v1
   - v1alpha1
   clientConfig:
-    caBundle: Cg==
     service:
       name: cosmo-webhook-service
       namespace: cosmo-system
@@ -960,7 +953,6 @@ webhooks:
   - v1
   - v1alpha1
   clientConfig:
-    caBundle: Cg==
     service:
       name: cosmo-webhook-service
       namespace: cosmo-system
@@ -982,7 +974,6 @@ webhooks:
   - v1
   - v1alpha1
   clientConfig:
-    caBundle: Cg==
     service:
       name: cosmo-webhook-service
       namespace: cosmo-system
@@ -1004,7 +995,6 @@ webhooks:
   - v1
   - v1alpha1
   clientConfig:
-    caBundle: Cg==
     service:
       name: cosmo-webhook-service
       namespace: cosmo-system
