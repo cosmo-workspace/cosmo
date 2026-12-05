@@ -136,7 +136,7 @@ func (o *UpdateDisplayNameOption) UpdateUserDisplayNameWithKubeClient(ctx contex
 	c := o.KosmoClient
 
 	opts := kosmo.UpdateUserOpts{
-		DisplayName: ptr.To(o.UserName),
+		DisplayName: ptr.To(o.DisplayName),
 	}
 
 	o.Logr.DebugAll().Info("UpdateUser", "opts", opts)
