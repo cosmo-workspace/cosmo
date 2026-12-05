@@ -8,10 +8,10 @@ COSMO UserAddon can create them by users.
 
 ```sh
 # create COSMO Template
-kubectl create -f efs-shared-filesystem.yaml.yaml
+kubectl create -f efs-shared-filesystem.yaml
 
 # create COSMO User with "efs-shared-filesystem" UserAddon
 EFS_FILESYSTEM_ID=yours
 
-cosmoctl user create sample-user --addon efs-shared-filesystem,EFS_FILESYSTEM_ID:$EFS_FILESYSTEM_ID
+cosmoctl user create sample-user --addon efs-shared-filesystem:EFS_FILESYSTEM_ID=$EFS_FILESYSTEM_ID
 ```

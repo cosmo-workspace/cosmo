@@ -93,6 +93,12 @@ var _ = Describe("cosmoctl user with the Kubernetes API", func() {
 		Expect(exists(c, client.ObjectKey{Name: testUser}, &cosmov1alpha1.User{})).Should(BeTrue())
 	})
 
+	It("does not create a user with an addon not in the format", func() {
+		_, err := runKube(c, "", "user", "create", "bob", "--auth-type", "ldap", "--addon", "addon1,KEY=val", "--force")
+		Expect(err).Should(MatchError(ContainSubstring("invalid addon format: addon1,KEY=val")))
+		Expect(exists(c, client.ObjectKey{Name: "bob"}, &cosmov1alpha1.User{})).Should(BeFalse())
+	})
+
 	It("does not create a user when the confirmation is denied", func() {
 		out, err := runKube(c, "n\n", "user", "create", "bob", "--auth-type", "ldap")
 		Expect(err).ShouldNot(HaveOccurred())

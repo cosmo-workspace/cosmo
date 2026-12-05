@@ -10,6 +10,7 @@ import (
 
 	"google.golang.org/protobuf/types/known/timestamppb"
 	eventsv1 "k8s.io/api/events/v1"
+	"k8s.io/apimachinery/pkg/util/validation"
 	"k8s.io/utils/ptr"
 
 	cosmov1alpha1 "github.com/cosmo-workspace/cosmo/api/v1alpha1"
@@ -134,34 +135,31 @@ func C2D_UserAddons(addons []cosmov1alpha1.UserAddon) []*dashv1alpha1.UserAddon 
 func S2D_UserAddons(addons []string) ([]*dashv1alpha1.UserAddon, error) {
 	// format
 	//   TEMPLATE_NAME
-	//   TEMPLATE_NAME,KEY1=XXX,KEY2="YYY ZZZ"
-	r1 := regexp.MustCompile(`\w(:\w+=\w+(,\w+=\w+)*)?`)
-	r2 := regexp.MustCompile(`^([^= ,]+)=([^,]*)$`)
+	//   TEMPLATE_NAME:KEY1=VAL1,KEY2=VAL2
+	// A value can have any characters but ",".
+	const format = "the format is TEMPLATE_NAME or TEMPLATE_NAME:KEY=VAL,KEY=VAL"
+	rVar := regexp.MustCompile(`^([^=,:\s]+)=([^,]*)$`)
 
 	userAddons := make([]*dashv1alpha1.UserAddon, 0, len(addons))
 
 	for _, addonParm := range addons {
-		if !r1.MatchString(addonParm) {
-			return nil, fmt.Errorf("invalid addon format: %s", addonParm)
-		}
-
-		addonAndVars := strings.Split(addonParm, ":")
-		if addonAndVars[0] == "" {
-			return nil, fmt.Errorf("invalid addon format: %s", addonParm)
+		name, vars, hasVars := strings.Cut(addonParm, ":")
+		if len(validation.IsDNS1123Subdomain(name)) > 0 {
+			return nil, fmt.Errorf("invalid addon format: %s: %s, where TEMPLATE_NAME is the name of a template", addonParm, format)
 		}
 
 		userAddon := &dashv1alpha1.UserAddon{
-			Template: addonAndVars[0],
+			Template: name,
 		}
 
-		if len(addonAndVars) > 1 {
-			addonSplits := strings.Split(addonAndVars[1], ",")
+		if hasVars {
+			addonSplits := strings.Split(vars, ",")
 			userAddon.Vars = make(map[string]string, len(addonSplits))
 
 			for _, k_v := range addonSplits {
-				kv := r2.FindStringSubmatch(k_v)
+				kv := rVar.FindStringSubmatch(k_v)
 				if len(kv) != 3 {
-					return nil, fmt.Errorf("invalid addon vars format: %s", k_v)
+					return nil, fmt.Errorf("invalid addon vars format: %s: %s", addonParm, format)
 				}
 				_, ok := userAddon.Vars[kv[1]]
 				if ok {
