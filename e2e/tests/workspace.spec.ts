@@ -4,7 +4,9 @@ import { expect, test } from "../fixtures";
 import { check } from "../lib/check";
 import {
   Workspace,
+  getUser,
   stopWorkspace,
+  upsertNetworkRule,
   userNamespace,
   workspacePhase,
   waitRunning,
@@ -188,23 +190,59 @@ test("WS-09 protect a workspace with the delete policy", async ({ page, userA, w
   });
 });
 
-test("WS-10 workspace stopped outside of the dashboard", async ({ page, userA, workspaces }) => {
-  const ws = await workspaces.create(userA, "ws10");
+/** make the page see its tab hidden or visible, as when the user switches the tabs of the browser */
+async function setTabVisibility(page: Page, state: "hidden" | "visible") {
+  await page.evaluate((s) => {
+    Object.defineProperty(document, "visibilityState", { configurable: true, get: () => s });
+    Object.defineProperty(document, "hidden", { configurable: true, get: () => s === "hidden" });
+    document.dispatchEvent(new Event("visibilitychange"));
+  }, state);
+}
+
+/** the workspaces shared with the user, in the status of the User */
+const sharedWorkspaces = (userName: string): { name: string; namespace: string }[] =>
+  getUser(userName)?.status?.sharedWorkspaces ?? [];
+
+// the dashboard refreshes the list every 30 seconds while the tab is visible
+const refreshInterval = 30 * 1000;
+
+test("WS-10 workspaces stopped outside of the dashboard", async ({ page, userA, userB, workspaces }) => {
+  const own = await workspaces.create(userB, "ws10b");
+  const shared = await workspaces.create(userA, "ws10a");
+  upsertNetworkRule(shared, 8080, { hostPrefix: "main", shareWith: [userB.name] });
+  // the dashboard lists the shared workspaces from the status of the user, which the controller-manager updates
+  await expect
+    .poll(() => sharedWorkspaces(userB.name), { timeout: 60 * 1000 })
+    .toContainEqual(expect.objectContaining({ name: shared.name, namespace: userNamespace(shared.owner) }));
+  // the clock of the page runs as usual, and the steps move it forward instead of waiting for the refresh
+  await page.clock.install();
 
   await test.step("1", async () => {
-    await signIn(page, userA);
-    await check.ui(() => expectStatus(page, ws.name, "Running"));
+    await signIn(page, userB);
+    await check.ui(async () => {
+      await expect(workspaceCard(page, shared.name).getByText(`shared by ${userA.name}`)).toBeVisible();
+      await expectStatus(page, shared.name, "Running");
+      await expectStatus(page, own.name, "Running");
+    });
   });
   await test.step("2", async () => {
-    stopWorkspace(ws);
-    await waitStopped(ws);
-    // current behavior: the card is not updated until the list is refreshed
-    await page.waitForTimeout(15 * 1000);
-    await check.ui(() => expect(workspaceCard(page, ws.name).getByText("Running", { exact: true })).toBeVisible());
+    stopWorkspace(shared);
+    await waitStopped(shared);
+    await page.clock.fastForward(refreshInterval);
+    await check.ui(() => expect(workspaceCard(page, shared.name).getByText("Stopped", { exact: true })).toBeVisible());
   });
   await test.step("3", async () => {
-    await page.getByRole("button", { name: "Refresh" }).click();
-    await check.ui(() => expectStatus(page, ws.name, "Stopped"));
+    await setTabVisibility(page, "hidden");
+    stopWorkspace(own);
+    await waitStopped(own);
+    await page.clock.fastForward(refreshInterval + 5 * 1000);
+    // a refresh, if any, would take less than this
+    await page.waitForTimeout(3 * 1000);
+    await check.ui(() => expect(workspaceCard(page, own.name).getByText("Running", { exact: true })).toBeVisible());
+  });
+  await test.step("4", async () => {
+    await setTabVisibility(page, "visible");
+    await check.ui(() => expect(workspaceCard(page, own.name).getByText("Stopped", { exact: true })).toBeVisible());
   });
 });
 

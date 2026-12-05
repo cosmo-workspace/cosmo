@@ -7,7 +7,7 @@ import {
   UnknownField,
 } from "@bufbuild/protobuf";
 import { useSnackbar } from "notistack";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ModuleContext } from "../../components/ContextProvider";
 import { useHandleError, useLogin } from "../../components/LoginProvider";
 import { useProgress } from "../../components/ProgressProvider";
@@ -123,6 +123,11 @@ export class WorkspaceWrapper implements Workspace {
 }
 
 /**
+ * the interval to refresh the list of the workspaces. Each refresh gets the workspaces and the events of the user.
+ */
+export const WORKSPACES_REFRESH_INTERVAL = 30 * 1000;
+
+/**
  * useWorkspace
  */
 const useWorkspace = () => {
@@ -181,6 +186,23 @@ const useWorkspace = () => {
       });
   }, [userName]);
 
+  // refresh the list from time to time while the page is open, and when the tab becomes visible again, to show the
+  // changes made outside of the dashboard, e.g. by cosmoctl or by the owner of a shared workspace.
+  // Not while the tab is hidden.
+  useEffect(() => {
+    const refresh = () => {
+      if (document.visibilityState === "visible") {
+        getWorkspaces(userName, { quiet: true });
+      }
+    };
+    const timer = setInterval(refresh, WORKSPACES_REFRESH_INTERVAL);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [userName]);
+
   const upsertWorkspace = (ws: Workspace, events?: Event[]) => {
     setWorkspaces((prev) => {
       const pws = prev[wskey(ws)] || new WorkspaceWrapper(ws);
@@ -194,9 +216,20 @@ const useWorkspace = () => {
   /**
    * WorkspaceList: workspace list
    */
-  const getWorkspaces = async (userName: string) => {
-    console.log("getWorkspaces", userName);
-    setMask();
+  const latestGetWorkspaces = useRef(0);
+  /**
+   * get the workspaces of the user, and the shared ones.
+   * With quiet (a refresh in the background), it shows no progress and no errors, except an expired session.
+   */
+  const getWorkspaces = async (
+    userName: string,
+    options?: { quiet?: boolean }
+  ) => {
+    console.log("getWorkspaces", userName, options);
+    const quiet = Boolean(options?.quiet);
+    // apply only the result of the latest call, e.g. not the old user's after the user is changed
+    const requestId = ++latestGetWorkspaces.current;
+    quiet || setMask();
     try {
       const getWorkspacesResult = await workspaceService.getWorkspaces({
         userName: userName,
@@ -205,6 +238,8 @@ const useWorkspace = () => {
       const getEventsResult = await userService.getEvents({
         userName: userName,
       });
+
+      if (requestId !== latestGetWorkspaces.current) return;
 
       const workspaces = getWorkspacesResult.items;
       const events = getEventsResult.items;
@@ -233,13 +268,26 @@ const useWorkspace = () => {
           },
           {}
         );
+        // keep the workspaces being polled, e.g. one created after the request was sent, so that their polling
+        // can be stopped
+        for (const key of Object.keys(prev)) {
+          if (!wsMap[key] && prev[key].isPolling()) wsMap[key] = prev[key];
+        }
         console.log(wsMap);
         return wsMap;
       });
     } catch (error) {
-      handleError(error);
+      if (!quiet) {
+        handleError(error);
+      } else if (requestId === latestGetWorkspaces.current) {
+        try {
+          handleError(error, { quiet: true });
+        } catch {
+          // handleError logs the error and throws it again
+        }
+      }
     } finally {
-      releaseMask();
+      quiet || releaseMask();
     }
   };
 

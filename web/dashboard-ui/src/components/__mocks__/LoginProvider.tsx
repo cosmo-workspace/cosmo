@@ -20,7 +20,7 @@ export const useHandleError = vi.fn(() => {
   const navigate = useNavigate();
   const { clearLoginUser } = useLogin();
 
-  const handleError = (error: any) => {
+  const handleError = (error: any, options?: { quiet?: boolean }) => {
     if (
       error instanceof ConnectError &&
       (error.code === Code.Unauthenticated ||
@@ -32,7 +32,7 @@ export const useHandleError = vi.fn(() => {
         ? "session expired"
         : errorMessage(error);
       msg && enqueueSnackbar(msg, { variant: "error" });
-    } else {
+    } else if (!options?.quiet) {
       const msg = errorMessage(error);
       msg && enqueueSnackbar(msg, { variant: "error" });
     }

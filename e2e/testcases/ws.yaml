@@ -147,21 +147,29 @@ cases:
           - ui: '"Remove workspace..." is enabled.'
 
   - id: WS-10
-    title: Workspace stopped outside of the dashboard
+    title: Workspaces stopped outside of the dashboard
     priority: P2
     status: done
-    preconditions: [workspace-a]
+    preconditions:
+      - workspace-a
+      - User B has a running workspace of the template `e2e-whoami` too, created with `cosmoctl`.
+      - The main rule of the workspace of user A is shared with user B with `cosmoctl`.
     steps:
-      - do: Sign in as user A.
+      - do: Sign in as user B.
         expect:
-          - ui: The status of the workspace is "Running".
-      - do: Stop the workspace with `cosmoctl`, wait until its phase is `Stopped`, and wait 15 seconds more.
+          - ui: The workspace of user A is shown with "shared by" user A, and both workspaces are "Running".
+      - do: Stop the workspace of user A with `cosmoctl`, and wait until its phase is `Stopped`. Wait 30 seconds, without clicking "Refresh".
         expect:
-          - ui: The card stays "Running" (current behavior; the list is not updated).
-      - do: Click "Refresh".
+          - ui: The status of the workspace of user A becomes "Stopped" (the list is refreshed every 30 seconds).
+      - do: Hide the tab of the dashboard, stop the workspace of user B with `cosmoctl`, wait until its phase is `Stopped`, and wait 35 seconds.
         expect:
-          - ui: The status of the workspace becomes "Stopped".
-    notes: The current behavior is the expected result.
+          - ui: The card of the workspace of user B stays "Running" (the list is not refreshed while the tab is hidden).
+      - do: Show the tab again.
+        expect:
+          - ui: The status of the workspace of user B becomes "Stopped" (the list is refreshed when the tab becomes visible).
+    notes: >-
+      The tests move the clock of the page forward (Playwright `page.clock`) instead of waiting, and hide the tab by
+      overriding `document.visibilityState` and sending `visibilitychange`.
 
   - id: WS-11
     title: Workspace information dialog

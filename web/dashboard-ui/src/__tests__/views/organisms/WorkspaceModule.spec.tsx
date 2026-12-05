@@ -66,6 +66,7 @@ import {
   useWorkspaceService,
 } from "../../../services/DashboardServices";
 import {
+  WORKSPACES_REFRESH_INTERVAL,
   WorkspaceContext,
   computeStatus,
   useNetworkRule,
@@ -339,6 +340,23 @@ describe("useWorkspace", () => {
       expect(wss[wskey(ws12)].events).toEqual([]);
     });
 
+    it("apply only the result of the latest call", async () => {
+      const { result } = await render();
+      let resolveOld: (v: GetWorkspacesResponse) => void = () => {};
+      wsMock.getWorkspaces
+        .mockReturnValueOnce(new Promise((resolve) => (resolveOld = resolve)))
+        .mockResolvedValueOnce(
+          create(GetWorkspacesResponseSchema, { items: [ws13] })
+        );
+      await act(async () => {
+        const old = result.current.getWorkspaces(user1.name);
+        await result.current.getWorkspaces(user1.name);
+        resolveOld(create(GetWorkspacesResponseSchema, { items: [ws11] }));
+        await old;
+      });
+      expect(Object.keys(result.current.workspaces)).toEqual(["ws13-user1"]);
+    });
+
     it("error", async () => {
       const { result } = await render();
       wsMock.getWorkspaces.mockRejectedValue(
@@ -381,6 +399,110 @@ describe("useWorkspace", () => {
       setupMocks(user2);
       await render(`/?user=${user2.name}`);
       expect(userMock.getUsers).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("refresh in the background", () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+    });
+
+    const setVisibility = (state: DocumentVisibilityState) =>
+      vi.spyOn(document, "visibilityState", "get").mockReturnValue(state);
+
+    it("refresh the list periodically without the mask", async () => {
+      const { result } = await render(`/?user=${user1.name}`);
+      expect(wsMock.getWorkspaces).toHaveBeenCalledTimes(1);
+      expect(progressMock.setMask).toHaveBeenCalledTimes(1);
+
+      wsMock.getWorkspaces.mockResolvedValue(
+        create(GetWorkspacesResponseSchema, { items: [ws11, ws14] })
+      );
+      await advance(WORKSPACES_REFRESH_INTERVAL - 1);
+      expect(wsMock.getWorkspaces).toHaveBeenCalledTimes(1);
+      await advance(1);
+      expect(wsMock.getWorkspaces).toHaveBeenCalledTimes(2);
+      expect(wsMock.getWorkspaces).toHaveBeenLastCalledWith({
+        userName: user1.name,
+        includeShared: true,
+      });
+      expect(Object.keys(result.current.workspaces).sort()).toEqual([
+        "ws11-user1",
+        "ws14-user1",
+      ]);
+      expect(progressMock.setMask).toHaveBeenCalledTimes(1);
+      expect(progressMock.releaseMask).toHaveBeenCalledTimes(1);
+    });
+
+    it("do not refresh while the tab is hidden, and refresh when it becomes visible", async () => {
+      await render(`/?user=${user1.name}`);
+      const visibility = setVisibility("hidden");
+      await act(async () => {
+        document.dispatchEvent(new window.Event("visibilitychange"));
+      });
+      await advance(WORKSPACES_REFRESH_INTERVAL * 3);
+      expect(wsMock.getWorkspaces).toHaveBeenCalledTimes(1);
+
+      visibility.mockReturnValue("visible");
+      await act(async () => {
+        document.dispatchEvent(new window.Event("visibilitychange"));
+      });
+      expect(wsMock.getWorkspaces).toHaveBeenCalledTimes(2);
+    });
+
+    it("stop refreshing when the page is closed", async () => {
+      const { unmount } = await render(`/?user=${user1.name}`);
+      unmount();
+      await advance(WORKSPACES_REFRESH_INTERVAL * 3);
+      await act(async () => {
+        document.dispatchEvent(new window.Event("visibilitychange"));
+      });
+      expect(wsMock.getWorkspaces).toHaveBeenCalledTimes(1);
+    });
+
+    it("keep a workspace being polled that is not in the list yet", async () => {
+      const { result } = await render(`/?user=${user1.name}`);
+      wsMock.getWorkspace.mockResolvedValue(
+        create(GetWorkspaceResponseSchema, {
+          workspace: newWorkspace("ws14", user1, tmpl1, 1, "Creating"),
+        })
+      );
+      await act(async () => {
+        await result.current.pollingWorkspace(ws14);
+      });
+      expect(result.current.checkIsPolling()).toBe(true);
+
+      await advance(WORKSPACES_REFRESH_INTERVAL);
+      expect(wsMock.getWorkspaces).toHaveBeenCalledTimes(2);
+      expect(Object.keys(result.current.workspaces).sort()).toEqual([
+        "ws11-user1",
+        "ws12-user1",
+        "ws13-user1",
+        "ws14-user1",
+      ]);
+      expect(result.current.checkIsPolling()).toBe(true);
+      act(() => result.current.stopAllPolling());
+      expect(result.current.checkIsPolling()).toBe(false);
+    });
+
+    it("show no errors, except an expired session", async () => {
+      await render(`/?user=${user1.name}`);
+      wsMock.getWorkspaces.mockRejectedValue(
+        new ConnectError("[mock] getWorkspaces error", Code.Unavailable)
+      );
+      await advance(WORKSPACES_REFRESH_INTERVAL);
+      expect(wsMock.getWorkspaces).toHaveBeenCalledTimes(2);
+      expect(snackbarMock.enqueueSnackbar).not.toHaveBeenCalled();
+
+      wsMock.getWorkspaces.mockRejectedValue(
+        new ConnectError("[mock] session error", Code.Unauthenticated)
+      );
+      await advance(WORKSPACES_REFRESH_INTERVAL);
+      expect(snackbarMock.enqueueSnackbar).toHaveBeenCalledWith(
+        "[mock] session error",
+        { variant: "error" }
+      );
+      expect(useLoginMock.mock.results[0].value.clearLoginUser).toHaveBeenCalled();
     });
   });
 
