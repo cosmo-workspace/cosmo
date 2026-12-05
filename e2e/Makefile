@@ -26,6 +26,9 @@ TOOLS_BIN := $(TOOLS_DIR)/bin
 BIN := $(CURDIR)/bin
 export PATH := $(BIN):$(TOOLS_BIN):$(PATH)
 export KUBECONFIG := $(BIN)/kubeconfig
+# The timeout of `helm --wait`, the default of helm. When it ends, helm fails with "context deadline exceeded",
+# and `make dump` shows the pods which were not ready.
+HELM_TIMEOUT ?= 5m
 unexport KUBERNETES_SERVICE_PORT
 unexport KUBERNETES_SERVICE_HOST
 unexport KUBERNETES_PORT
@@ -103,7 +106,7 @@ LDAP_BIND_MODE := \
 help: ## Display this help.
 	@awk 'BEGIN {FS = ":.*##"} /^[a-zA-Z_0-9-]+:.*?##/ { printf "  \033[36m%-12s\033[0m %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
 
-.PHONY: up down test test-installs test-ldap-bind test-ldaps test-ldaps-port test-starttls test-session test-upgrade check cases test-ui
+.PHONY: up down test test-installs test-ldap-bind test-ldaps test-ldaps-port test-starttls test-session test-upgrade check cases dump test-ui
 up: cluster ldap images install template ## Create the cluster and install COSMO built from the local source.
 
 down: tools ## Delete the cluster.
@@ -166,6 +169,21 @@ check: node_modules ## Check the test cases, and the tests against them.
 cases: node_modules ## Write the test cases with the last results of the tests to reports/testcases.html.
 	node hack/testcases.mjs html
 
+dump: tools ## Write the state of the cluster to reports/dump/, for a failed job of the CI. No secrets.
+	mkdir -p reports/dump
+	@# only the lists and the events: the pods of COSMO have the settings in their args, and their logs too
+	-k3d cluster list > reports/dump/k3d.txt 2>&1
+	-kubectl get nodes -o wide > reports/dump/nodes.txt 2>&1
+	-kubectl get pods,deployments,replicasets,jobs,services -A -o wide > reports/dump/resources.txt 2>&1
+	-kubectl get certificates,issuers,clusterissuers -A > reports/dump/certificates.txt 2>&1
+	-kubectl get events -A --sort-by=.lastTimestamp > reports/dump/events.txt 2>&1
+	-helm list -A -a > reports/dump/helm.txt 2>&1
+	@# the pods of the components which COSMO does not configure
+	-kubectl describe pods -n cert-manager > reports/dump/describe-cert-manager.txt 2>&1
+	-kubectl describe pods -n kube-system > reports/dump/describe-kube-system.txt 2>&1
+	-kubectl logs -n cert-manager --all-containers --prefix --tail=200 --ignore-errors \
+		-l app.kubernetes.io/instance=cert-manager > reports/dump/logs-cert-manager.txt 2>&1
+
 test-ui: ## Run the vitest tests of the UI, and keep the results for `make cases`.
 	cd $(ROOT)/web/dashboard-ui && yarn vitest --run --reporter=default --reporter=json --outputFile.json=$(CURDIR)/reports/vitest.json
 
@@ -204,7 +222,7 @@ cluster: tools $(BIN) ## Create the k3d cluster and deploy cert-manager.
 	helm upgrade --install cert-manager cert-manager \
 		--repo https://charts.jetstack.io --version $(CERT_MANAGER_VERSION) \
 		--namespace cert-manager --create-namespace \
-		--set crds.enabled=true --wait
+		--set crds.enabled=true --wait --timeout $(HELM_TIMEOUT)
 
 ldap: tools ## Deploy an OpenLDAP server for the tests of LDAP authentication.
 	kubectl create namespace e2e-ldap --dry-run=client -o yaml | kubectl apply -f -
@@ -251,7 +269,7 @@ install: tools ## Install COSMO with the helm chart.
 		--set dashboard.auth.ldap.enabled=true \
 		$(LDAP_SETTINGS) \
 		$(if $(SESSION_MAX_MINUTES),--set dashboard.session.maxMinutes=$(SESSION_MAX_MINUTES)) \
-		--wait
+		--wait --timeout $(HELM_TIMEOUT)
 	# Restart COSMO to use the new images (same tag), only when they are new to it: a change of the settings
 	# restarts the pods that use them by itself (the settings of the installs are all in the pod of the dashboard;
 	# a setting which Traefik reads only when it starts would need a restart of Traefik). Traefik loads the plugins
@@ -274,7 +292,7 @@ install-release: tools ## Install the release $(UPGRADE_FROM) of COSMO, for the 
 		--set controllerManager.metrics.kubeRbacProxy.image.repository=quay.io/brancz/kube-rbac-proxy \
 		--set dashboard.auth.ldap.enabled=true \
 		$(LDAP_URL) $(LDAP_SEARCH_MODE) \
-		--wait
+		--wait --timeout $(HELM_TIMEOUT)
 	./hack/wait-leader.sh
 
 template: tools ## Apply the templates for E2E tests.

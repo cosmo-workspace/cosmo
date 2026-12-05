@@ -72,7 +72,11 @@ jobs:
         if: matrix.target != 'test-upgrade'
         env:
           K3S: ${{ matrix.k3s }}
-        run: make up ${K3S:+K3S_VERSION=$K3S}
+        # keep the output in a file too, as the log of a failed job may be lost
+        run: |
+          set -o pipefail
+          mkdir -p reports/dump
+          make up ${K3S:+K3S_VERSION=$K3S} 2>&1 | tee reports/dump/make-up.log
 
       - name: Run the tests
         # -k: the tests after a failed one run. RESTORE=: test-installs does not install COSMO with the default
@@ -86,6 +90,18 @@ jobs:
           # the results on the minimum version are not in the test cases of the job cases (e2e-results-*)
           name: ${{ matrix.k3s && format('e2e-k8s-min-results-{0}', matrix.target) || format('e2e-results-{0}', matrix.target) }}
           path: e2e/reports/results/
+          if-no-files-found: ignore
+
+      - name: Write the state of the cluster
+        if: failure()
+        run: make dump
+
+      - name: Upload the state of the cluster
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.k3s && format('e2e-k8s-min-dump-{0}', matrix.target) || format('e2e-dump-{0}', matrix.target) }}
+          path: e2e/reports/dump/
           if-no-files-found: ignore
 
       - name: Upload the report of the failures
