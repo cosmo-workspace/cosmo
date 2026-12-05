@@ -12,7 +12,8 @@ CHART_VERSION   ?= $(VERSION)
 
 IMG_MANAGER ?= cosmo-controller-manager:$(MANAGER_VERSION)
 IMG_DASHBOARD ?= cosmo-dashboard:$(DASHBOARD_VERSION)
-# Produce CRDs that work back to Kubernetes 1.11 (no version conversion)
+# Options of controller-gen for the CRDs (apiextensions.k8s.io/v1). generateEmbeddedObjectMeta generates the schema
+# of the metadata (name, labels, annotations, ...) of the embedded objects, so that it is not pruned.
 CRD_OPTIONS ?= "crd:generateEmbeddedObjectMeta=true"
 
 # Setting SHELL to bash allows bash commands to be executed by recipes.
@@ -65,6 +66,12 @@ endif
 proto-generate:  ## Generate code protocol buffer api.
 	make -C proto/ all
 
+.PHONY: chart-manifests
+chart-manifests: manifests ## Copy the generated CRDs, the webhook manifests and the default UserAddon into the chart.
+ifeq ($(QUICK_BUILD),no)
+	$(MAKE) -C charts
+endif
+
 .PHONY: fmt
 fmt: go ## Run go fmt against code.
 ifeq ($(QUICK_BUILD),no)
@@ -106,7 +113,7 @@ go-test.env:
 	@echo PATH=$(PATH) >> ./.vscode/go-test.env
 
 .PHONY: test
-test: manifests generate fmt vet envtest go-test.env go-test ## Run tests.
+test: manifests generate chart-manifests fmt vet envtest go-test.env go-test ## Run tests.
 
 .PHONY: go-test
 go-test: go ingressroute.yaml

@@ -93,10 +93,5 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Setup Helm
-        run: |
-          make helm
-          echo "$PWD/bin" >> "$GITHUB_PATH"
-
       - name: Run tests
         run: make -C charts test
