@@ -300,6 +300,29 @@ spec:
 		})
 	})
 
+	Context("when creating workspace with a rule sorted before the main rule", func() {
+		It("should put the main rule first", func() {
+			ctx := context.Background()
+
+			ws := cosmov1alpha1.Workspace{
+				ObjectMeta: metav1.ObjectMeta{
+					Name:      "testws1-3",
+					Namespace: "cosmo-user-testuser-ws",
+				},
+				Spec: cosmov1alpha1.WorkspaceSpec{
+					Template: cosmov1alpha1.TemplateRef{Name: tmpl.GetName()},
+					Vars:     map[string]string{"DOMAIN": "example.com"},
+					Network: []cosmov1alpha1.NetworkRule{
+						{CustomHostPrefix: "aaa", PortNumber: 3000},
+						{CustomHostPrefix: wsConfig.ServiceMainPortName, PortNumber: 8080},
+					},
+				},
+			}
+			Expect(k8sClient.Create(ctx, &ws)).Should(Succeed())
+			Expect(ws.Spec.Network[0].CustomHostPrefix).Should(Equal(wsConfig.ServiceMainPortName))
+		})
+	})
+
 	Context("when creating workspace without replica", func() {
 		It("should pass and defaulting replica", func() {
 			ctx := context.Background()

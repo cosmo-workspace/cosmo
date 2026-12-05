@@ -102,8 +102,9 @@ func (h *WorkspaceMutationWebhookHandler) mutateWorkspace(ctx context.Context, w
 		ws.Spec.Network[i].Default()
 	}
 
-	// sort network rules
-	ws.Spec.Network = sortNetworkRule(ws.Spec.Network, ws.Status.Config)
+	// sort network rules, with the main rule first. Use the config of the Template, not Status.Config, which is empty
+	// when the Workspace is created (the controller sets it from the Template later).
+	ws.Spec.Network = sortNetworkRule(ws.Spec.Network, cfg)
 
 	return nil
 }
