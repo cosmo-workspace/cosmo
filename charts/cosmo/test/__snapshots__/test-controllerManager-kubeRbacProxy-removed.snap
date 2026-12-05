@@ -1,0 +1,10 @@
+# chartsnap: snapshot_version=v3
+---
+apiVersion: helm-chartsnap.jlandowner.dev/v1alpha1
+kind: Unknown
+metadata:
+  name: helm-output
+raw: |
+  Error: execution error at (cosmo/templates/controller-manager/manager.yaml:5:4): controllerManager.metrics.kubeRbacProxy is removed: the controller-manager serves the metrics itself with authentication on controllerManager.metrics.port, now 8443 by default. Remove controllerManager.metrics.kubeRbacProxy and controllerManager.metrics.port: 8080 from your values file, or with --reset-then-reuse-values, add --set controllerManager.metrics.kubeRbacProxy=false --set controllerManager.metrics.port=8443. Set controllerManager.metrics.secure=false to serve the metrics with HTTP and no authentication. Do not use --reuse-values: see the steps to upgrade from 1.0.0-rc8 in https://github.com/cosmo-workspace/cosmo/blob/main/docs/admin/upgrade.md
+
+  Use --debug flag to render out invalid YAML
