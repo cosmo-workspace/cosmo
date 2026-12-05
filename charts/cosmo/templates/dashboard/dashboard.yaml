@@ -99,7 +99,8 @@ spec:
         - --cookie-insecure
         {{- end }}
         - --signin-url=$(SIGNIN_URL)
-        {{- if ne .Values.dashboard.logging.level "info" }}
+        {{- /* the development mode (console format, stack traces on warnings) only for the debug levels */}}
+        {{- if or (eq (lower (toString .Values.dashboard.logging.level)) "debug") (regexMatch "^[+]?0*[1-9][0-9]*$" (toString .Values.dashboard.logging.level)) }}
         - --zap-devel=true
         {{- end }}
         {{- if .Values.dashboard.gracefulShutdownSeconds }}

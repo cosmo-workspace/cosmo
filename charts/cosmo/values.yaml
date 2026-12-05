@@ -71,6 +71,8 @@ controllerManager:
   affinity: {}
 
   logging:
+    # The log level: debug, info, error, panic, or an integer greater than 0 for more detailed logs.
+    # debug and the integers also turn on the development mode of the logger (console format, stack traces on warnings).
     level: info
     timeEncoding: iso8601
 
@@ -191,6 +193,8 @@ dashboard:
   affinity: {}
 
   logging:
+    # The log level: debug, info, error, panic, or an integer greater than 0 for more detailed logs.
+    # debug and the integers also turn on the development mode of the logger (console format, stack traces on warnings).
     level: info
     timeEncoding: iso8601
 

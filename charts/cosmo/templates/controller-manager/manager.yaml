@@ -102,7 +102,8 @@ spec:
         - --leader-elect
         - --zap-log-level={{ .Values.controllerManager.logging.level }}
         - --zap-time-encoding={{ .Values.controllerManager.logging.timeEncoding }}
-        {{- if ne .Values.controllerManager.logging.level "info" }}
+        {{- /* the development mode (console format, stack traces on warnings) only for the debug levels */}}
+        {{- if or (eq (lower (toString .Values.controllerManager.logging.level)) "debug") (regexMatch "^[+]?0*[1-9][0-9]*$" (toString .Values.controllerManager.logging.level)) }}
         - --zap-devel=true
         {{- end }}
         - --traefik-entrypoints={{ join "," .Values.controllerManager.traefikIngressRouteTemplate.entrypoints }}
