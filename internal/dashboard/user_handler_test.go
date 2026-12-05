@@ -38,7 +38,7 @@ var _ = Describe("Dashboard server [User]", func() {
 		userSession = test_CreateLoginUserSession(normalUser, "お名前", []cosmov1alpha1.UserRole{{Name: "team-developer"}}, "password")
 		adminSession = test_CreateLoginUserSession(adminUser, "アドミン", []cosmov1alpha1.UserRole{{Name: "team-admin"}}, "password")
 		privilegedSession = test_CreateLoginUserSession(privilegedUser, "特権", []cosmov1alpha1.UserRole{cosmov1alpha1.PrivilegedRole}, "password")
-		client = dashboardv1alpha1connect.NewUserServiceClient(http.DefaultClient, "http://localhost:8888")
+		client = dashboardv1alpha1connect.NewUserServiceClient(http.DefaultClient, serverURL)
 	})
 
 	AfterEach(func() {

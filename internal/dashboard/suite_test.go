@@ -2,6 +2,8 @@ package dashboard
 
 import (
 	"context"
+	"fmt"
+	"net"
 	"net/http"
 	"path/filepath"
 	"testing"
@@ -51,6 +53,9 @@ var (
 	testEnv      *envtest.Environment
 	ctx          context.Context
 	cancel       context.CancelFunc
+	// serverURL is the URL of the server, which listens on a free port, so that tests running at the same time
+	// on the machine do not conflict.
+	serverURL string
 )
 
 const DefaultURLBase = "https://{{NETRULE_GROUP}}-{{INSTANCE}}-{{USER_NAME}}.domain"
@@ -163,10 +168,14 @@ var _ = BeforeSuite(func() {
 		},
 	)
 
+	listener, err := net.Listen("tcp", "localhost:0")
+	Expect(err).NotTo(HaveOccurred())
+	serverURL = fmt.Sprintf("http://localhost:%d", listener.Addr().(*net.TCPAddr).Port)
+
 	wconfig := &webauthn.Config{
 		RPDisplayName: "COSMO Dashboard",
 		RPID:          "localhost", // a domain without the port
-		RPOrigins:     []string{"http://localhost:8888"},
+		RPOrigins:     []string{serverURL},
 		AuthenticatorSelection: protocol.AuthenticatorSelection{
 			RequireResidentKey: protocol.ResidentKeyNotRequired(),
 			UserVerification:   protocol.VerificationPreferred,
@@ -182,7 +191,6 @@ var _ = BeforeSuite(func() {
 		GracefulShutdownDur: time.Second * time.Duration(4),
 		ResponseTimeout:     time.Second * time.Duration(4),
 		StaticFileDir:       filepath.Join(".", "test"),
-		Port:                8888,
 		MaxAgeSeconds:       60,
 		TLSPrivateKeyPath:   "",
 		TLSCertPath:         "",
@@ -193,6 +201,7 @@ var _ = BeforeSuite(func() {
 		CookieSessionName:   "test-server",
 		Authorizers:         auths,
 		webauthn:            wa,
+		listener:            listener,
 	})
 	err = mgr.Add(serv)
 	Expect(err).NotTo(HaveOccurred())
@@ -214,7 +223,7 @@ var _ = AfterSuite(func() {
 
 func test_Login(userName string, password string) string {
 	var res *connect.Response[dashv1alpha1.LoginResponse]
-	client := dashboardv1alpha1connect.NewAuthServiceClient(http.DefaultClient, "http://localhost:8888")
+	client := dashboardv1alpha1connect.NewAuthServiceClient(http.DefaultClient, serverURL)
 	Eventually(func() (err error) {
 		res, err = client.Login(ctx, connect.NewRequest(&dashv1alpha1.LoginRequest{UserName: userName, Password: password}))
 		return err

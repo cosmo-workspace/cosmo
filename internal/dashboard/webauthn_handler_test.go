@@ -27,7 +27,7 @@ var _ = Describe("Dashboard server [WebAuthn]", func() {
 
 	BeforeEach(func() {
 		userSession = test_CreateLoginUserSession("normal-user", "user", nil, "password")
-		client = dashboardv1alpha1connect.NewWebAuthnServiceClient(http.DefaultClient, "http://localhost:8888")
+		client = dashboardv1alpha1connect.NewWebAuthnServiceClient(http.DefaultClient, serverURL)
 	})
 
 	AfterEach(func() {
