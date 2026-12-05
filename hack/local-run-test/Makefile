@@ -255,7 +255,6 @@ install-cosmo: #helm kubectl docker-build-manager docker-build-dashboard ## Inst
     	--set dashboard.auth.ldap.searchBaseDN="dc=cosmows\,dc=dev" \
     	--set dashboard.auth.ldap.searchFilter="(uid=\%s)" \
 		--set dashboard.logging.level=$(LOGLEVEL) \
-		-f <(sed -e 's/\S*\/cosmo-traefik-plugins:\S*/cosmo.io:5000\/traefik-plugins:latest/g' ../../charts/cosmo/values.yaml ) \
 	 	-f ./charts/traefik.values.yaml \
 		--set traefik.ingressRoute.dashboard.matchRule="Host(\`$(TRAEFIK_DASHBOARD_HOST)\`)" \
 
@@ -284,7 +283,6 @@ install-cosmo-local: helm kubectl ## Install cosmo resources.
 		--set dashboard.localRunTest.dashboardEndpoint.ip=$(shell hostname -i) \
 		--set dashboard.localRunTest.dashboardEndpoint.uiServerPort=3000 \
 		--set dashboard.localRunTest.dashboardEndpoint.serverPort=8443 \
-		-f <(sed -e 's/\S*\/cosmo-traefik-plugins:\S*/cosmo.io:5000\/traefik-plugins:latest/g' ../../charts/cosmo/values.yaml ) \
 	 	-f ./charts/traefik.values.yaml \
 		--set traefik.ingressRoute.dashboard.matchRule="Host(\`$(TRAEFIK_DASHBOARD_HOST)\`)" \
 
