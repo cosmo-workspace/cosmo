@@ -1040,7 +1040,7 @@ metadata:
 spec:
   plugin:
     cosmoauth:
-      logLevel: DEBUG
+      logLevel: "DEBUG"
       # Traefik reads the values from the secret, and loads them again when the secret changes
       cookieSessionName: "urn:k8s:secret:cosmo-auth-env:COOKIE_SESSION_NAME"
       cookieDomain: "urn:k8s:secret:cosmo-auth-env:COOKIE_DOMAIN"
@@ -1063,6 +1063,8 @@ spec:
   plugin:
     cosmoauth:
       stripUserNameHeaders: true
+      # the plugins share the logger, so give the same log level as cosmo-auth
+      logLevel: "DEBUG"
       cookieSessionName: "urn:k8s:secret:cosmo-auth-env:COOKIE_SESSION_NAME"
       cookieDomain: "urn:k8s:secret:cosmo-auth-env:COOKIE_DOMAIN"
       cookieHashKey: "urn:k8s:secret:cosmo-auth-env:COOKIE_HASHKEY"

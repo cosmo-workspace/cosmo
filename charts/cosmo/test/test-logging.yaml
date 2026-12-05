@@ -24,3 +24,7 @@ controllerManager:
 dashboard:
   logging:
     level: debug
+
+cosmoAuth:
+  logging:
+    level: debug
