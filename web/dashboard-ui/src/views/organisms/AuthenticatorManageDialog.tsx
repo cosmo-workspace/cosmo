@@ -1,6 +1,13 @@
-import { Delete, VerifiedOutlined } from "@mui/icons-material";
 import {
+  Close,
+  Delete,
+  KeyOutlined,
+  VerifiedOutlined,
+} from "@mui/icons-material";
+import {
+  Alert,
   Button,
+  Checkbox,
   Dialog,
   DialogActions,
   DialogContent,
@@ -24,10 +31,82 @@ import { Credential } from "../../proto/gen/dashboard/v1alpha1/webauthn_pb";
 import { useWebAuthnService } from "../../services/DashboardServices";
 import { EditableTypography } from "../atoms/EditableTypography";
 import { EllipsisTypography } from "../atoms/EllipsisTypography";
+import { TextFieldLabel } from "../atoms/TextFieldLabel";
 import { timestampDate } from "@bufbuild/protobuf/wkt";
 /**
  * view
  */
+
+/**
+ * The confirmation to remove a credential, in the same style as the deletions of the users and the workspaces.
+ */
+export const CredentialRemoveDialog: React.FC<{
+  credential: Credential;
+  onClose: () => void;
+  onRemove: () => Promise<void>;
+}> = ({ credential, onClose, onRemove }) => {
+  const [lock, setLock] = useState(false);
+  return (
+    <Dialog open={true} onClose={onClose} fullWidth maxWidth={"xs"}>
+      <DialogTitle>
+        Remove Credential
+        <IconButton
+          aria-label="Close"
+          sx={{
+            position: "absolute",
+            right: 8,
+            top: 8,
+            color: (theme) => theme.palette.grey[500],
+          }}
+          onClick={onClose}
+        >
+          <Close />
+        </IconButton>
+      </DialogTitle>
+      <DialogContent>
+        <TextFieldLabel
+          label="Name"
+          fullWidth
+          value={credential.displayName}
+          startAdornmentIcon={<KeyOutlined />}
+        />
+        <Typography
+          variant="caption"
+          color="text.secondary"
+          sx={{ display: "block", mt: 1, wordBreak: "break-all" }}
+        >
+          ID: {credential.id}
+        </Typography>
+      </DialogContent>
+      <DialogActions>
+        <Alert
+          severity="warning"
+          action={
+            <>
+              <Checkbox
+                color="warning"
+                slotProps={{ input: { "aria-label": "Confirm the removal" } }}
+                onChange={(e) => setLock(e.target.checked)}
+              />
+              <Button
+                variant="contained"
+                color="secondary"
+                disabled={!lock}
+                onClick={() => {
+                  onRemove().then(() => onClose());
+                }}
+              >
+                Remove
+              </Button>
+            </>
+          }
+        >
+          This action is NOT recoverable. Are you sure to remove it?
+        </Alert>
+      </DialogActions>
+    </Dialog>
+  );
+};
 
 export const AuthenticatorManageDialog: React.FC<{
   onClose: () => void;
@@ -38,6 +117,8 @@ export const AuthenticatorManageDialog: React.FC<{
   const { enqueueSnackbar } = useSnackbar();
 
   const [credentials, setCredentials] = useState<Credential[]>([]);
+  // the credential to remove, which the confirmation is shown for
+  const [removing, setRemoving] = useState<Credential>();
 
   const registerdCredId = localStorage.getItem(`credId`);
   const isRegistered = Boolean(
@@ -142,9 +223,6 @@ export const AuthenticatorManageDialog: React.FC<{
    */
   const removeCredentials = async (id: string) => {
     console.log("removeCredentials");
-    if (!confirm("Are you sure to REMOVE?\nID: " + id)) {
-      return;
-    }
     try {
       const resp = await webauthnService.deleteCredential({
         userName: user.name,
@@ -266,9 +344,7 @@ export const AuthenticatorManageDialog: React.FC<{
                       <IconButton
                         edge="end"
                         aria-label="delete"
-                        onClick={() => {
-                          removeCredentials(field.id);
-                        }}
+                        onClick={() => setRemoving(field)}
                       >
                         <Delete />
                       </IconButton>
@@ -294,6 +370,13 @@ export const AuthenticatorManageDialog: React.FC<{
           </Button>
         ) : undefined}
       </DialogActions>
+      {removing && (
+        <CredentialRemoveDialog
+          credential={removing}
+          onClose={() => setRemoving(undefined)}
+          onRemove={() => removeCredentials(removing.id)}
+        />
+      )}
     </Dialog>
   );
 };
