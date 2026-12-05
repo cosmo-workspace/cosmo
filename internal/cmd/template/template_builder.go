@@ -149,18 +149,11 @@ func (b *TemplateObjectBuilder) Build(ctx context.Context) ([]byte, error) {
 
 type TempKustomizeBuilder struct {
 	kust         types.Kustomization
-	tmpDir       string
 	resourceData []string
 }
 
 func NewTempKustomizeBuilder() *TempKustomizeBuilder {
-	tmpDir, err := os.MkdirTemp(os.TempDir(), "cosmoctl-*")
-	if err != nil {
-		panic(err)
-	}
-
 	b := TempKustomizeBuilder{
-		tmpDir:       tmpDir,
 		resourceData: []string{},
 	}
 	b.kust = types.Kustomization{
@@ -198,31 +191,44 @@ func (b *TempKustomizeBuilder) Build(ctx context.Context) ([]byte, error) {
 		return nil, err
 	}
 
+	// the directory of kustomize, removed when the build ends
+	tmpDir, err := os.MkdirTemp("", "cosmoctl-*")
+	if err != nil {
+		return nil, fmt.Errorf("failed to create a temporary directory: %w", err)
+	}
+	defer os.RemoveAll(tmpDir)
+
 	// save yaml in tmp and set resources
+	kust := b.kust
+	kust.Resources = append([]string{}, b.kust.Resources...)
 	for _, data := range b.resourceData {
-		f, err := os.CreateTemp(b.tmpDir, "cosmoctl-*")
+		f, err := os.CreateTemp(tmpDir, "cosmoctl-*")
 		if err != nil {
-			return nil, fmt.Errorf("failed to create tmp file %s: %w", b.tmpDir, err)
+			return nil, fmt.Errorf("failed to create tmp file %s: %w", tmpDir, err)
 		}
-		if _, err := f.WriteString(data); err != nil {
+		_, err = f.WriteString(data)
+		if closeErr := f.Close(); err == nil {
+			err = closeErr
+		}
+		if err != nil {
 			return nil, fmt.Errorf("failed to write file %s: %w", f.Name(), err)
 		}
-		b.kust.Resources = append(b.kust.Resources, f.Name())
+		kust.Resources = append(kust.Resources, f.Name())
 	}
 
-	kustYaml, err := yaml.Marshal(b.kust)
+	kustYaml, err := yaml.Marshal(kust)
 	if err != nil {
 		return nil, err
 	}
 	log.Debug().Info(string(kustYaml), "obj", "kustomization.yaml")
 
 	// create kustomization.yaml
-	if err := os.WriteFile(filepath.Join(b.tmpDir, "kustomization.yaml"), kustYaml, 0644); err != nil {
+	if err := os.WriteFile(filepath.Join(tmpDir, "kustomization.yaml"), kustYaml, 0644); err != nil {
 		return nil, err
 	}
 
 	// run kustomize build
-	kustomizeCmd := append(cmd, b.tmpDir)
+	kustomizeCmd := append(cmd, tmpDir)
 	log.Debug().Info("kustomize cmd", "cmd", cmd)
 
 	out, err := exec.CommandContext(ctx, kustomizeCmd[0], kustomizeCmd[1:]...).CombinedOutput()

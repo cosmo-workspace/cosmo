@@ -90,8 +90,8 @@ subjects:
 // runGenerateUserAddon runs `cosmoctl template generate useraddon` with the input as stdin and returns the output.
 func runGenerateUserAddon(t *testing.T, input string, args ...string) []byte {
 	t.Helper()
-	// The command leaves the directory of kustomize in TMPDIR.
-	t.Setenv("TMPDIR", t.TempDir())
+	tmpDir := t.TempDir()
+	t.Setenv("TMPDIR", tmpDir)
 
 	r, w, err := os.Pipe()
 	if err != nil {
@@ -115,6 +115,11 @@ func runGenerateUserAddon(t *testing.T, input string, args ...string) []byte {
 	cmd.SetArgs(append([]string{"template", "generate", "useraddon", "--name", "addon", "--no-header"}, args...))
 	if err := cmd.Execute(); err != nil {
 		t.Fatalf("cosmoctl template generate useraddon %v: %v", args, err)
+	}
+
+	// the command removes the temporary directory of kustomize
+	if left, err := os.ReadDir(tmpDir); err != nil || len(left) != 0 {
+		t.Errorf("TMPDIR has %v (err: %v), want nothing", left, err)
 	}
 	return out.Bytes()
 }
