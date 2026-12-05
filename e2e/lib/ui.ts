@@ -125,8 +125,7 @@ export async function createWorkspaceFromDialog(
   const dialog = page.getByRole("dialog");
   await dialog.getByLabel("Workspace Name").fill(wsName);
   await dialog.getByRole("combobox", { name: "Template" }).click();
-  // the accessible name of the option is the template description (tooltip)
-  await page.getByRole("option").filter({ has: page.getByText(template, { exact: true }) }).click();
+  await page.getByRole("option", { name: template, exact: true }).click();
   for (const [name, value] of Object.entries(vars)) {
     await dialog.getByLabel(name).fill(value);
   }

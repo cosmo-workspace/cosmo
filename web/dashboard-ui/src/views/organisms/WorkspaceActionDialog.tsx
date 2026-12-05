@@ -323,6 +323,7 @@ export const WorkspaceCreateDialog: React.FC<{ onClose: () => void }> = ({
                       title={t.description || "No description"}
                       placement="bottom"
                       arrow
+                      describeChild
                       enterDelay={1000}
                     >
                       <div>{t.name}</div>

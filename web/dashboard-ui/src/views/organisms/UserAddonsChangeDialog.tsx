@@ -173,6 +173,7 @@ export const UserAddonChangeDialog: React.FC<{
                         placement="bottom"
                         arrow
                         enterDelay={1000}
+                        describeChild
                       >
                         <Checkbox
                           defaultChecked={

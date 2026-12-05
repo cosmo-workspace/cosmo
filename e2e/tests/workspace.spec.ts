@@ -145,7 +145,7 @@ test("WS-08 create a workspace with a variable", async ({ page, userA, workspace
     await page.getByRole("button", { name: "Create Workspace" }).click();
     await dialog.getByLabel("Workspace Name").fill(ws.name);
     await dialog.getByRole("combobox", { name: "Template" }).click();
-    await page.getByRole("option").filter({ has: page.getByText("e2e-whoami-vars", { exact: true }) }).click();
+    await page.getByRole("option", { name: "e2e-whoami-vars", exact: true }).click();
     await check.ui(() => expect(dialog.getByLabel("E2E_NAME")).toHaveValue("e2e-default-name"));
   });
   await test.step("3", async () => {
@@ -163,8 +163,7 @@ test("WS-08 create a workspace with a variable", async ({ page, userA, workspace
 async function changeDeletePolicy(page: Page, wsName: string, policy: "Keep" | "Delete") {
   await clickWorkspaceMenu(page, wsName, "Manage Delete Policy...");
   const dialog = page.getByRole("dialog");
-  // the accessible name of the radio is the tooltip, so click the label
-  await dialog.getByText(policy, { exact: true }).click();
+  await dialog.getByRole("radio", { name: policy }).check();
   await dialog.getByRole("button", { name: "Update" }).click();
   await expect(dialog).toBeHidden();
 }
