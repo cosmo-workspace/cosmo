@@ -103,6 +103,8 @@ export function formatTimeSince(clock: Date, time: number): string {
 }
 
 export function formatTime(milisec: number): string {
+  // the clock of the browser may be behind the server, which sets the time of the events
+  milisec = Math.max(0, milisec);
   const sec = Math.floor(milisec / 1000) % 60;
   const min = Math.floor(milisec / 1000 / 60) % 60;
   const hours = Math.floor(milisec / 1000 / 60 / 60) % 24;

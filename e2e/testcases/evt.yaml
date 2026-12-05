@@ -82,3 +82,16 @@ cases:
       - do: Show the grid.
         expect:
           - ui: The LastSeen of the events are `30m0s`, `1d1h`, `2d0h`, `-`, `-` and `3h0m0s`.
+
+  - id: EVT-08
+    title: LastSeen of events after the clock of the browser
+    priority: P3
+    status: vitest
+    preconditions:
+      - >-
+        The events grid of the UI, at 2024-01-03 00:00 by the clock of the browser, which is behind the server, with 3
+        events: `event1` of 500 milliseconds later, `event2` of 90 seconds later and `event3` of 2 hours later.
+    steps:
+      - do: Show the grid.
+        expect:
+          - ui: The LastSeen of the events are all `0s`, not negative.

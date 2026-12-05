@@ -18,6 +18,7 @@ import { check, step } from "../../testcase";
 const clock = new Date(2024, 0, 3, 0, 0, 0);
 const before = (milisec: number) =>
   timestampFromDate(new Date(clock.getTime() - milisec));
+const after = (milisec: number) => before(-milisec);
 const minutes = 60 * 1000;
 const hours = 60 * minutes;
 /** the time the server sends for an event with no time (the zero time of Go) */
@@ -92,5 +93,22 @@ describe("EventsDataGrid", () => {
       events.map((e) => [e.id, formatTimeSince(clock, latestTime(e))])
     );
     expect(shown).toEqual(expected);
+  });
+
+  it("EVT-08 LastSeen of events after the clock of the browser", async () => {
+    await step("1", async () => {
+      renderGrid([
+        create(EventSchema, { id: "event1", eventTime: after(500) }),
+        create(EventSchema, { id: "event2", eventTime: after(90 * 1000) }),
+        create(EventSchema, { id: "event3", eventTime: after(2 * hours) }),
+      ]);
+      await check.ui(() =>
+        expect(lastSeen()).toEqual({
+          event1: "0s",
+          event2: "0s",
+          event3: "0s",
+        })
+      );
+    });
   });
 });
