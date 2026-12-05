@@ -357,6 +357,7 @@ run-manager-local: go
 	cd ../.. && bash hack/download-certs.sh webhook-server-cert && \
 		$(GO) run ./cmd/controller-manager/main.go \
 		--metrics-bind-address :8085 \
+		--metrics-secure=false \
 		--cert-dir . \
 		--zap-log-level=$(LOGLEVEL) \
 		--zap-devel=true \

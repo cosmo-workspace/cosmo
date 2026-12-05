@@ -85,14 +85,12 @@ controllerManager:
 
   metrics:
     enabled: true
-    port: 8080
-    kubeRbacProxy:
-      enabled: true
-      port: 8443
-      image:
-        repository: quay.io/brancz/kube-rbac-proxy
-        pullPolicy: IfNotPresent
-        tag: "v0.8.0"
+    # Serve the metrics with HTTPS (self-signed certificate) and allow only requests with a bearer token
+    # permitted to get /metrics, e.g. of a ServiceAccount bound to the ClusterRole `cosmo-metrics-reader`.
+    # Set false to serve them with HTTP and no authentication.
+    secure: true
+    # port of the controller-manager and the Service `cosmo-controller-manager-metrics-service`
+    port: 8443
 
   # Development mode for redirecting webhook request to local server
   localRunTest:

@@ -7,7 +7,8 @@ controllerManager.hostNetwork
 controllerManager.localRunTest.enabled
 controllerManager.logging.level
 controllerManager.metrics.enabled
-controllerManager.metrics.kubeRbacProxy.enabled
+controllerManager.metrics.kubeRbacProxy
+controllerManager.metrics.secure
 controllerManager.podAnnotations
 controllerManager.podLabels
 controllerManager.serviceAccount.create

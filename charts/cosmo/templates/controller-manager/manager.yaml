@@ -1,3 +1,6 @@
+{{- if .Values.controllerManager.metrics.kubeRbacProxy }}
+{{- fail "controllerManager.metrics.kubeRbacProxy is removed: the controller-manager serves the metrics itself with authentication on controllerManager.metrics.port, now 8443 by default. Remove controllerManager.metrics.kubeRbacProxy and controllerManager.metrics.port: 8080 from your values file. With --reuse-values or --reset-then-reuse-values, add --set controllerManager.metrics.kubeRbacProxy=false --set controllerManager.metrics.port=8443 instead (with --reuse-values, null does not remove the old value, and without the port, the metrics stay on the old port 8080). Set controllerManager.metrics.secure=false to serve the metrics with HTTP and no authentication." }}
+{{- end }}
 apiVersion: v1
 data:
   controller_manager_config.yaml: |
@@ -9,7 +12,7 @@ data:
     {{- end }}
     {{- if .Values.controllerManager.metrics.enabled }}
     metrics:
-      bindAddress: 127.0.0.1:{{ .Values.controllerManager.metrics.port }}
+      bindAddress: :{{ .Values.controllerManager.metrics.port }}
     {{- end }}
     {{- if .Values.controllerManager.webhook.enabled }}
     webhook:
@@ -35,9 +38,13 @@ metadata:
   namespace: {{ .Release.Namespace }}
 spec:
   ports:
+  {{- if ne (toString .Values.controllerManager.metrics.secure) "false" }}
   - name: https
-    port: {{ .Values.controllerManager.metrics.kubeRbacProxy.port }}
-    targetPort: {{ if .Values.controllerManager.metrics.kubeRbacProxy.enabled -}}{{ .Values.controllerManager.metrics.kubeRbacProxy.port }}{{- else -}}{{ .Values.controllerManager.metrics.port }}{{ end }}
+  {{- else }}
+  - name: http
+  {{- end }}
+    port: {{ .Values.controllerManager.metrics.port }}
+    targetPort: metrics
   selector:
     cosmo-workspace.github.io: controller-manager
     {{- include "cosmo.selectorLabels" . | nindent 4 }}
@@ -110,10 +117,9 @@ spec:
         {{- else }}
         - --health-probe-bind-address=0
         {{- end }}
-        {{- if and (.Values.controllerManager.metrics.enabled) (.Values.controllerManager.metrics.kubeRbacProxy.enabled) }}
-        - --metrics-bind-address=127.0.0.1:{{ $.Values.controllerManager.metrics.port }}
-        {{- else if and (.Values.controllerManager.metrics.enabled) (not .Values.controllerManager.metrics.kubeRbacProxy.enabled) }}
-        - --metrics-bind-address=0.0.0.0:{{ $.Values.controllerManager.metrics.port }}
+        {{- if .Values.controllerManager.metrics.enabled }}
+        - --metrics-bind-address=:{{ .Values.controllerManager.metrics.port }}
+        - --metrics-secure={{ ne (toString .Values.controllerManager.metrics.secure) "false" }}
         {{- else }}
         - --metrics-bind-address=0
         {{- end }}
@@ -162,7 +168,7 @@ spec:
           name: webhook-server
           protocol: TCP
         {{- end }}
-        {{- if and (.Values.controllerManager.metrics.enabled) (not .Values.controllerManager.metrics.kubeRbacProxy.enabled) }}
+        {{- if .Values.controllerManager.metrics.enabled }}
         - containerPort: {{ .Values.controllerManager.metrics.port }}
           name: metrics
           protocol: TCP
@@ -175,23 +181,6 @@ spec:
         - mountPath: /tmp/k8s-webhook-server/serving-certs
           name: cert
           readOnly: true
-      {{- if and (.Values.controllerManager.metrics.enabled) (.Values.controllerManager.metrics.kubeRbacProxy.enabled) }}
-      - args:
-        - --secure-listen-address=0.0.0.0:{{ .Values.controllerManager.metrics.kubeRbacProxy.port }}
-        - --upstream=http://127.0.0.1:{{ .Values.controllerManager.metrics.port }}/
-        - --logtostderr=true
-        - --v=10
-        image: {{ .Values.controllerManager.metrics.kubeRbacProxy.image.repository }}:{{ .Values.controllerManager.metrics.kubeRbacProxy.image.tag }}
-        imagePullPolicy: {{ .Values.controllerManager.metrics.kubeRbacProxy.image.pullPolicy }}
-        name: kube-rbac-proxy
-        ports:
-        - containerPort: {{ .Values.controllerManager.metrics.kubeRbacProxy.port }}
-          name: https
-        resources:
-          {{- toYaml .Values.controllerManager.resources | nindent 10 }}
-        securityContext:
-          {{- toYaml .Values.controllerManager.securityContext | nindent 10 }}
-      {{- end }}
       {{- if .Values.controllerManager.hostNetwork }}
       hostNetwork: true
       {{- end }}

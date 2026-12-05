@@ -208,6 +208,7 @@ run: go generate fmt vet manifests ## Run controller-manager against the configu
 		--zap-log-level $(LOG_LEVEL) \
 		--zap-time-encoding=iso8601 \
 		--metrics-bind-address :8085 \
+		--metrics-secure=false \
 		--cert-dir .
 
 # The tarball has the source of the plugins and their vendor directory, which has pkg/auth/session of this module.

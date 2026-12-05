@@ -1,5 +1,5 @@
 testSpec:
-  desc: disable kubeRBACProxy for controller manager
+  desc: serve the metrics of controller manager with HTTP and no authentication
   dynamicFields:
     - apiVersion: v1
       kind: Secret
@@ -19,5 +19,4 @@ domain: example.com
 
 controllerManager:
   metrics:
-    kubeRbacProxy:
-      enabled: false
+    secure: false
