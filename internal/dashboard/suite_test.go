@@ -24,7 +24,6 @@ import (
 	logf "sigs.k8s.io/controller-runtime/pkg/log"
 	"sigs.k8s.io/controller-runtime/pkg/log/zap"
 	"sigs.k8s.io/controller-runtime/pkg/metrics/server"
-	"sigs.k8s.io/controller-runtime/pkg/webhook"
 	"sigs.k8s.io/controller-runtime/pkg/webhook/admission"
 
 	//+kubebuilder:scaffold:imports
@@ -108,10 +107,8 @@ var _ = BeforeSuite(func() {
 	mgr, err := ctrl.NewManager(cfg, ctrl.Options{
 		Scheme:  clientgoscheme.Scheme,
 		Metrics: server.Options{BindAddress: "0"},
-		WebhookServer: webhook.NewServer(webhook.Options{
-			CertDir: testEnv.WebhookInstallOptions.LocalServingCertDir,
-			Port:    testEnv.WebhookInstallOptions.LocalServingPort,
-		}),
+		// the webhook server, which moves to another port if another process has taken the port of envtest
+		WebhookServer: kubeutiltest.NewWebhookServer(c, testEnv.WebhookInstallOptions),
 	})
 	Expect(err).NotTo(HaveOccurred())
 

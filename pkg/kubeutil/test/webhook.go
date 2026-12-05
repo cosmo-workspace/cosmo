@@ -17,13 +17,24 @@ const MaxWebhookTimeoutSeconds = 30
 // SetWebhookTimeout sets the timeout of all the webhooks in the cluster, e.g. the ones installed by envtest.
 // The default of 10 seconds is short when the machine running the tests is busy.
 func SetWebhookTimeout(ctx context.Context, c client.Client, seconds int32) error {
+	return updateWebhooks(ctx, c, func(_ *admissionregistrationv1.WebhookClientConfig, timeout **int32) error {
+		*timeout = ptr.To(seconds)
+		return nil
+	})
+}
+
+// updateWebhooks updates the client config and the timeout of all the webhooks in the cluster with update.
+func updateWebhooks(ctx context.Context, c client.Client,
+	update func(cc *admissionregistrationv1.WebhookClientConfig, timeout **int32) error) error {
 	var mutatings admissionregistrationv1.MutatingWebhookConfigurationList
 	if err := c.List(ctx, &mutatings); err != nil {
 		return err
 	}
 	for _, conf := range mutatings.Items {
 		for i := range conf.Webhooks {
-			conf.Webhooks[i].TimeoutSeconds = ptr.To(seconds)
+			if err := update(&conf.Webhooks[i].ClientConfig, &conf.Webhooks[i].TimeoutSeconds); err != nil {
+				return err
+			}
 		}
 		if err := c.Update(ctx, &conf); err != nil {
 			return err
@@ -36,7 +47,9 @@ func SetWebhookTimeout(ctx context.Context, c client.Client, seconds int32) erro
 	}
 	for _, conf := range validatings.Items {
 		for i := range conf.Webhooks {
-			conf.Webhooks[i].TimeoutSeconds = ptr.To(seconds)
+			if err := update(&conf.Webhooks[i].ClientConfig, &conf.Webhooks[i].TimeoutSeconds); err != nil {
+				return err
+			}
 		}
 		if err := c.Update(ctx, &conf); err != nil {
 			return err
