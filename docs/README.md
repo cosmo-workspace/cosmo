@@ -6,6 +6,11 @@ See the [README](../README.md) for what COSMO is.
 
 - [GETTING-STARTED.md](GETTING-STARTED.md): install COSMO with Helm, and create the first user, template and workspace.
 
+## Using COSMO
+
+- [usage/dashboard.md](usage/dashboard.md): sign in, and use your workspaces, their network rules, the events and the
+  templates in the dashboard; and manage the users as an admin.
+
 ## Administration
 
 - [GETTING-STARTED.md](GETTING-STARTED.md): requirements and installation.
