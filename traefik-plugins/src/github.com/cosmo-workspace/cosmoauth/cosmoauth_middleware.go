@@ -113,12 +113,12 @@ type CosmoAuth struct {
 // New creates a new cosmoauth Middleware.
 func New(ctx context.Context, next http.Handler, config *Config, name string) (http.Handler, error) {
 	conf := &Config{
-		LogLevel:          os.ExpandEnv(config.LogLevel),
-		CookieSessionName: os.ExpandEnv(config.CookieSessionName),
-		CookieDomain:      os.ExpandEnv(config.CookieDomain),
-		CookieHashKey:     os.ExpandEnv(config.CookieHashKey),
-		CookieBlockKey:    os.ExpandEnv(config.CookieBlockKey),
-		SignInUrl:         os.ExpandEnv(config.SignInUrl),
+		LogLevel:          expandEnv(config.LogLevel),
+		CookieSessionName: expandEnv(config.CookieSessionName),
+		CookieDomain:      expandEnv(config.CookieDomain),
+		CookieHashKey:     expandEnv(config.CookieHashKey),
+		CookieBlockKey:    expandEnv(config.CookieBlockKey),
+		SignInUrl:         expandEnv(config.SignInUrl),
 
 		StripUserNameHeaders: config.StripUserNameHeaders,
 	}
@@ -134,6 +134,26 @@ func New(ctx context.Context, next http.Handler, config *Config, name string) (h
 	p.log.Infof("Starting %s Middleware...", name)
 
 	return p, nil
+}
+
+// expandEnv returns the value of the environment variable NAME when the value is a single reference ${NAME},
+// and otherwise the value as it is.
+// Other values are not expanded, as they can have "$" (e.g. the cookie keys).
+func expandEnv(value string) string {
+	name, ok := strings.CutPrefix(value, "${")
+	if !ok {
+		return value
+	}
+	name, ok = strings.CutSuffix(name, "}")
+	if !ok || name == "" {
+		return value
+	}
+	for _, c := range name {
+		if !(c == '_' || ('0' <= c && c <= '9') || ('a' <= c && c <= 'z') || ('A' <= c && c <= 'Z')) {
+			return value
+		}
+	}
+	return os.Getenv(name)
 }
 
 func (p *CosmoAuth) ServeHTTP(w http.ResponseWriter, r *http.Request) {
