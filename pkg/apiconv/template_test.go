@@ -89,7 +89,7 @@ func TestC2D_Templates(t *testing.T) {
 			},
 		},
 		{
-			name: "spaces and empty names in required addons",
+			name: "spaces and empty names in required addons and userroles",
 			args: args{
 				tmpls: []cosmov1alpha1.TemplateObject{
 					&cosmov1alpha1.Template{
@@ -97,6 +97,7 @@ func TestC2D_Templates(t *testing.T) {
 							Name: "tmpl1",
 							Annotations: map[string]string{
 								cosmov1alpha1.TemplateAnnKeyRequiredAddons: " xxx, yyy,",
+								cosmov1alpha1.TemplateAnnKeyUserRoles:      "aaa ,, bbb",
 							},
 						},
 					},
@@ -106,6 +107,7 @@ func TestC2D_Templates(t *testing.T) {
 				{
 					Name:               "tmpl1",
 					RequiredUseraddons: []string{"xxx", "yyy"},
+					Userroles:          []string{"aaa", "bbb"},
 				},
 			},
 		},

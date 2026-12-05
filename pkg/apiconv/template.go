@@ -65,11 +65,14 @@ func C2D_Template(tmpl cosmov1alpha1.TemplateObject, opts ...TemplateConvertOpti
 			return addons
 		}(),
 		Userroles: func() []string {
-			requiredAddons := kubeutil.GetAnnotation(tmpl, cosmov1alpha1.TemplateAnnKeyUserRoles)
-			if requiredAddons != "" {
-				return strings.Split(requiredAddons, ",")
+			// as the webhooks check them: spaces around the roles and empty roles are ignored
+			var roles []string
+			for _, r := range strings.Split(kubeutil.GetAnnotation(tmpl, cosmov1alpha1.TemplateAnnKeyUserRoles), ",") {
+				if r = strings.TrimSpace(r); r != "" {
+					roles = append(roles, r)
+				}
 			}
-			return nil
+			return roles
 		}(),
 	}
 	for _, opt := range opts {

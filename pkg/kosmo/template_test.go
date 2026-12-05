@@ -132,6 +132,39 @@ func Test_isAllowedToUseTemplate(t *testing.T) {
 	}
 }
 
+// spaces around the roles and empty roles in the annotation are ignored
+func Test_isAllowedToUseTemplateWithSpaces(t *testing.T) {
+	tmpl := func(userroles string) cosmov1alpha1.TemplateObject {
+		return &cosmov1alpha1.Template{ObjectMeta: metav1.ObjectMeta{
+			Name:        "t",
+			Annotations: map[string]string{cosmov1alpha1.TemplateAnnKeyUserRoles: userroles},
+		}}
+	}
+	user := func(role string) *cosmov1alpha1.User {
+		return &cosmov1alpha1.User{Spec: cosmov1alpha1.UserSpec{Roles: []cosmov1alpha1.UserRole{{Name: role}}}}
+	}
+	tests := []struct {
+		name      string
+		userroles string
+		role      string
+		want      bool
+	}{
+		{"a space after a comma", "team-a, team-b", "team-b", true},
+		{"spaces around a pattern", " team-* ", "team-b", true},
+		{"an empty role", "team-a,,", "team-a", true},
+		{"an empty role does not match", "team-a,", "team-b", false},
+		{"only empty roles", " , ", "team-b", false},
+		{"only empty roles, cosmo-admin", " , ", "cosmo-admin", true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := IsAllowedToUseTemplate(context.TODO(), user(tt.role), tmpl(tt.userroles)); got != tt.want {
+				t.Errorf("IsAllowedToUseTemplate() = %v, want %v", got, tt.want)
+			}
+		})
+	}
+}
+
 func Test_filterTemplates(t *testing.T) {
 	type args struct {
 		tmpls []cosmov1alpha1.TemplateObject
