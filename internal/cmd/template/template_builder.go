@@ -107,8 +107,6 @@ func (b *TemplateObjectBuilder) TypeUserAddon(setDefault bool) *TemplateObjectBu
 	if setDefault {
 		kubeutil.SetAnnotation(b.tmpl, cosmov1alpha1.UserAddonTemplateAnnKeyDefaultUserAddon, strconv.FormatBool(true))
 	}
-
-	b.DisableNamePrefix()
 	return b
 }
 

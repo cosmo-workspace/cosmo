@@ -116,7 +116,7 @@ go-test.env:
 test: manifests generate chart-manifests fmt vet envtest go-test.env go-test ## Run tests.
 
 .PHONY: go-test
-go-test: go ingressroute.yaml
+go-test: go ingressroute.yaml kustomize
 ifeq ($(QUICK_BUILD),no)
 	KUBEBUILDER_ASSETS="$(shell $(ENVTEST) use $(ENVTEST_K8S_VERSION) -p path)" \
 	$(GO) test $(TEST_FILES) -coverpkg="./..." -coverprofile $(COVER_PROFILE) $(TEST_OPTS)

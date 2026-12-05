@@ -38,7 +38,7 @@ func generateUserAddonCmd(cmd *cobra.Command, cliOpt *cli.RootOptions) *cobra.Co
 	cmd.Flags().StringSliceVar(&o.RequiredUserAddons, "required-useraddons", []string{}, "add dependency to use this useraddon")
 
 	cmd.Flags().BoolVar(&o.SetDefault, "default", false, "set default. default user addon is applied to all users")
-	cmd.Flags().BoolVar(&o.SetUserNamePrefix, "user-prefix", false, "adding user name prefix on child resource name. default false but true if --cluster-scope is specified")
+	cmd.Flags().BoolVar(&o.SetUserNamePrefix, "user-prefix", false, "add the name of the instance of the UserAddon as a prefix to the names of the resources (with --cluster-scope, the name has the user name)")
 	cmd.Flags().BoolVarP(&o.ClusterScope, "cluster-scope", "c", false, "include cluster-scoped resoure like ClusterRoleBindings, PersistentVolume etc.")
 	return cmd
 }
@@ -70,9 +70,6 @@ func (o *generateUserAddonOption) Complete(cmd *cobra.Command, args []string) er
 		o.OutputFile = outFile
 	}
 
-	if o.ClusterScope {
-		o.SetUserNamePrefix = true
-	}
 	return nil
 }
 
