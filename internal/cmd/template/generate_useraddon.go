@@ -34,8 +34,8 @@ func generateUserAddonCmd(cmd *cobra.Command, cliOpt *cli.RootOptions) *cobra.Co
 	cmd.Flags().StringSliceVar(&o.RequiredVars, "var", []string{}, "template custom vars. format --var=VAR1 --var=VAR2:default-value")
 	cmd.Flags().StringVar(&o.Desc, "desc", "", "template description")
 	cmd.Flags().BoolVar(&o.NoHeader, "no-header", false, "no output headers")
-	cmd.Flags().StringSliceVar(&o.UserRoles, "userroles", []string{}, "user roles only to show this template (e.g. 'teama-*', 'teamb-admin', etc.)")
-	cmd.Flags().StringSliceVar(&o.RequiredUserAddons, "required-useraddons", []string{}, "add dependency to use this useraddon")
+	cmd.Flags().StringSliceVar(&o.UserRoles, "userroles", []string{}, "user roles allowed to use this template, not checked with --default; a user needs only one of them, and each can be a glob pattern (e.g. 'teama-*', 'teamb-admin')")
+	cmd.Flags().StringSliceVar(&o.RequiredUserAddons, "required-useraddons", []string{}, "useraddons required to use this template; a user needs all of them")
 
 	cmd.Flags().BoolVar(&o.SetDefault, "default", false, "set default. default user addon is applied to all users")
 	cmd.Flags().BoolVar(&o.SetUserNamePrefix, "user-prefix", false, "add the name of the instance of the UserAddon as a prefix to the names of the resources (with --cluster-scope, the name has the user name)")
