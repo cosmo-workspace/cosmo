@@ -381,6 +381,60 @@ var _ = Describe("User webhook", func() {
 		})
 	})
 
+	Context("when the roles of an addon of an existing user change", func() {
+		It("should pass the updates, but deny adding the addon again", func() {
+			ctx := context.Background()
+
+			addon := cosmov1alpha1.Template{
+				ObjectMeta: metav1.ObjectMeta{
+					Name: "changed-roles-user-addon-test",
+					Labels: map[string]string{
+						cosmov1alpha1.TemplateLabelKeyType: cosmov1alpha1.TemplateLabelEnumTypeUserAddon,
+					},
+					Annotations: map[string]string{
+						cosmov1alpha1.TemplateAnnKeyUserRoles: "specific-role",
+					},
+				},
+			}
+			Expect(k8sClient.Create(ctx, &addon)).Should(Succeed())
+			waitSyncedToCache(&addon)
+
+			user := cosmov1alpha1.User{}
+			user.SetName("testuser8-5")
+			user.Spec = cosmov1alpha1.UserSpec{
+				AuthType: cosmov1alpha1.UserAuthTypePasswordSecert,
+				Roles:    []cosmov1alpha1.UserRole{{Name: "specific-role"}},
+				Addons: []cosmov1alpha1.UserAddon{
+					{Template: cosmov1alpha1.UserAddonTemplateRef{Name: addon.GetName()}},
+				},
+			}
+			Expect(k8sClient.Create(ctx, &user)).Should(Succeed())
+
+			// the addon is now only for a role that the user does not have
+			addon.Annotations[cosmov1alpha1.TemplateAnnKeyUserRoles] = "other-role"
+			Expect(k8sClient.Update(ctx, &addon)).Should(Succeed())
+			// wait until the webhook sees it: a new user with the addon is denied
+			Eventually(func() error {
+				u := user.DeepCopy()
+				u.ObjectMeta = metav1.ObjectMeta{Name: "testuser8-6"}
+				return k8sClient.Create(ctx, u, client.DryRunAll)
+			}, time.Second*10).Should(MatchError(ContainSubstring("is only for roles")))
+
+			// the user can still be updated, also its roles
+			Expect(k8sClient.Get(ctx, client.ObjectKeyFromObject(&user), &user)).Should(Succeed())
+			user.Spec.DisplayName = "updated"
+			Expect(k8sClient.Update(ctx, &user)).Should(Succeed())
+			user.Spec.Roles = []cosmov1alpha1.UserRole{{Name: "another-role"}}
+			Expect(k8sClient.Update(ctx, &user)).Should(Succeed())
+
+			// removing the addon passes, adding it again is denied
+			user.Spec.Addons = nil
+			Expect(k8sClient.Update(ctx, &user)).Should(Succeed())
+			user.Spec.Addons = []cosmov1alpha1.UserAddon{{Template: cosmov1alpha1.UserAddonTemplateRef{Name: addon.GetName()}}}
+			Expect(k8sClient.Update(ctx, &user)).Should(MatchError(ContainSubstring("is only for roles")))
+		})
+	})
+
 	Context("when removing an addon that another addon of the user requires", func() {
 		It("should deny", func() {
 			ctx := context.Background()

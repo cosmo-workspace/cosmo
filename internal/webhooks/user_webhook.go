@@ -225,8 +225,9 @@ func (h *UserValidationWebhookHandler) Handle(ctx context.Context, req admission
 				isDefault = false
 			}
 
-			// check user has role for the addon if addon is not default
-			if !isDefault {
+			// check user has role for the addon if addon is not default, only when the addon is added, so that an
+			// existing User can still be updated when the roles of the User or of the addon change
+			if !isDefault && (old == nil || !hasAddonTemplate(old.Spec.Addons, addon.Template)) {
 				if ok := kosmo.IsAllowedToUseTemplate(ctx, user, tmpl); !ok {
 					requiredRoles := kubeutil.GetAnnotation(tmpl, cosmov1alpha1.TemplateAnnKeyUserRoles)
 					log.Info("user has no valid roles for template", "user", user.Name, "addon", tmpl.GetName(), "requiredRoles", requiredRoles)
