@@ -234,8 +234,8 @@ export const UserDataGrid: React.FC<UserDataGridProp> = ({ users }) => {
 
   const columns: GridColDef[] = [
     {
-      field: "avator",
-      headerName: "Avator",
+      field: "avatar",
+      headerName: "Avatar",
       type: "singleSelect",
       width: 80,
       sortable: false,

@@ -92,7 +92,7 @@ TEST SUITE: None
 NOTES:
 COSMO is installed!
 
-* Your Environment Infomation
+* Your Environment Information
   +-----------------------+------------------------------------------------------------
   | DOMAIN                | *.YOUR_DOMAIN.com
   | DASHBOARD_URL         | https://dashboard.YOUR_DOMAIN.com/#/signin

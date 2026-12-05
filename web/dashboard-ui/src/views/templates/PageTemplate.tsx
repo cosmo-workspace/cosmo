@@ -349,7 +349,7 @@ export const PageTemplate: React.FC<
                         variant="body2"
                         color="textSecondary"
                       >
-                        No events recieved
+                        No events received
                       </Typography>
                     </ListItemText>
                   </ListItem>
