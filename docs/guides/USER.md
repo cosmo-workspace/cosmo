@@ -90,7 +90,7 @@ spec:
 
 </details><br>
 
-UserAddon can be generated via `cosmoctl tmpl gen` command, same as WorkspaceTemplate.
+UserAddon can be generated via `cosmoctl template generate useraddon` command, as WorkspaceTemplate is generated via `cosmoctl template generate workspace`.
 
 ### Create UserAddon
 
@@ -183,19 +183,19 @@ UserAddon can be generated via `cosmoctl tmpl gen` command, same as WorkspaceTem
     >
     > Delete them if you applied the manifest actually. `kustomize build . | kubectl delete -f -`
 
-2.  Generate WorkspaceTemplate
+2.  Generate the Template of the UserAddon
 
-    Pass kustomize-generated manifest to `cosmoctl tmpl gen` command by stdin.
+    Pass kustomize-generated manifest to `cosmoctl template generate useraddon` command by stdin.
 
     ```sh
-    kustomize build . | cosmoctl tmpl gen --cluster-scope --useraddon -o addon.yaml
+    kustomize build . | cosmoctl template generate useraddon --cluster-scope --user-prefix -o addon.yaml
     ```
 
     > ✅Note: 
     >
-    > Be sure to execute with `--useraddon` option.
-    >
     > `--cluster-scope` is only required when including cluster-scoped resources like ClusterRole.
+    >
+    > `--user-prefix` adds the name of the instance of the UserAddon (`useraddon-<user name>-<template name>` with `--cluster-scope`) as a prefix to the names of the resources, so that the cluster-scoped resources of the users do not have the same names. Without it, the names are not changed: put `{{USER_NAME}}` in the names of the cluster-scoped resources yourself.
     
 In order to create a default user addon, which is applied to all Users automatically, annotate `useraddon.cosmo-workspace.github.io/default: "true"` on the Template.
 
@@ -205,8 +205,8 @@ UserAddons with the following annotations have special behavior.
 
 | Annotatio keys | Avairable values(default) | Description | cosmoctl option |
 |:--|:--|:--|:--|
-| `useraddon.cosmo-workspace.github.io/default` | `["true", "false"]`("false") | UserAddon with this annotation is applied to all Users automatically | `--useraddon-set-default` |
-| `cosmo-workspace.github.io/disable-nameprefix` | `["true", "false"]`("false") | UserAddon with this annotation is applied to all Users automatically | `--disable-nameprefix` |
+| `useraddon.cosmo-workspace.github.io/default` | `["true", "false"]`("false") | UserAddon with this annotation is applied to all Users automatically | `--default` |
+| `cosmo-workspace.github.io/disable-nameprefix` | `["true", "false"]`("false") | The names of the resources do not get the name of the instance as a prefix | set without `--user-prefix` |
 | `cosmo-workspace.github.io/userroles` | comma-separated UserRoles(None) | User who use this Template must have all of the UserRoles specified in this annotation | `--userroles` |
 | `cosmo-workspace.github.io/required-useraddons` | comma-separated UserAddon names(None)  | User who use this Template must be attached all of the UserAddons specified in this annotation | `--required-useraddons` |
 
