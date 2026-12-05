@@ -94,6 +94,26 @@ var _ = Describe("aliases", func() {
 	})
 })
 
+var _ = Describe("commands", func() {
+	DescribeTable("are found from the root command",
+		func(want string, args ...string) {
+			cmd, _, err := NewRootCmd(cli.NewRootOptions()).Find(args)
+			Expect(err).ShouldNot(HaveOccurred())
+			Expect(cmd.CommandPath()).Should(Equal(want))
+		},
+		Entry(nil, "cosmoctl update user display-name", "update", "user", "display-name", "tom", "Tom"),
+		Entry(nil, "cosmoctl update user deletepolicy", "update", "us", "deletepolicy", "tom", "keep"),
+		Entry(nil, "cosmoctl update workspace vars", "update", "workspace", "vars", "ws1"),
+		Entry(nil, "cosmoctl update workspace deletepolicy", "update", "ws", "deletepolicy", "ws1", "keep"),
+		Entry(nil, "cosmoctl update network", "update", "network", "ws1", "--port", "8080"),
+		Entry(nil, "cosmoctl create user", "create", "user", "tom"),
+		Entry(nil, "cosmoctl get workspace", "get", "workspace"),
+		Entry(nil, "cosmoctl delete user", "delete", "user", "tom"),
+		Entry(nil, "cosmoctl resume workspace", "resume", "workspace", "ws1"),
+		Entry(nil, "cosmoctl suspend workspace", "suspend", "workspace", "ws1"),
+	)
+})
+
 var _ = Describe("arguments", func() {
 	// execute runs cosmoctl with the arguments, and returns its output and error
 	execute := func(args ...string) (string, error) {

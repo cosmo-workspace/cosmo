@@ -19,6 +19,7 @@ import (
 	"github.com/cosmo-workspace/cosmo/internal/cmd/resume"
 	"github.com/cosmo-workspace/cosmo/internal/cmd/suspend"
 	"github.com/cosmo-workspace/cosmo/internal/cmd/template"
+	"github.com/cosmo-workspace/cosmo/internal/cmd/update"
 	"github.com/cosmo-workspace/cosmo/internal/cmd/user"
 	"github.com/cosmo-workspace/cosmo/internal/cmd/version"
 	"github.com/cosmo-workspace/cosmo/internal/cmd/workspace"
@@ -49,6 +50,7 @@ MIT 2024 cosmo-workspace/cosmo
 	del.AddCommand(rootCmd, o)
 	resume.AddCommand(rootCmd, o)
 	suspend.AddCommand(rootCmd, o)
+	update.AddCommand(rootCmd, o)
 
 	user.AddCommand(rootCmd, o)
 	workspace.AddCommand(rootCmd, o)

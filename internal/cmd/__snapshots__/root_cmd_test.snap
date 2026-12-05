@@ -19,6 +19,7 @@ Available Commands:
   resume      Start stopped workspaces
   suspend     Suspend workspaces
   template    Manipulate Template resource
+  update      Update cosmo resources
   user        Manipulate User resource
   version     Print the version number
   workspace   Manipulate Workspace resource

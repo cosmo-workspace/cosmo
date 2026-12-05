@@ -14,13 +14,13 @@ func AddCommand(cmd *cobra.Command, o *cli.RootOptions) {
 	}
 
 	updateCmd.AddCommand(user.UpdateCmd(&cobra.Command{
-		Use:     "user USER_NAME",
+		Use:     "user",
 		Short:   "Update user. Alias of 'cosmoctl user update'",
 		Aliases: []string{"us"},
 	}, o))
 
 	updateCmd.AddCommand(workspace.UpdateCmd(&cobra.Command{
-		Use:     "workspace WORKSPACE_NAME",
+		Use:     "workspace",
 		Short:   "Update workspace. Alias of 'cosmoctl workspace update'",
 		Aliases: []string{"ws"},
 	}, o))
