@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 
@@ -147,6 +148,149 @@ func TestCosmoAuth_ServeHTTP(t *testing.T) {
 
 			snaps.MatchSnapshot(t, res)
 			snaps.MatchSnapshot(t, res.Body.String())
+		})
+	}
+}
+
+func TestCosmoAuth_StripUserNameHeaders(t *testing.T) {
+	var got http.Header
+	next := http.HandlerFunc(func(rw http.ResponseWriter, req *http.Request) {
+		got = req.Header.Clone()
+	})
+	// the chart gives the settings of cosmo-auth too, which are not used to authenticate in this mode
+	handler, err := cosmoauth.New(context.Background(), next, &cosmoauth.Config{
+		StripUserNameHeaders: true,
+		CookieSessionName:    "sessionName",
+		CookieDomain:         "domain.com",
+		CookieHashKey:        "12345678901234567890123456789012",
+		CookieBlockKey:       "abcdefghijklmnopqrstuABCDEFGHIJK",
+		SignInUrl:            "https://xxxx.domain.com",
+	}, "cosmo-auth-strip-headers")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// no session cookie
+	req := httptest.NewRequest(http.MethodGet, "http://localhost", nil)
+	req.Header.Set("X-Cosmo-UserName", "user1")
+	req.Header.Set("X-Cosmo-UserName-user1", "1")
+	req.Header.Set("x-cosmo-username-USER2", "1")
+	req.Header["X_Cosmo_UserName_user3"] = []string{"1"}
+	req.Header.Set("X-Cosmo-Other", "keep")
+	req.Header.Set("Cookie", "xxx=yyy")
+	res := httptest.NewRecorder()
+	handler.ServeHTTP(res, req)
+
+	if res.Code != http.StatusOK {
+		t.Errorf("status = %d, want %d (no authentication in this mode)", res.Code, http.StatusOK)
+	}
+	if got == nil {
+		t.Fatal("the request did not reach the next handler")
+	}
+	for key := range got {
+		if strings.HasPrefix(strings.ReplaceAll(strings.ToLower(key), "_", "-"), "x-cosmo-username") {
+			t.Errorf("header %s is not removed", key)
+		}
+	}
+	if got.Get("X-Cosmo-Other") != "keep" || got.Get("Cookie") != "xxx=yyy" {
+		t.Errorf("other headers must be kept: %v", got)
+	}
+}
+
+// TestCosmoAuth_WorkspaceRoute builds the middleware chain of a private workspace route
+// that the controller generates (pkg/workspace/traefik_ingressroute.go):
+// strip headers -> user name headers of each allowed user -> user name headers of the owner -> auth -> workspace
+func TestCosmoAuth_WorkspaceRoute(t *testing.T) {
+	cfg := &cosmoauth.Config{
+		LogLevel:          "DEBUG",
+		CookieSessionName: "sessionName",
+		CookieDomain:      "domain.com",
+		CookieHashKey:     "12345678901234567890123456789012",
+		CookieBlockKey:    "abcdefghijklmnopqrstuABCDEFGHIJK",
+		SignInUrl:         "https://xxxx.domain.com",
+	}
+	// the request part of the Traefik headers middleware of cosmo-username-headers
+	userNameHeaders := func(user string, next http.Handler) http.Handler {
+		return http.HandlerFunc(func(rw http.ResponseWriter, req *http.Request) {
+			req.Header.Set("X-Cosmo-UserName", user)
+			req.Header.Set("X-Cosmo-UserName-"+user, "1")
+			next.ServeHTTP(rw, req)
+		})
+	}
+	sessionCookie := func(user string) string {
+		store := sessions.NewCookieStore([]byte(cfg.CookieHashKey), []byte(cfg.CookieBlockKey))
+		req := httptest.NewRequest(http.MethodGet, "http://localhost", nil)
+		ses, _ := store.New(req, cfg.CookieSessionName)
+		ses = session.Set(ses, session.Info{
+			UserName: user,
+			Deadline: time.Date(2999, 4, 1, 0, 0, 0, 0, time.Local).Unix(),
+		})
+		res := httptest.NewRecorder()
+		if err := ses.Save(req, res); err != nil {
+			t.Fatal(err)
+		}
+		return res.Header().Get("Set-Cookie")
+	}
+
+	tests := []struct {
+		name       string
+		user       string
+		header     map[string]string
+		wantStatus int
+	}{
+		{name: "✅ owner", user: "owner", wantStatus: http.StatusOK},
+		{name: "✅ allowed user", user: "shared", wantStatus: http.StatusOK},
+		{name: "❌ other user", user: "other", wantStatus: http.StatusForbidden},
+		{
+			name:       "❌ other user with the header of the user",
+			user:       "other",
+			header:     map[string]string{"X-Cosmo-UserName-other": "1"},
+			wantStatus: http.StatusForbidden,
+		},
+		{
+			name:       "❌ other user with the header of the user in other case",
+			user:       "other",
+			header:     map[string]string{"x-cosmo-username-OTHER": "anything"},
+			wantStatus: http.StatusForbidden,
+		},
+		{
+			name:       "❌ other user with the header of the owner name",
+			user:       "other",
+			header:     map[string]string{"X-Cosmo-UserName": "other"},
+			wantStatus: http.StatusForbidden,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			reached := false
+			workspace := http.HandlerFunc(func(rw http.ResponseWriter, req *http.Request) {
+				reached = true
+			})
+			auth, err := cosmoauth.New(context.Background(), workspace, cfg, "cosmo-auth")
+			if err != nil {
+				t.Fatal(err)
+			}
+			strip, err := cosmoauth.New(context.Background(),
+				userNameHeaders("shared", userNameHeaders("owner", auth)),
+				&cosmoauth.Config{StripUserNameHeaders: true}, "cosmo-auth-strip-headers")
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			req := httptest.NewRequest(http.MethodGet, "http://localhost", nil)
+			req.Header.Set("Cookie", sessionCookie(tt.user))
+			for key, value := range tt.header {
+				req.Header.Set(key, value)
+			}
+			res := httptest.NewRecorder()
+			strip.ServeHTTP(res, req)
+
+			if res.Code != tt.wantStatus {
+				t.Errorf("status = %d, want %d", res.Code, tt.wantStatus)
+			}
+			if reached != (tt.wantStatus == http.StatusOK) {
+				t.Errorf("reached the workspace = %v, want %v", reached, tt.wantStatus == http.StatusOK)
+			}
 		})
 	}
 }

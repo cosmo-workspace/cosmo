@@ -371,3 +371,30 @@ test("NET-16 add a network rule with the same host prefix", async ({ page, userA
     await check.cluster(() => expect(workspaceURLs(ws).filter((u) => u.startsWith("https://dup-"))).toHaveLength(1));
   });
 });
+
+test("NET-17 sharing headers sent by the browser", async ({ page, userA, userB, workspaces, newContext }) => {
+  const ws = await workspaces.create(userA, "net17");
+  const mainURL = await waitURL(ws, /^https:\/\/main-/);
+  const sharingHeader = { [`X-Cosmo-UserName-${userB.name}`]: "1" };
+  // whoami shows the request headers in the canonical form (X-Cosmo-Username-...)
+  const sharingHeaderShown = new RegExp(`x-cosmo-username-${userB.name}:`, "i");
+
+  await test.step("1", () => signIn(page, userB));
+  await test.step("2", async () => {
+    await page.setExtraHTTPHeaders(sharingHeader);
+    const res = await page.goto(mainURL);
+    await check.access(async () => {
+      expect(res?.status()).toBe(403);
+      await expect(page.locator("body")).not.toContainText(whoami.marker);
+    });
+  });
+  await test.step("3", async () => {
+    const pageA = await (await newContext()).newPage();
+    await signIn(pageA, userA);
+    await pageA.setExtraHTTPHeaders(sharingHeader);
+    await check.access(async () => {
+      await expectWhoami(pageA, mainURL, { name: "main", user: userA.name });
+      await expect(pageA.locator("body")).not.toContainText(sharingHeaderShown);
+    });
+  });
+});

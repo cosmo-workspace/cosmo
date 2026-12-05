@@ -143,6 +143,10 @@ var _ = BeforeSuite(func() {
 			UserNameHeaderMiddleware: traefikv1.MiddlewareRef{
 				Name: "userNameHeader",
 			},
+			StripHeadersMiddleware: traefikv1.MiddlewareRef{
+				Name:      "cosmo-auth-strip-headers",
+				Namespace: "cosmo-system",
+			},
 			HostBase: "{{NETRULE}}-{{WORKSPACE}}-{{USER}}",
 			Domain:   "domain",
 		},

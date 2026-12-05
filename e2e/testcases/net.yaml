@@ -253,3 +253,21 @@ cases:
         expect:
           - ui: The error "duplicate network rules" (by the admission webhook) is shown, and the dialog stays open.
           - cluster: The Workspace still has only one URL with the host prefix `dup`.
+
+  - id: NET-17
+    title: Send the user name headers of the sharing from the browser
+    priority: P1
+    status: done
+    preconditions: [workspace-a]
+    steps:
+      - do: Sign in to the dashboard as user B.
+      - do: >-
+          User B opens the main URL of user A's workspace, which is not shared with user B, with the header
+          `X-Cosmo-UserName-<user B>`, which tells cosmo-auth that the rule is shared with user B.
+        expect:
+          - access: Access is denied (403), and the response of the workspace is not shown.
+      - do: Sign in as user A in another browser, and open the main URL with the header `X-Cosmo-UserName-<user B>`.
+        expect:
+          - access: >-
+              The URL reaches the workspace (whoami "main"), with the name of user A in the request headers, and
+              without the header `X-Cosmo-UserName-<user B>` (removed before the workspace).

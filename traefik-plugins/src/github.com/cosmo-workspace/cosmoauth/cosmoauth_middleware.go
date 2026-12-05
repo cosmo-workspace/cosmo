@@ -39,6 +39,10 @@ type Config struct {
 	CookieHashKey     string `json:"cookieHashKey,omitempty" yaml:"cookieHashKey,omitempty"`
 	CookieBlockKey    string `json:"cookieBlockKey,omitempty" yaml:"cookieBlockKey,omitempty"`
 	SignInUrl         string `json:"signInUrl,omitempty" yaml:"signInUrl,omitempty"`
+	// StripUserNameHeaders makes the middleware only remove the user name headers sent by clients
+	// (X-Cosmo-UserName and X-Cosmo-UserName-*), without authentication.
+	// It must be the first middleware of a workspace route, before the user name header middlewares.
+	StripUserNameHeaders bool `json:"stripUserNameHeaders,omitempty" yaml:"stripUserNameHeaders,omitempty"`
 }
 
 // CreateConfig creates the default plugin configuration.
@@ -74,6 +78,8 @@ func New(ctx context.Context, next http.Handler, config *Config, name string) (h
 		CookieHashKey:     os.ExpandEnv(config.CookieHashKey),
 		CookieBlockKey:    os.ExpandEnv(config.CookieBlockKey),
 		SignInUrl:         os.ExpandEnv(config.SignInUrl),
+
+		StripUserNameHeaders: config.StripUserNameHeaders,
 	}
 
 	p := &CosmoAuth{
@@ -87,7 +93,11 @@ func New(ctx context.Context, next http.Handler, config *Config, name string) (h
 }
 
 func (p *CosmoAuth) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	LoggerDEBUG.Printf("%s %s %s: headers=%v", r.RemoteAddr, r.Method, r.URL, r.Header)
+	if p.config.StripUserNameHeaders {
+		stripUserNameHeaders(r)
+		p.next.ServeHTTP(w, r)
+		return
+	}
 
 	// Bypass manifest.json not to check session. By default, manifest.json is requested without cookie.
 	// https://developer.mozilla.org/en-US/docs/Web/Manifest
@@ -153,6 +163,23 @@ func (p *CosmoAuth) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	accessLog(r, http.StatusOK, sesInfo, "access is allowed")
 	p.next.ServeHTTP(w, r.WithContext(ctx))
 	w.Header().Set("X-Cosmo-UserName", sesInfo.UserName)
+}
+
+// stripUserNameHeaders removes the user name headers in the request.
+// The headers are trusted as the ones set by the user name header middlewares,
+// so the ones sent by clients must be removed before those middlewares.
+// The names with underscores (e.g. X_Cosmo_UserName) are also removed, as some backends treat them as the same.
+func stripUserNameHeaders(r *http.Request) {
+	keys := make([]string, 0)
+	for key := range r.Header {
+		name := strings.ReplaceAll(strings.ToLower(key), "_", "-")
+		if strings.HasPrefix(name, "x-cosmo-username") {
+			keys = append(keys, key)
+		}
+	}
+	for _, key := range keys {
+		delete(r.Header, key)
+	}
 }
 
 func (p *CosmoAuth) redirectToLoginPage(w http.ResponseWriter, r *http.Request) {

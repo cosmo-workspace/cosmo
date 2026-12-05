@@ -206,6 +206,10 @@ SnapShot = """
         ],
         "middlewares": [
           {
+            "name": "cosmo-auth-strip-headers",
+            "namespace": "cosmo-system"
+          },
+          {
             "name": "userNameHeader"
           },
           {
