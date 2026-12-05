@@ -86,30 +86,44 @@ down: tools ## Delete the cluster.
 test: check cosmoctl ## Run the E2E tests.
 	npx playwright test $(ARGS)
 
-# Run the tests of tests/install/ for an install: COSMO is reinstalled with the settings, and back.
-# $(1): the name of the install (E2E_INSTALL), $(2): the settings for `make install`
+# The installs for the tests of tests/install/ (E2E_INSTALL), and their settings for `make install`
+INSTALLS := ldap-bind ldaps ldaps-port starttls session
+INSTALL_SETTINGS_ldap-bind := LDAP_MODE=bind
+INSTALL_SETTINGS_ldaps := LDAP_MODE=ldaps
+INSTALL_SETTINGS_ldaps-port := LDAP_MODE=ldaps-port
+INSTALL_SETTINGS_starttls := LDAP_MODE=starttls
+INSTALL_SETTINGS_session := SESSION_MAX_MINUTES=1
+
+# After the tests of tests/install/, COSMO is installed with the default settings again, also after a failure,
+# so that `make test` can run next. RESTORE= keeps the last install (in CI, where the cluster is not used again).
+RESTORE ?= 1
+
+# Run the tests of tests/install/ for the installs $(1), one after another: COSMO is reinstalled with the settings
+# of each, and with the default settings once at the end. The other installs run after a failed one.
 define test-install
-	$(MAKE) install $(2)
-	status=0; E2E_INSTALL=$(1) npx playwright test --project install || status=$$?; \
-		$(MAKE) install; exit $$status
+	status=0; \
+	$(foreach i,$(1),{ $(MAKE) install $(INSTALL_SETTINGS_$(i)) && E2E_INSTALL=$(i) npx playwright test --project install; } || status=1; ) \
+	$(if $(RESTORE),$(MAKE) install || status=1;) \
+	exit $$status
 endef
 
-test-installs: test-ldap-bind test-ldaps test-ldaps-port test-starttls test-session ## Run all the tests that need another install.
+test-installs: check cosmoctl ## Run all the tests that need another install.
+	$(call test-install,$(INSTALLS))
 
 test-ldap-bind: check cosmoctl ## Run the tests of the bind mode of LDAP.
-	$(call test-install,ldap-bind,LDAP_MODE=bind)
+	$(call test-install,ldap-bind)
 
 test-ldaps: check cosmoctl ## Run the tests of LDAPS.
-	$(call test-install,ldaps,LDAP_MODE=ldaps)
+	$(call test-install,ldaps)
 
 test-ldaps-port: check cosmoctl ## Run the tests of LDAPS with a port number in the URL.
-	$(call test-install,ldaps-port,LDAP_MODE=ldaps-port)
+	$(call test-install,ldaps-port)
 
 test-starttls: check cosmoctl ## Run the tests of StartTLS of LDAP.
-	$(call test-install,starttls,LDAP_MODE=starttls)
+	$(call test-install,starttls)
 
 test-session: check cosmoctl ## Run the tests of the session lifetime (1 minute).
-	$(call test-install,session,SESSION_MAX_MINUTES=1)
+	$(call test-install,session)
 
 test-upgrade: check cosmoctl ## Test the upgrade from the release $(UPGRADE_FROM). The cluster is recreated.
 	$(MAKE) down
@@ -179,12 +193,18 @@ ldap: tools ## Deploy an OpenLDAP server for the tests of LDAP authentication.
 		--dry-run=client -o yaml | kubectl apply -f -
 
 images: tools ## Build the images from the local source and import them to the cluster.
-	cd $(ROOT) && DOCKER_BUILDKIT=1 docker build . -f dockerfile/controller-manager.Dockerfile -t cosmo-controller-manager:$(IMAGE_TAG)
-	cd $(ROOT) && DOCKER_BUILDKIT=1 docker build . -f dockerfile/dashboard.Dockerfile -t cosmo-dashboard:$(IMAGE_TAG)
+	# the two images at the same time
+	cd $(ROOT) && IMAGE_TAG=$(IMAGE_TAG) docker buildx bake -f e2e/docker-bake.hcl --load
+	# `make install` restarts COSMO to use the new images (also after a failed import of a part of them).
+	# Not for `make -j`: install must run after images.
+	touch $(BIN)/images-imported
 	./hack/import-images.sh $(CLUSTER_NAME) cosmo-controller-manager:$(IMAGE_TAG) cosmo-dashboard:$(IMAGE_TAG)
 
 install: tools ## Install COSMO with the helm chart.
 	helm dependency update $(ROOT)/charts/cosmo
+	# the images are new to a running COSMO when they are imported after the last install
+	@if [[ -f $(BIN)/images-imported ]] && helm status cosmo -n cosmo-system >/dev/null 2>&1; then \
+		touch $(BIN)/images-restart; fi
 	helm upgrade --install cosmo $(ROOT)/charts/cosmo \
 		--namespace cosmo-system --create-namespace \
 		--set domain=$(E2E_DOMAIN) \
@@ -199,13 +219,17 @@ install: tools ## Install COSMO with the helm chart.
 		$(LDAP_SETTINGS) \
 		$(if $(SESSION_MAX_MINUTES),--set dashboard.session.maxMinutes=$(SESSION_MAX_MINUTES)) \
 		--wait
-	# restart to use the new images (same tag)
-	kubectl rollout restart deploy -n cosmo-system cosmo-controller-manager cosmo-dashboard
-	kubectl rollout status deploy -n cosmo-system cosmo-controller-manager cosmo-dashboard
-	# Traefik loads the plugins from the controller-manager only when it starts,
-	# so restart it after the controller-manager to use the plugins in the new image
-	kubectl rollout restart deploy -n cosmo-system cosmo-traefik
-	kubectl rollout status deploy -n cosmo-system cosmo-traefik
+	# Restart COSMO to use the new images (same tag), only when they are new to it: a change of the settings
+	# restarts the pods that use them by itself (the settings of the installs are all in the pod of the dashboard;
+	# a setting which Traefik reads only when it starts would need a restart of Traefik). Traefik loads the plugins
+	# from the controller-manager only when it starts, so restart it after the controller-manager to use the plugins
+	# in the new image.
+	if [[ -f $(BIN)/images-restart ]]; then \
+		kubectl rollout restart deploy -n cosmo-system cosmo-controller-manager cosmo-dashboard && \
+		kubectl rollout status deploy -n cosmo-system cosmo-controller-manager cosmo-dashboard && \
+		kubectl rollout restart deploy -n cosmo-system cosmo-traefik; fi
+	kubectl rollout status deploy -n cosmo-system cosmo-controller-manager cosmo-dashboard cosmo-traefik
+	rm -f $(BIN)/images-imported $(BIN)/images-restart
 	./hack/wait-leader.sh
 
 install-release: tools ## Install the release $(UPGRADE_FROM) of COSMO, for the upgrade tests.

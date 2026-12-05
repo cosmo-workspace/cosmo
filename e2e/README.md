@@ -11,7 +11,7 @@ rules of the tests, the users and the templates of the tests.
 ## Requirements
 
 - Linux (tested on Ubuntu 24.04) with 4 CPUs and 16 GB of memory, or more.
-- Docker, GNU make, Go (the version in [`go.mod`](../go.mod)) and Node.js 22.12 or later.
+- Docker with Buildx (`docker buildx bake`), GNU make, Go (the version in [`go.mod`](../go.mod)) and Node.js 22.12 or later.
 - The ports 80 and 443 of 127.0.0.1 are free. The dashboard and the workspaces are served there,
   on the hosts under `cosmo-e2e.test`. The browser of the tests resolves them to 127.0.0.1, so no DNS setup is needed.
 
@@ -38,8 +38,9 @@ make down   # delete the cluster
 
 ### Tests that need another install
 
-Some cases need other settings of COSMO (`install:` in the case). These targets reinstall COSMO with the settings,
-run the tests, and reinstall it back:
+Some cases need other settings of COSMO (`install:` in the case). These targets reinstall COSMO with the settings
+of each install and run the tests, one install after another, and reinstall it with the default settings once at
+the end, also after a failure (`RESTORE=` keeps the last install):
 
 | Target | Install |
 |---|---|
