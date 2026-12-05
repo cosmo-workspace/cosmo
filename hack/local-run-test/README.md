@@ -4,7 +4,7 @@ A k3d cluster with COSMO, cert-manager, Argo CD and OpenLDAP, for developing COS
 See the [development guide](../../docs/development/README.md) for the other ways to build and test COSMO,
 and [`e2e/`](../../e2e/README.md) for the E2E tests, which use a cluster of their own.
 
-The Makefile downloads k3d, kubectl and helm into `bin/`, installs the argocd CLI there with sudo, and uses
+The Makefile downloads k3d, kubectl, helm and the argocd CLI into `bin/` at fixed versions, and uses
 `bin/kubeconfig` for the cluster. `make run-local` needs tmux.
 
 ## URLs

@@ -9,11 +9,11 @@ Thank you for your interest in COSMO.
 
 - Start from the latest `main`, and keep a pull request to one topic.
 - Add or update the tests, and run them before you push (see [Tests](docs/development/README.md#tests)).
-  Commit the generated files and snapshots that `make test` updates. After a change of `api/`, the webhooks or
-  `config/user-addon/`, also run `make kustomize && make -C charts`, which copies the generated CRDs, the webhook
-  manifests and the default UserAddon into the chart, and commit them. The chart gets the default UserAddon from
-  `config/user-addon/traefik-middleware/cosmo-username-headers-addon.yaml`: after a change of
-  `cosmo-username-headers.yaml` next to it, make the same change in that file by hand first.
+  Commit the generated files and snapshots that `make test` updates (also the copies of the CRDs, the webhook
+  manifests and the default UserAddon in the chart, and the reference documentation). The chart gets the default
+  UserAddon from `config/user-addon/traefik-middleware/cosmo-username-headers-addon.yaml`: after a change of
+  `cosmo-username-headers.yaml` next to it, run `make -C config/user-addon/traefik-middleware` first, which builds
+  cosmoctl and generates that file from `cosmo-username-headers.yaml`.
 - Write in the description what changes for the users of COSMO (behavior, chart values, flags, steps on upgrade),
   or that nothing does.
 - Update the documents in [`docs/`](docs/README.md) together with the change.

@@ -11,8 +11,7 @@ work together, and [CONTRIBUTING.md](../../CONTRIBUTING.md) for how to send a ch
 - [Bun](https://bun.sh) for the dashboard UI ([`web/dashboard-ui`](../../web/dashboard-ui)), the code
   generated from [`proto/`](../../proto) and the E2E tests. Bun installs the packages (`bun install`, from
   `bun.lock`) and runs the scripts and the tools (`bunfig.toml`), so Node.js is not needed. The CI uses Bun 1.4.5.
-- For [`hack/local-run-test`](../../hack/local-run-test/README.md): tmux, and sudo (its Makefile installs the
-  argocd CLI with sudo).
+- For `make run-local` of [`hack/local-run-test`](../../hack/local-run-test/README.md): tmux.
 
 The Makefiles install the other tools at fixed versions into `bin/` of their directories: controller-gen,
 setup-envtest, kustomize, helm, helm-docs and crd-ref-docs into `bin/` (each version kept as `bin/<tool>-<version>`), and the generators
@@ -43,7 +42,7 @@ make docker-build                 # build the images (runs make test first)
 make manifests generate           # generate the CRDs, the webhook manifests and the DeepCopy functions
 make proto-generate               # generate the code of the API from proto/ (Go and TypeScript)
 make docs                         # generate the reference documentation (docs/reference, the values in charts/cosmo/README.md)
-make kustomize && make -C charts  # copy the generated CRDs and webhook manifests into the chart
+make -C charts                    # copy the generated CRDs, webhook manifests and default UserAddon into the chart (also run by make test)
 ```
 
 COSMO is installed only with the Helm chart. `make install` applies only the CRDs to the cluster of the current
@@ -53,8 +52,8 @@ kubeconfig.
 
 | What | Command | Notes |
 |---|---|---|
-| Go (controllers, webhooks, dashboard server, cosmoctl) | `make test` | Runs the generators, `make docs` and `go fmt` first. Uses envtest (a local kube-apiserver and etcd), downloaded by `setup-envtest`. Many tests compare with snapshots in `__snapshots__/`; `make clear-snapshots` removes them to write them again. |
-| Helm chart | `make helm && PATH="$PWD/bin:$PATH" make -C charts test` | Snapshot tests with [chartsnap](https://github.com/jlandowner/helm-chartsnap) (installed as a helm plugin by the Makefile). Update the snapshots with `CHARTSNAP_OPT=-u`. |
+| Go (controllers, webhooks, dashboard server, cosmoctl) | `make test` | Runs the generators, `make -C charts`, `make docs` and `go fmt` first. Uses envtest (a local kube-apiserver and etcd), downloaded by `setup-envtest`. Many tests compare with snapshots in `__snapshots__/`; `make clear-snapshots` removes them to write them again. |
+| Helm chart | `make -C charts test` | Snapshot tests with [chartsnap](https://github.com/jlandowner/helm-chartsnap) (installed as a helm plugin by the Makefile). Update the snapshots with `CHARTSNAP_OPT=-u`. |
 | Dashboard UI | `make ui-test`, or `bun run test --run` in `web/dashboard-ui` | Vitest. `bun run test` watches the files. Not `bun test`, which is the test runner of Bun. |
 | End to end | `make -C e2e up test` | Playwright against COSMO built from the source on a k3d cluster. Run `make -C e2e deps` once on each machine first (it installs the libraries for Chromium with sudo). See [`e2e/README.md`](../../e2e/README.md). |
 | GitHub Actions | `make lint-actions` | actionlint, in Docker. |
