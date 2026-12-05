@@ -28,20 +28,6 @@ type GVKNameGetter interface {
 	GetName() string
 }
 
-func ExistInLastApplyed(inst cosmov1alpha1.InstanceObject, targetObj GVKNameGetter) bool {
-	lastApplied := inst.GetStatus().LastApplied
-	if len(lastApplied) == 0 {
-		return false
-	}
-
-	for _, ref := range lastApplied {
-		if IsTarget(ref, inst.GetName(), targetObj) {
-			return true
-		}
-	}
-	return false
-}
-
 func IsTarget(ref cosmov1alpha1.ObjectRef, instanceName string, obj GVKNameGetter) bool {
 	return reflect.DeepEqual(ref.GroupVersionKind(), obj.GroupVersionKind()) && EqualInstanceResourceName(instanceName, ref.Name, obj.GetName())
 }

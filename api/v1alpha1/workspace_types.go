@@ -73,9 +73,8 @@ const (
 
 const (
 	// TemplateVars are Template variables to set WorkspaceConfig info on resources in the Template
-	WorkspaceTemplateVarDeploymentName      = "{{WORKSPACE_DEPLOYMENT_NAME}}"
-	WorkspaceTemplateVarServiceName         = "{{WORKSPACE_SERVICE_NAME}}"
-	WorkspaceTemplateVarServiceMainPortName = "{{WORKSPACE_SERVICE_MAIN_PORT_NAME}}"
+	WorkspaceTemplateVarDeploymentName = "{{WORKSPACE_DEPLOYMENT_NAME}}"
+	WorkspaceTemplateVarServiceName    = "{{WORKSPACE_SERVICE_NAME}}"
 )
 
 // NetworkRule is an abstract network configuration rule for workspace

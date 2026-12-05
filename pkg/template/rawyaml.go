@@ -1,7 +1,6 @@
 package template
 
 import (
-	"errors"
 	"fmt"
 	"maps"
 	"regexp"
@@ -18,10 +17,6 @@ const (
 	DefaultVarsNamespace = "{{NAMESPACE}}"
 	DefaultVarsTemplate  = "{{TEMPLATE}}"
 	DefaultVarsDomain    = "{{DOMAIN}}"
-)
-
-var (
-	ErrInvalidVars = errors.New("invalid Vars string")
 )
 
 type RawYAMLBuilder struct {
@@ -142,11 +137,4 @@ func FixupTemplateVarKey(key string) string {
 		key = key + "}}"
 	}
 	return key
-}
-
-func ValidCustomVars(varString string) error {
-	if strings.HasPrefix(varString, "{{") && strings.HasSuffix(varString, "}}") {
-		return nil
-	}
-	return ErrInvalidVars
 }

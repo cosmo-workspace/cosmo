@@ -427,53 +427,6 @@ func TestRawYAMLBuilder_ReplaceCustomVars(t *testing.T) {
 	}
 }
 
-func TestValidCustomVars(t *testing.T) {
-	type args struct {
-		varString string
-	}
-	tests := []struct {
-		name    string
-		args    args
-		wantErr bool
-	}{
-		{
-			name: "OK",
-			args: args{
-				varString: "{{INSTACE}}",
-			},
-			wantErr: false,
-		},
-		{
-			name: "Invalid",
-			args: args{
-				varString: "INSTACE",
-			},
-			wantErr: true,
-		},
-		{
-			name: "Invalid sufix",
-			args: args{
-				varString: "{{INSTACE)",
-			},
-			wantErr: true,
-		},
-		{
-			name: "Invalid prefix",
-			args: args{
-				varString: "$(INSTACE}}",
-			},
-			wantErr: true,
-		},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			if err := ValidCustomVars(tt.args.varString); (err != nil) != tt.wantErr {
-				t.Errorf("ValidCustomVars() error = %v, wantErr %v", err, tt.wantErr)
-			}
-		})
-	}
-}
-
 func TestFixupTemplateVarKey(t *testing.T) {
 	type args struct {
 		key string
