@@ -558,6 +558,69 @@ spec:
 			Expect(err).Should(HaveOccurred())
 		})
 	})
+	DescribeTable("when creating workspace with invalid vars",
+		func(vars map[string]string, wantErr string) {
+			ctx := context.Background()
+			ws := cosmov1alpha1.Workspace{
+				ObjectMeta: metav1.ObjectMeta{
+					Name:      "testws-invalid-vars",
+					Namespace: "cosmo-user-testuser-ws",
+				},
+				Spec: cosmov1alpha1.WorkspaceSpec{
+					Template: cosmov1alpha1.TemplateRef{Name: tmpl.GetName()},
+					Vars:     vars,
+				},
+			}
+			Expect(k8sClient.Create(ctx, &ws)).Should(MatchError(ContainSubstring(wantErr)))
+		},
+		Entry("❌ a var set by COSMO", map[string]string{"DOMAIN": "example.com", "USER": "bob"}, "var {{USER}} is set by COSMO"),
+		Entry("❌ a var set by COSMO in braces", map[string]string{"DOMAIN": "example.com", "{{WORKSPACE_SERVICE_NAME}}": "svc"}, "var {{WORKSPACE_SERVICE_NAME}} is set by COSMO"),
+		Entry("❌ the same var twice", map[string]string{"DOMAIN": "example.com", "IMAGE_TAG": "latest", "{{IMAGE_TAG}}": "v1"}, "vars IMAGE_TAG and {{IMAGE_TAG}} are the same var"),
+	)
+
+	Context("when a template stops requiring a var set by COSMO", func() {
+		It("should pass the updates of an existing workspace with the var, but deny changing its vars", func() {
+			ctx := context.Background()
+
+			userVarTmpl := tmpl.DeepCopy()
+			userVarTmpl.SetName("user-var-tmpl")
+			userVarTmpl.SetResourceVersion("")
+			userVarTmpl.Spec.RequiredVars = append(userVarTmpl.Spec.RequiredVars, cosmov1alpha1.RequiredVarSpec{Var: "{{USER}}"})
+			Expect(k8sClient.Create(ctx, userVarTmpl)).Should(Succeed())
+			waitSyncedToCache(userVarTmpl)
+
+			// the template requires the var, so the var is accepted (but COSMO sets its value)
+			ws := cosmov1alpha1.Workspace{
+				ObjectMeta: metav1.ObjectMeta{
+					Name:      "testws-user-var",
+					Namespace: "cosmo-user-testuser-ws",
+				},
+				Spec: cosmov1alpha1.WorkspaceSpec{
+					Template: cosmov1alpha1.TemplateRef{Name: userVarTmpl.GetName()},
+					Vars:     map[string]string{"DOMAIN": "example.com", "USER": "bob"},
+				},
+			}
+			Expect(k8sClient.Create(ctx, &ws)).Should(Succeed())
+
+			userVarTmpl.Spec.RequiredVars = tmpl.Spec.RequiredVars
+			Expect(k8sClient.Update(ctx, userVarTmpl)).Should(Succeed())
+			// wait until the webhook sees it: a new workspace with the var is denied
+			Eventually(func() error {
+				w := ws.DeepCopy()
+				w.ObjectMeta = metav1.ObjectMeta{Name: "testws-user-var-2", Namespace: ws.Namespace}
+				return k8sClient.Create(ctx, w, client.DryRunAll)
+			}, time.Second*10).Should(MatchError(ContainSubstring("var {{USER}} is set by COSMO")))
+
+			// the workspace can still be updated, e.g. stopped
+			Expect(k8sClient.Get(ctx, client.ObjectKeyFromObject(&ws), &ws)).Should(Succeed())
+			ws.Spec.Replicas = ptr.To(int64(0))
+			Expect(k8sClient.Update(ctx, &ws)).Should(Succeed())
+
+			// changing the vars is denied
+			ws.Spec.Vars["IMAGE_TAG"] = "v1"
+			Expect(k8sClient.Update(ctx, &ws)).Should(MatchError(ContainSubstring("var {{USER}} is set by COSMO")))
+		})
+	})
 })
 
 func TestNetworkRulesByService(t *testing.T) {

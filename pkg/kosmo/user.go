@@ -8,11 +8,13 @@ import (
 
 	"k8s.io/apimachinery/pkg/api/equality"
 	apierrs "k8s.io/apimachinery/pkg/api/errors"
+	"k8s.io/apimachinery/pkg/api/meta"
 	"k8s.io/apimachinery/pkg/types"
 
 	cosmov1alpha1 "github.com/cosmo-workspace/cosmo/api/v1alpha1"
 	"github.com/cosmo-workspace/cosmo/pkg/clog"
 	"github.com/cosmo-workspace/cosmo/pkg/kubeutil"
+	"github.com/cosmo-workspace/cosmo/pkg/useraddon"
 )
 
 func (c *Client) GetUser(ctx context.Context, name string) (*cosmov1alpha1.User, error) {
@@ -70,6 +72,10 @@ func (c *Client) CreateUser(ctx context.Context, username string, displayName st
 		Roles:       userrole,
 		AuthType:    authtype,
 		Addons:      addons,
+	}
+
+	if err := c.validateAddonVars(ctx, addons, nil); err != nil {
+		return nil, err
 	}
 
 	log.Debug().Info("creating user object", "user", user)
@@ -173,6 +179,9 @@ func (c *Client) UpdateUser(ctx context.Context, username string, opts UpdateUse
 	}
 	if !equality.Semantic.DeepEqual(before.Spec.Addons, user.Spec.Addons) {
 		logr.Debug().Info("addons changed", "addons", opts.UserAddons)
+		if err := c.validateAddonVars(ctx, user.Spec.Addons, before.Spec.Addons); err != nil {
+			return nil, err
+		}
 	}
 
 	if err := c.Update(ctx, user); err != nil {
@@ -181,4 +190,64 @@ func (c *Client) UpdateUser(ctx context.Context, username string, opts UpdateUse
 	}
 
 	return user, nil
+}
+
+// validateAddonVars returns a BadRequest error when the vars of an addon which is added or whose vars change are
+// invalid. The same check is done in the webhook.
+func (c *Client) validateAddonVars(ctx context.Context, addons, oldAddons []cosmov1alpha1.UserAddon) error {
+	if len(addons) == 0 {
+		return nil
+	}
+	addonTmpls, err := c.ListUserAddonTemplates(ctx)
+	if err != nil {
+		return err
+	}
+	for _, a := range changedAddons(addonTmpls, addons, oldAddons) {
+		if err := useraddon.ValidateVars(a.addon, a.tmpl); err != nil {
+			return apierrs.NewBadRequest(fmt.Sprintf("vars check failed for addon '%s': %v", a.addon.Template.Name, err))
+		}
+	}
+	return nil
+}
+
+type addonWithTemplate struct {
+	addon cosmov1alpha1.UserAddon
+	tmpl  cosmov1alpha1.TemplateObject
+}
+
+// changedAddons returns the addons which are added or whose template or vars change, with their templates and the
+// scope of them, which the webhook sets: a request may not have it, e.g. from cosmoctl, while the addons of the stored
+// user have it. An addon without its template is not returned (the webhook reports it).
+func changedAddons(tmpls []cosmov1alpha1.TemplateObject, addons, oldAddons []cosmov1alpha1.UserAddon) []addonWithTemplate {
+	var changed []addonWithTemplate
+	for _, addon := range addons {
+		tmpl := findAddonTemplate(tmpls, addon)
+		if tmpl == nil {
+			continue
+		}
+		addon.Template.ClusterScoped = tmpl.GetScope() == meta.RESTScopeRoot
+		if useraddon.VarsChanged(addon, oldAddons) {
+			changed = append(changed, addonWithTemplate{addon: addon, tmpl: tmpl})
+		}
+	}
+	return changed
+}
+
+// findAddonTemplate returns the template of the addon. The scope of the template may not be set yet in a request (the
+// webhook sets it), so a Template is used before a ClusterTemplate of the name, as the webhook does.
+func findAddonTemplate(tmpls []cosmov1alpha1.TemplateObject, addon cosmov1alpha1.UserAddon) cosmov1alpha1.TemplateObject {
+	var found cosmov1alpha1.TemplateObject
+	for _, t := range tmpls {
+		if t.GetName() != addon.Template.Name {
+			continue
+		}
+		clusterScoped := t.GetScope() == meta.RESTScopeRoot
+		if clusterScoped == addon.Template.ClusterScoped {
+			return t
+		}
+		if !addon.Template.ClusterScoped && found == nil {
+			found = t
+		}
+	}
+	return found
 }

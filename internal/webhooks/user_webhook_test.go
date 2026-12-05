@@ -345,6 +345,76 @@ var _ = Describe("User webhook", func() {
 			Ω(UserSnapshot(&user)).Should(MatchSnapShot())
 		})
 	})
+	Context("when creating user with a var set by COSMO in the vars of an addon", func() {
+		It("should deny", func() {
+			ctx := context.Background()
+
+			for _, name := range []string{"USER", "{{USER_NAME}}", "NAMESPACE"} {
+				user := cosmov1alpha1.User{}
+				user.SetName("testuser-addon-reserved-var")
+				user.Spec = cosmov1alpha1.UserSpec{
+					Addons: []cosmov1alpha1.UserAddon{
+						{
+							Template: cosmov1alpha1.UserAddonTemplateRef{Name: clusterUserAddon.GetName()},
+							Vars:     map[string]string{name: "bob"},
+						},
+					},
+				}
+				Expect(k8sClient.Create(ctx, &user)).Should(MatchError(ContainSubstring("is set by COSMO")), name)
+			}
+		})
+	})
+
+	Context("when updating user with an addon with a var set by COSMO", func() {
+		It("should pass the updates which do not change the addon, but deny changing its vars", func() {
+			ctx := context.Background()
+
+			userVarAddon := cosmov1alpha1.Template{
+				ObjectMeta: metav1.ObjectMeta{
+					Name: "user-var-addon-test",
+					Labels: map[string]string{
+						cosmov1alpha1.TemplateLabelKeyType: cosmov1alpha1.TemplateLabelEnumTypeUserAddon,
+					},
+				},
+				Spec: cosmov1alpha1.TemplateSpec{
+					RequiredVars: []cosmov1alpha1.RequiredVarSpec{{Var: "{{USER}}"}},
+				},
+			}
+			Expect(k8sClient.Create(ctx, &userVarAddon)).Should(Succeed())
+			waitSyncedToCache(&userVarAddon)
+
+			// the template requires the var, so the var is accepted (but COSMO sets its value)
+			user := cosmov1alpha1.User{}
+			user.SetName("testuser-addon-user-var")
+			user.Spec = cosmov1alpha1.UserSpec{
+				Addons: []cosmov1alpha1.UserAddon{
+					{
+						Template: cosmov1alpha1.UserAddonTemplateRef{Name: userVarAddon.GetName()},
+						Vars:     map[string]string{"USER": "bob"},
+					},
+				},
+			}
+			Expect(k8sClient.Create(ctx, &user)).Should(Succeed())
+
+			userVarAddon.Spec.RequiredVars = nil
+			Expect(k8sClient.Update(ctx, &userVarAddon)).Should(Succeed())
+			// wait until the webhook sees it: a new user with the var is denied
+			Eventually(func() error {
+				u := user.DeepCopy()
+				u.ObjectMeta = metav1.ObjectMeta{Name: "testuser-addon-user-var-2"}
+				return k8sClient.Create(ctx, u, client.DryRunAll)
+			}, time.Second*10).Should(MatchError(ContainSubstring("var {{USER}} is set by COSMO")))
+
+			// the user can still be updated
+			Expect(k8sClient.Get(ctx, client.ObjectKeyFromObject(&user), &user)).Should(Succeed())
+			user.Spec.DisplayName = "changed"
+			Expect(k8sClient.Update(ctx, &user)).Should(Succeed())
+
+			// changing the vars of the addon is denied
+			user.Spec.Addons[0].Vars["FOO"] = "bar"
+			Expect(k8sClient.Update(ctx, &user)).Should(MatchError(ContainSubstring("var {{USER}} is set by COSMO")))
+		})
+	})
 })
 
 func Test_validName(t *testing.T) {

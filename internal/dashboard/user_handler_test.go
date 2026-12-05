@@ -170,6 +170,13 @@ var _ = Describe("Dashboard server [User]", func() {
 				AuthType: "INVALID"}),
 			Entry("no name", privilegedUser, &dashv1alpha1.CreateUserRequest{
 				UserName: ""}),
+			Entry("addon with a var set by COSMO", privilegedUser, &dashv1alpha1.CreateUserRequest{
+				UserName: "create-user-reserved-var",
+				Addons: []*dashv1alpha1.UserAddon{{
+					Template: "user-tmpl-reserved-var",
+					Vars:     map[string]string{"USER": "bob"},
+				}},
+			}, withNamespace(0), withUserAddon("user-tmpl-reserved-var")),
 			Entry("user already exist", privilegedUser, &dashv1alpha1.CreateUserRequest{
 				UserName: "create-user-existing",
 			}, withUser("create-user-existing")),

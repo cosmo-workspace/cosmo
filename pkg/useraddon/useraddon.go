@@ -2,7 +2,9 @@ package useraddon
 
 import (
 	"fmt"
+	"slices"
 
+	"k8s.io/apimachinery/pkg/api/equality"
 	v1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/util/validation"
@@ -56,6 +58,26 @@ func InstanceName(addonTmplName, userName string) (name string) {
 	return name
 }
 
+// ReservedVars are the vars which COSMO sets in the vars of the Instance of a UserAddon. They cannot be set in the vars
+// of a UserAddon. {{NAMESPACE}} is set in the vars for a ClusterInstance, which has no namespace.
+var ReservedVars = []string{
+	template.DefaultVarsNamespace,
+	cosmov1alpha1.TemplateVarUser,
+	cosmov1alpha1.TemplateVarUserName,
+}
+
+// ValidateVars returns an error when the vars of the UserAddon set a reserved var or set a var twice.
+func ValidateVars(addon cosmov1alpha1.UserAddon, tmpl cosmov1alpha1.TemplateObject) error {
+	return template.ValidateVarNames(addon.Vars, ReservedVars, tmpl.GetSpec().RequiredVars)
+}
+
+// VarsChanged returns true when oldAddons has no UserAddon of the same template (and scope) with the same vars as addon.
+func VarsChanged(addon cosmov1alpha1.UserAddon, oldAddons []cosmov1alpha1.UserAddon) bool {
+	return !slices.ContainsFunc(oldAddons, func(o cosmov1alpha1.UserAddon) bool {
+		return o.Template == addon.Template && equality.Semantic.DeepEqual(o.Vars, addon.Vars)
+	})
+}
+
 func PatchUserAddonInstanceAsDesired(inst cosmov1alpha1.InstanceObject, addon cosmov1alpha1.UserAddon, user cosmov1alpha1.User, scheme *runtime.Scheme) error {
 
 	// set label
@@ -70,12 +92,8 @@ func PatchUserAddonInstanceAsDesired(inst cosmov1alpha1.InstanceObject, addon co
 	inst.GetSpec().Template = cosmov1alpha1.TemplateRef{Name: EmptyTemplateObject(addon).GetName()}
 
 	// add default vars
-	var vars map[string]string
-	if addon.Vars == nil {
-		vars = make(map[string]string)
-	} else {
-		vars = copyMap(addon.Vars)
-	}
+	// the vars set by COSMO always win over the vars of the UserAddon
+	vars := template.WithoutReservedVars(addon.Vars, ReservedVars)
 	vars[template.DefaultVarsNamespace] = cosmov1alpha1.UserNamespace(user.Name)
 	vars[cosmov1alpha1.TemplateVarUser] = user.Name
 	vars[cosmov1alpha1.TemplateVarUserName] = user.Name
@@ -90,14 +108,4 @@ func PatchUserAddonInstanceAsDesired(inst cosmov1alpha1.InstanceObject, addon co
 	}
 
 	return nil
-}
-
-// TODO use maps in Go 1.21 instead
-func copyMap(m map[string]string) map[string]string {
-	m2 := make(map[string]string)
-
-	for key, value := range m {
-		m2[key] = value
-	}
-	return m2
 }

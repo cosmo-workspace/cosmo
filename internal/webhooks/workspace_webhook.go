@@ -7,7 +7,9 @@ import (
 	"net/http"
 	"sort"
 
+	admissionv1 "k8s.io/api/admission/v1"
 	corev1 "k8s.io/api/core/v1"
+	"k8s.io/apimachinery/pkg/api/equality"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/types"
@@ -221,10 +223,28 @@ func (h *WorkspaceValidationWebhookHandler) Handle(ctx context.Context, req admi
 	}
 	log.DebugAll().DumpObject(h.Client.Scheme(), ws, "request workspace")
 
+	var old *cosmov1alpha1.Workspace
+	if req.Operation == admissionv1.Update {
+		old = &cosmov1alpha1.Workspace{}
+		if err := h.Decoder.DecodeRaw(req.OldObject, old); err != nil {
+			log.Error(err, "failed to decode old object")
+			return admission.Errored(http.StatusBadRequest, err)
+		}
+	}
+
 	err = h.validateWorkspace(ctx, ws)
 	if err != nil {
 		log.Error(err, "validation failed")
 		return admission.Errored(http.StatusForbidden, err)
+	}
+
+	// check the vars only on create and when the vars or the template change, so that an existing Workspace can
+	// still be updated, e.g. stopped
+	if old == nil || !equality.Semantic.DeepEqual(old.Spec.Vars, ws.Spec.Vars) || old.Spec.Template != ws.Spec.Template {
+		if err := h.validateVars(ctx, ws); err != nil {
+			log.Error(err, "validation failed")
+			return admission.Errored(http.StatusForbidden, fmt.Errorf("vars check failed: %w", err))
+		}
 	}
 
 	err = h.validateTemplatePermission(ctx, ws)
@@ -249,6 +269,14 @@ func (h *WorkspaceValidationWebhookHandler) validateWorkspace(ctx context.Contex
 	}
 
 	return nil
+}
+
+func (h *WorkspaceValidationWebhookHandler) validateVars(ctx context.Context, ws *cosmov1alpha1.Workspace) error {
+	var tmpl cosmov1alpha1.Template
+	if err := h.Client.Get(ctx, types.NamespacedName{Name: ws.Spec.Template.Name}, &tmpl); err != nil {
+		return fmt.Errorf("failed to fetch template %s :%w", ws.Spec.Template.Name, err)
+	}
+	return workspace.ValidateVars(ws, &tmpl)
 }
 
 func (h *WorkspaceValidationWebhookHandler) validateTemplatePermission(ctx context.Context, ws *cosmov1alpha1.Workspace) error {

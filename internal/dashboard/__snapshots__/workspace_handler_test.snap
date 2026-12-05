@@ -185,6 +185,9 @@ SnapShot = 'not_found: failed to get user: User.cosmo-workspace.github.io "xxxxx
 SnapShot = """
 internal: failed to create workspace: Workspace.cosmo-workspace.github.io \"XXXX\" is invalid: metadata.name: Invalid value: \"XXXX\": a lowercase RFC 1123 subdomain must consist of lower case alphanumeric characters, '-' or '.', and must start and end with an alphanumeric character (e.g. 'example.com', regex used for validation is '[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*')"""
 
+['Dashboard server [Workspace] [CreateWorkspace] ❌ fail with invalid request: var set by COSMO 1']
+SnapShot = 'invalid_argument: vars check failed: var {{USER}} is set by COSMO and cannot be set in vars'
+
 ['Dashboard server [Workspace] [CreateWorkspace] ❌ fail with invalid request: workspace already exists 1']
 SnapShot = 'already_exists: failed to create workspace: workspaces.cosmo-workspace.github.io "existing-ws" already exists'
 
@@ -687,6 +690,9 @@ SnapShot = 'not_found: failed to get workspace: Workspace.cosmo-workspace.github
 
 ['Dashboard server [Workspace] [UpdateWorkspace] ❌ fail with invalid request: no change 1']
 SnapShot = 'invalid_argument: no change'
+
+['Dashboard server [Workspace] [UpdateWorkspace] ❌ fail with invalid request: var set by COSMO 1']
+SnapShot = 'invalid_argument: vars check failed: var {{WORKSPACE}} is set by COSMO and cannot be set in vars'
 
 ['Dashboard server [Workspace] [UpsertNetworkRule] ✅ success in normal context: insert the same excluding path 1']
 SnapShot = """

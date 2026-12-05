@@ -9,6 +9,7 @@ import (
 
 	cosmov1alpha1 "github.com/cosmo-workspace/cosmo/api/v1alpha1"
 	"github.com/cosmo-workspace/cosmo/pkg/kubeutil"
+	"github.com/cosmo-workspace/cosmo/pkg/template"
 )
 
 func JSONPatch(op, path string, value any) (string, error) {
@@ -85,15 +86,26 @@ func svcPorts(netRules []cosmov1alpha1.NetworkRule) []corev1.ServicePort {
 	return ports
 }
 
+// ReservedVars are the vars which COSMO sets in the vars of the Instance of a Workspace. They cannot be set in the vars
+// of a Workspace. The vars replaced before the vars of the Instance, e.g. {{INSTANCE}}, are not in the list, because
+// the vars of a Workspace cannot override them.
+var ReservedVars = []string{
+	cosmov1alpha1.URLVarWorkspaceName,
+	cosmov1alpha1.URLVarUserName,
+	cosmov1alpha1.WorkspaceTemplateVarDeploymentName,
+	cosmov1alpha1.WorkspaceTemplateVarServiceName,
+}
+
+// ValidateVars returns an error when the vars of the Workspace set a reserved var or set a var twice.
+func ValidateVars(ws *cosmov1alpha1.Workspace, tmpl cosmov1alpha1.TemplateObject) error {
+	return template.ValidateVarNames(ws.Spec.Vars, ReservedVars, tmpl.GetSpec().RequiredVars)
+}
+
 func varsWithWorkspaceDefault(ws *cosmov1alpha1.Workspace) map[string]string {
 	user := cosmov1alpha1.UserNameByNamespace(ws.GetNamespace())
 
-	var vars map[string]string
-	if ws.Spec.Vars == nil {
-		vars = make(map[string]string)
-	} else {
-		vars = copyMap(ws.Spec.Vars)
-	}
+	// the vars set by COSMO always win over the vars of the Workspace
+	vars := template.WithoutReservedVars(ws.Spec.Vars, ReservedVars)
 	// urlvar
 	vars[cosmov1alpha1.URLVarWorkspaceName] = ws.GetName()
 	vars[cosmov1alpha1.URLVarUserName] = user
@@ -103,14 +115,4 @@ func varsWithWorkspaceDefault(ws *cosmov1alpha1.Workspace) map[string]string {
 	vars[cosmov1alpha1.WorkspaceTemplateVarServiceName] = ws.Status.Config.ServiceName
 
 	return vars
-}
-
-// TODO use maps in Go 1.21 instead
-func copyMap(m map[string]string) map[string]string {
-	m2 := make(map[string]string)
-
-	for key, value := range m {
-		m2[key] = value
-	}
-	return m2
 }

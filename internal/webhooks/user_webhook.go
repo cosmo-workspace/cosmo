@@ -9,6 +9,7 @@ import (
 	"regexp"
 	"strconv"
 
+	admissionv1 "k8s.io/api/admission/v1"
 	"k8s.io/apimachinery/pkg/api/meta"
 	"k8s.io/apimachinery/pkg/types"
 	ctrl "sigs.k8s.io/controller-runtime"
@@ -156,6 +157,16 @@ func (h *UserValidationWebhookHandler) Handle(ctx context.Context, req admission
 	}
 	log.DumpObject(h.Client.Scheme(), user, "request user")
 
+	var oldAddons []cosmov1alpha1.UserAddon
+	if req.Operation == admissionv1.Update {
+		old := &cosmov1alpha1.User{}
+		if err := h.Decoder.DecodeRaw(req.OldObject, old); err != nil {
+			log.Error(err, "failed to decode old object")
+			return admission.Errored(http.StatusBadRequest, err)
+		}
+		oldAddons = old.Spec.Addons
+	}
+
 	// check user name is valid for namespace
 	if !validName(user.Name) {
 		return admission.Errored(http.StatusBadRequest, fmt.Errorf("metadata.name: Invalid value: '%s': a DNS-1123 label must consist of lower case alphanumeric characters or '-', and must start and end with an alphanumeric character (e.g. 'my-name',  or '123-abc', regex used for validation is '[a-z0-9]([-a-z0-9]*[a-z0-9])?')", user.Name))
@@ -179,6 +190,15 @@ func (h *UserValidationWebhookHandler) Handle(ctx context.Context, req admission
 			if err != nil {
 				log.Error(err, "failed to create addon", "user", user.Name, "addon", tmpl.GetName())
 				return admission.Denied(fmt.Sprintf("failed to create addon %s :%v", tmpl.GetName(), err))
+			}
+
+			// check the vars only when the addon is added or its vars change, so that an existing User can still be
+			// updated
+			if useraddon.VarsChanged(addon, oldAddons) {
+				if err := useraddon.ValidateVars(addon, tmpl); err != nil {
+					log.Info("invalid vars of addon", "user", user.Name, "addon", tmpl.GetName(), "error", err.Error())
+					return admission.Denied(fmt.Sprintf("vars check failed for addon '%s': %v", tmpl.GetName(), err))
+				}
 			}
 
 			// check if template type is useraddon
