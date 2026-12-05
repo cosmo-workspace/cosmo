@@ -43,6 +43,11 @@ Confirm followings before installation.
 - [kubectl](https://kubernetes.io/ja/docs/tasks/tools/install-kubectl/) and [helm](https://helm.sh/docs/intro/install/) is installed in PATH.
 - kubectl current context to the cluster where you install COSMO.
 
+Only one release of COSMO can be installed in a cluster. The chart creates cluster-wide resources with fixed names (the
+ClusterRoles and ClusterRoleBindings `cosmo-*`, and the webhook configurations), which do not change with the name or
+the namespace of the release, so a second release fails on them. The custom resources (`Workspace`, `User`,
+`Template`, ...) and their CRDs are cluster-wide too, and one controller-manager handles all of them.
+
 ### 2-1. Install [`cert-manager`](https://cert-manager.io/)
 
 COSMO requires a lot of TLS certificates.
