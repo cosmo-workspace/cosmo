@@ -59,6 +59,7 @@ type options struct {
 	CookieHashKey           string
 	CookieBlockKey          string
 	CookieSessionName       string
+	CookieInsecure          bool
 	SigninURL               string
 	ResponseTimeoutSeconds  int64
 	GracefulShutdownSeconds int64
@@ -109,6 +110,7 @@ MIT 2023 cosmo-workspace/cosmo
 	rootCmd.PersistentFlags().StringVar(&o.CookieHashKey, "cookie-hashkey", "", "Cookie hashkey")
 	rootCmd.PersistentFlags().StringVar(&o.CookieBlockKey, "cookie-blockkey", "", "Cookie blockkey")
 	rootCmd.PersistentFlags().StringVar(&o.CookieSessionName, "cookie-session-name", "cosmo-auth", "Cookie session name")
+	rootCmd.PersistentFlags().BoolVar(&o.CookieInsecure, "cookie-insecure", false, "Do not set Secure attribute to session cookie. Use it only when dashboard is accessed over http")
 	rootCmd.PersistentFlags().StringVar(&o.SigninURL, "signin-url", "", "Dashboard signin url")
 	rootCmd.PersistentFlags().StringVar(&o.TLSPrivateKeyPath, "tls-key", "tls.key", "TLS key file path")
 	rootCmd.PersistentFlags().StringVar(&o.TLSCertPath, "tls-cert", "tls.crt", "TLS certificate file path")
@@ -282,6 +284,7 @@ func (o *options) RunE(cmd *cobra.Command, args []string) error {
 		CookieDomain:        o.CookieDomain,
 		CookieHashKey:       o.CookieHashKey,
 		CookieBlockKey:      o.CookieBlockKey,
+		CookieInsecure:      o.CookieInsecure,
 		TLSPrivateKeyPath:   o.TLSPrivateKeyPath,
 		TLSCertPath:         o.TLSCertPath,
 		Insecure:            o.Insecure,

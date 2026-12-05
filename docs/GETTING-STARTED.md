@@ -75,7 +75,7 @@ helm upgrade --install -n cosmo-system --create-namespace cosmo-controller-manag
 # When you did't configured TLS cert '*.YOURDOMAIN.com' for traefik
 helm upgrade --install -n cosmo-system --create-namespace cosmo-controller-manager cosmo/cosmo-controller-manager \
   --set domain=$WORKSPACE_DOMAIN \
-  --set protocol=http
+  --set urlbase.protocol=http
 ```
 
 Output:

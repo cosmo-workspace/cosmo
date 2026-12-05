@@ -8,6 +8,7 @@ domain:
 # URLBase for Workspace URL to be unique
 urlbase:
   # protocol for Workspace. 'http' or 'https'
+  # 'http' (or dashboard.tls.enabled=false) also removes the Secure attribute of the session cookie of the dashboard
   protocol: https
   # hostname template for Workspace URL
   # You must include {{NETRULE}}, {{WORKSPACE}} and {{USER}} variables which are used for each Workspace URL to be unique

@@ -46,7 +46,7 @@ var _ = Describe("Dashboard server [auth]", func() {
 				Expect(res.Msg.ExpireAt).ShouldNot(BeNil())
 				res.Msg.ExpireAt = &timestamppb.Timestamp{}
 				Ω(res.Msg).To(MatchSnapShot())
-				Expect(res.Header().Get("Set-Cookie")).ShouldNot(BeNil())
+				Expect(res.Header().Get("Set-Cookie")).Should(ContainSubstring("; Secure"))
 			} else {
 				Ω(err.Error()).To(MatchSnapShot())
 				Expect(res).Should(BeNil())

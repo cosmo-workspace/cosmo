@@ -94,6 +94,10 @@ spec:
         - --cookie-hashkey=$(COOKIE_HASHKEY)
         - --cookie-blockkey=$(COOKIE_BLOCKKEY)
         - --cookie-session-name=$(COOKIE_SESSION_NAME)
+        {{- /* the session cookie is used on both the dashboard and the workspaces, so it is secure only when both are https */}}
+        {{- if or (ne (lower .Values.urlbase.protocol) "https") (not .Values.dashboard.tls.enabled) }}
+        - --cookie-insecure
+        {{- end }}
         - --signin-url=$(SIGNIN_URL)
         {{- if ne .Values.dashboard.logging.level "info" }}
         - --zap-devel=true

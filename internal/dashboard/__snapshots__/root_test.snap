@@ -12,6 +12,7 @@ Flags:
       --cookie-blockkey string              Cookie blockkey
       --cookie-domain string                Cookie domain name
       --cookie-hashkey string               Cookie hashkey
+      --cookie-insecure                     Do not set Secure attribute to session cookie. Use it only when dashboard is accessed over http
       --cookie-session-name string          Cookie session name (default "cosmo-auth")
       --graceful-shutdown-seconds int       Graceful shutdown seconds (default 10)
   -h, --help                                help for dashboard
@@ -69,6 +70,7 @@ Flags:
       --cookie-blockkey string              Cookie blockkey
       --cookie-domain string                Cookie domain name
       --cookie-hashkey string               Cookie hashkey
+      --cookie-insecure                     Do not set Secure attribute to session cookie. Use it only when dashboard is accessed over http
       --cookie-session-name string          Cookie session name (default "cosmo-auth")
       --graceful-shutdown-seconds int       Graceful shutdown seconds (default 10)
   -h, --help                                help for dashboard
@@ -126,6 +128,7 @@ Flags:
       --cookie-blockkey string              Cookie blockkey
       --cookie-domain string                Cookie domain name
       --cookie-hashkey string               Cookie hashkey
+      --cookie-insecure                     Do not set Secure attribute to session cookie. Use it only when dashboard is accessed over http
       --cookie-session-name string          Cookie session name (default "cosmo-auth")
       --graceful-shutdown-seconds int       Graceful shutdown seconds (default 10)
   -h, --help                                help for dashboard
@@ -183,6 +186,7 @@ Flags:
       --cookie-blockkey string              Cookie blockkey
       --cookie-domain string                Cookie domain name
       --cookie-hashkey string               Cookie hashkey
+      --cookie-insecure                     Do not set Secure attribute to session cookie. Use it only when dashboard is accessed over http
       --cookie-session-name string          Cookie session name (default "cosmo-auth")
       --graceful-shutdown-seconds int       Graceful shutdown seconds (default 10)
   -h, --help                                help for dashboard
