@@ -99,9 +99,11 @@ func (p *CosmoAuth) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Bypass manifest.json not to check session. By default, manifest.json is requested without cookie.
+	// Bypass the web app manifest not to check session. By default, the manifest is requested without cookie.
 	// https://developer.mozilla.org/en-US/docs/Web/Manifest
-	if strings.Contains(strings.ToLower(r.URL.Path), "/manifest.json") {
+	// Only GET and HEAD of the exact path are bypassed, and the user name headers are not passed to the backend.
+	if (r.Method == http.MethodGet || r.Method == http.MethodHead) && r.URL.Path == "/manifest.json" {
+		stripUserNameHeaders(r)
 		p.next.ServeHTTP(w, r)
 		return
 	}
