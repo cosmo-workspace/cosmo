@@ -172,6 +172,10 @@ spec:
         {{- toYaml .Values.dashboard.podSecurityContext | nindent 8 }}
       serviceAccountName: {{ .Values.dashboard.serviceAccount.name }}
       terminationGracePeriodSeconds: 10
+      {{- with .Values.dashboard.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
       volumes:
       {{- if .Values.dashboard.tls.enabled }}
       - name: cert
