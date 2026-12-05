@@ -77,10 +77,12 @@ spec:
         {{- if .Values.dashboard.podLabels }}
         {{- toYaml .Values.dashboard.podLabels | nindent 8 }}
         {{- end }}
-      {{- if .Values.dashboard.podAnnotations }}
       annotations:
+        # restart the dashboard when the data of the secret cosmo-auth-env changes
+        checksum/cosmo-auth-env: {{ (include (print $.Template.BasePath "/auth-env-secret.yaml") . | fromYaml).data | toJson | sha256sum }}
+        {{- if .Values.dashboard.podAnnotations }}
         {{- toYaml .Values.dashboard.podAnnotations | nindent 8 }}
-      {{- end }}
+        {{- end }}
     spec:
       containers:
       - args:

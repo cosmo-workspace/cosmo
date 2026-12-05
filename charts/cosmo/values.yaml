@@ -197,6 +197,7 @@ dashboard:
     # and keep them by helm lookup function at helm upgrade.
     # but when you are using ArgoCD, these secret keys are changed every sync
     # because it uses 'helm template' command and lookup function does not work.
+    # So set them when you use ArgoCD. Otherwise all users are signed out on every sync.
     secretKeys:
       immutable: false
       COOKIE_HASHKEY:
@@ -247,10 +248,21 @@ certManager:
 installDefaultUserAddon: true
 
 #
+# cosmo-auth: the Traefik plugin to authenticate the users of COSMO Dashboard and Workspaces
+#
+cosmoAuth:
+  logging:
+    # error, info or debug. Lowering the level takes effect when Traefik restarts.
+    level: info
+
+#
 # Traefik: dependency on https://github.com/traefik/traefik-helm-chart
 # We need to install Traefik with `cosmo-auth` plugin for authentication of COSMO Dashboard and Workspaces
 #
 traefik:
+  # When you set false and use your own Traefik, it must be v3.8 or later.
+  # The middleware cosmo-auth reads its settings from the secret cosmo-auth-env with `urn:k8s:secret:`,
+  # and the older versions show the values of the secret in the API and the dashboard of Traefik.
   enabled: true
 
   # Set the same namespace with controller and dashboard
@@ -295,9 +307,6 @@ traefik:
     - "--experimental.localPlugins.cosmoauth.modulename=github.com/cosmo-workspace/cosmoauth"
     # use self signed certificates for backend services
     - "--serversTransport.insecureSkipVerify=true"
-  envFrom:
-    - secretRef:
-        name: cosmo-auth-env
 
   # authenticate workspace users
   providers:

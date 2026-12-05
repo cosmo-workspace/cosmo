@@ -630,9 +630,6 @@ spec:
               fieldPath: metadata.namespace
         - name: USER
           value: traefik
-        envFrom:
-        - secretRef:
-            name: cosmo-auth-env
         image: docker.io/traefik:v3.8.0
         imagePullPolicy: IfNotPresent
         lifecycle: null
@@ -855,6 +852,9 @@ spec:
         cosmo-workspace.github.io: dashboard
         app.kubernetes.io/instance: chartsnap
         app.kubernetes.io/name: cosmo
+      annotations:
+        # restart the dashboard when the data of the secret cosmo-auth-env changes
+        checksum/cosmo-auth-env: '###DYNAMIC_FIELD###'
     spec:
       containers:
       - args:
@@ -1085,12 +1085,13 @@ metadata:
 spec:
   plugin:
     cosmoauth:
-      logLevel: DEBUG
-      cookieSessionName: "${COOKIE_SESSION_NAME}"
-      cookieDomain: "${COOKIE_DOMAIN}"
-      cookieHashKey: "${COOKIE_HASHKEY}"
-      cookieBlockKey: "${COOKIE_BLOCKKEY}"
-      signInUrl: "${SIGNIN_URL}"
+      logLevel: "INFO"
+      # Traefik reads the values from the secret, and loads them again when the secret changes
+      cookieSessionName: "urn:k8s:secret:cosmo-auth-env:COOKIE_SESSION_NAME"
+      cookieDomain: "urn:k8s:secret:cosmo-auth-env:COOKIE_DOMAIN"
+      cookieHashKey: "urn:k8s:secret:cosmo-auth-env:COOKIE_HASHKEY"
+      cookieBlockKey: "urn:k8s:secret:cosmo-auth-env:COOKIE_BLOCKKEY"
+      signInUrl: "urn:k8s:secret:cosmo-auth-env:SIGNIN_URL"
 ---
 # Source: cosmo/templates/cosmo-auth-middleware.yaml
 # remove the username headers sent by clients at first in the Workspace routes,
@@ -1107,11 +1108,13 @@ spec:
   plugin:
     cosmoauth:
       stripUserNameHeaders: true
-      cookieSessionName: "${COOKIE_SESSION_NAME}"
-      cookieDomain: "${COOKIE_DOMAIN}"
-      cookieHashKey: "${COOKIE_HASHKEY}"
-      cookieBlockKey: "${COOKIE_BLOCKKEY}"
-      signInUrl: "${SIGNIN_URL}"
+      # the plugins share the logger, so give the same log level as cosmo-auth
+      logLevel: "INFO"
+      cookieSessionName: "urn:k8s:secret:cosmo-auth-env:COOKIE_SESSION_NAME"
+      cookieDomain: "urn:k8s:secret:cosmo-auth-env:COOKIE_DOMAIN"
+      cookieHashKey: "urn:k8s:secret:cosmo-auth-env:COOKIE_HASHKEY"
+      cookieBlockKey: "urn:k8s:secret:cosmo-auth-env:COOKIE_BLOCKKEY"
+      signInUrl: "urn:k8s:secret:cosmo-auth-env:SIGNIN_URL"
 ---
 # Source: cosmo/templates/controller-manager/webhook.yaml
 apiVersion: admissionregistration.k8s.io/v1
@@ -1131,7 +1134,6 @@ webhooks:
   - v1
   - v1alpha1
   clientConfig:
-    caBundle: Cg==
     service:
       name: cosmo-webhook-service
       namespace: cosmo-system
@@ -1153,7 +1155,6 @@ webhooks:
   - v1
   - v1alpha1
   clientConfig:
-    caBundle: Cg==
     service:
       name: cosmo-webhook-service
       namespace: cosmo-system
@@ -1175,7 +1176,6 @@ webhooks:
   - v1
   - v1alpha1
   clientConfig:
-    caBundle: Cg==
     service:
       name: cosmo-webhook-service
       namespace: cosmo-system
@@ -1197,7 +1197,6 @@ webhooks:
   - v1
   - v1alpha1
   clientConfig:
-    caBundle: Cg==
     service:
       name: cosmo-webhook-service
       namespace: cosmo-system
@@ -1264,7 +1263,6 @@ webhooks:
   - v1
   - v1alpha1
   clientConfig:
-    caBundle: Cg==
     service:
       name: cosmo-webhook-service
       namespace: cosmo-system
@@ -1286,7 +1284,6 @@ webhooks:
   - v1
   - v1alpha1
   clientConfig:
-    caBundle: Cg==
     service:
       name: cosmo-webhook-service
       namespace: cosmo-system
@@ -1308,7 +1305,6 @@ webhooks:
   - v1
   - v1alpha1
   clientConfig:
-    caBundle: Cg==
     service:
       name: cosmo-webhook-service
       namespace: cosmo-system
@@ -1330,7 +1326,6 @@ webhooks:
   - v1
   - v1alpha1
   clientConfig:
-    caBundle: Cg==
     service:
       name: cosmo-webhook-service
       namespace: cosmo-system
@@ -1352,7 +1347,6 @@ webhooks:
   - v1
   - v1alpha1
   clientConfig:
-    caBundle: Cg==
     service:
       name: cosmo-webhook-service
       namespace: cosmo-system
@@ -1374,7 +1368,6 @@ webhooks:
   - v1
   - v1alpha1
   clientConfig:
-    caBundle: Cg==
     service:
       name: cosmo-webhook-service
       namespace: cosmo-system

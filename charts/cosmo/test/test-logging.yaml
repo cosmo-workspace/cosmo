@@ -9,6 +9,11 @@ testSpec:
         - /data/COOKIE_BLOCKKEY
         - /data/COOKIE_HASHKEY
         - /data/COOKIE_SESSION_NAME
+    - apiVersion: apps/v1
+      kind: Deployment
+      name: cosmo-dashboard
+      jsonPath:
+        - /spec/template/metadata/annotations/checksum~1cosmo-auth-env
 
 domain: example.com
 
@@ -17,5 +22,9 @@ controllerManager:
     level: debug
 
 dashboard:
+  logging:
+    level: debug
+
+cosmoAuth:
   logging:
     level: debug
