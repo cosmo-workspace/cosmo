@@ -198,6 +198,10 @@ dashboard:
     # because it uses 'helm template' command and lookup function does not work.
     # So set them when you use ArgoCD. Otherwise all users are signed out on every sync.
     secretKeys:
+      # Make the Secret cosmo-auth-env immutable. It is changed only by deleting it and upgrading again, e.g. to
+      # regenerate the keys or to set this false. After that, restart the dashboard with no pod of it left, e.g.
+      # scale it to 0 and back: a node may give the old values of an immutable Secret to a new pod while another
+      # pod uses the Secret, and then the dashboard uses the old keys and Traefik the new ones, and nobody can sign in.
       immutable: false
       COOKIE_HASHKEY:
       COOKIE_BLOCKKEY:
