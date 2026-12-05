@@ -17,11 +17,7 @@ testSpec:
 
 domain: example.com
 
-controllerManager:
-  nameOverride: ctm
-
-dashboard:
-  nameOverride: dsh
+nameOverride: cos
 
 traefik:
   nameOverride: tae

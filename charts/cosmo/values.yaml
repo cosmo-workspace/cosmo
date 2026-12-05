@@ -14,6 +14,16 @@ urlbase:
   # You must include {{NETRULE}}, {{WORKSPACE}} and {{USER}} variables which are used for each Workspace URL to be unique
   host: "{{NETRULE}}-{{WORKSPACE}}-{{USER}}"
 
+# The name in the label app.kubernetes.io/name of the resources (default: cosmo).
+# Set it only at the first install: it is also in the selectors of the Deployments, which cannot be changed.
+nameOverride: ""
+# The common name of the certificates of the webhooks and the dashboard that the chart makes when
+# certManager.enabled is false (default: the release name, followed by "-" and nameOverride or "cosmo" unless it
+# contains that name).
+# The chart keeps the certificates in the existing Secrets, so it takes effect only when they do not exist,
+# e.g. at the first install.
+fullnameOverride: ""
+
 #
 # COSMO Controller Manager
 #
@@ -26,8 +36,6 @@ controllerManager:
 
   replicaCount: 1
   imagePullSecrets: []
-  nameOverride: ""
-  fullnameOverride: ""
 
   serviceAccount:
     # Specifies whether a service account should be created
@@ -128,8 +136,6 @@ dashboard:
 
   replicaCount: 1
   imagePullSecrets: []
-  nameOverride: ""
-  fullnameOverride: ""
 
   serviceAccount:
     # Specifies whether a service account should be created

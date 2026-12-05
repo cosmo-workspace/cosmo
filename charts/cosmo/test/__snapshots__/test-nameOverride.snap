@@ -21,7 +21,7 @@ metadata:
   labels:
     helm.sh/chart: cosmo-1.0.0-rc8
     app.kubernetes.io/instance: chartsnap
-    app.kubernetes.io/name: cosmo
+    app.kubernetes.io/name: cos
     app.kubernetes.io/version: "v1.0.0-rc8"
     app.kubernetes.io/managed-by: Helm
   name: cosmo-controller-manager
@@ -34,7 +34,7 @@ metadata:
   labels:
     helm.sh/chart: cosmo-1.0.0-rc8
     app.kubernetes.io/instance: chartsnap
-    app.kubernetes.io/name: cosmo
+    app.kubernetes.io/name: cos
     app.kubernetes.io/version: "v1.0.0-rc8"
     app.kubernetes.io/managed-by: Helm
   name: cosmo-dashboard
@@ -147,7 +147,7 @@ metadata:
   labels:
     helm.sh/chart: cosmo-1.0.0-rc8
     app.kubernetes.io/instance: chartsnap
-    app.kubernetes.io/name: cosmo
+    app.kubernetes.io/name: cos
     app.kubernetes.io/version: "v1.0.0-rc8"
     app.kubernetes.io/managed-by: Helm
   name: cosmo-manager-role
@@ -172,7 +172,7 @@ metadata:
   labels:
     helm.sh/chart: cosmo-1.0.0-rc8
     app.kubernetes.io/instance: chartsnap
-    app.kubernetes.io/name: cosmo
+    app.kubernetes.io/name: cos
     app.kubernetes.io/version: "v1.0.0-rc8"
     app.kubernetes.io/managed-by: Helm
   name: cosmo-metrics-reader
@@ -189,7 +189,7 @@ metadata:
   labels:
     helm.sh/chart: cosmo-1.0.0-rc8
     app.kubernetes.io/instance: chartsnap
-    app.kubernetes.io/name: cosmo
+    app.kubernetes.io/name: cos
     app.kubernetes.io/version: "v1.0.0-rc8"
     app.kubernetes.io/managed-by: Helm
   name: cosmo-metrics-auth-role
@@ -214,7 +214,7 @@ metadata:
   labels:
     helm.sh/chart: cosmo-1.0.0-rc8
     app.kubernetes.io/instance: chartsnap
-    app.kubernetes.io/name: cosmo
+    app.kubernetes.io/name: cos
     app.kubernetes.io/version: "v1.0.0-rc8"
     app.kubernetes.io/managed-by: Helm
   name: cosmo-dashboard
@@ -327,7 +327,7 @@ metadata:
   labels:
     helm.sh/chart: cosmo-1.0.0-rc8
     app.kubernetes.io/instance: chartsnap
-    app.kubernetes.io/name: cosmo
+    app.kubernetes.io/name: cos
     app.kubernetes.io/version: "v1.0.0-rc8"
     app.kubernetes.io/managed-by: Helm
   name: cosmo-manager-rolebinding
@@ -347,7 +347,7 @@ metadata:
   labels:
     helm.sh/chart: cosmo-1.0.0-rc8
     app.kubernetes.io/instance: chartsnap
-    app.kubernetes.io/name: cosmo
+    app.kubernetes.io/name: cos
     app.kubernetes.io/version: "v1.0.0-rc8"
     app.kubernetes.io/managed-by: Helm
   name: cosmo-metrics-auth-rolebinding
@@ -367,7 +367,7 @@ metadata:
   labels:
     helm.sh/chart: cosmo-1.0.0-rc8
     app.kubernetes.io/instance: chartsnap
-    app.kubernetes.io/name: cosmo
+    app.kubernetes.io/name: cos
     app.kubernetes.io/version: "v1.0.0-rc8"
     app.kubernetes.io/managed-by: Helm
   name: cosmo-dashboard-rolebinding
@@ -387,7 +387,7 @@ metadata:
   labels:
     helm.sh/chart: cosmo-1.0.0-rc8
     app.kubernetes.io/instance: chartsnap
-    app.kubernetes.io/name: cosmo
+    app.kubernetes.io/name: cos
     app.kubernetes.io/version: "v1.0.0-rc8"
     app.kubernetes.io/managed-by: Helm
   name: cosmo-leader-election-role
@@ -432,7 +432,7 @@ metadata:
   labels:
     helm.sh/chart: cosmo-1.0.0-rc8
     app.kubernetes.io/instance: chartsnap
-    app.kubernetes.io/name: cosmo
+    app.kubernetes.io/name: cos
     app.kubernetes.io/version: "v1.0.0-rc8"
     app.kubernetes.io/managed-by: Helm
   name: cosmo-leader-election-rolebinding
@@ -480,7 +480,7 @@ metadata:
   labels:
     helm.sh/chart: cosmo-1.0.0-rc8
     app.kubernetes.io/instance: chartsnap
-    app.kubernetes.io/name: cosmo
+    app.kubernetes.io/name: cos
     app.kubernetes.io/version: "v1.0.0-rc8"
     app.kubernetes.io/managed-by: Helm
   name: cosmo-controller-manager-metrics-service
@@ -493,7 +493,7 @@ spec:
   selector:
     cosmo-workspace.github.io: controller-manager
     app.kubernetes.io/instance: chartsnap
-    app.kubernetes.io/name: cosmo
+    app.kubernetes.io/name: cos
 ---
 # Source: cosmo/templates/controller-manager/manager.yaml
 apiVersion: v1
@@ -502,7 +502,7 @@ metadata:
   labels:
     helm.sh/chart: cosmo-1.0.0-rc8
     app.kubernetes.io/instance: chartsnap
-    app.kubernetes.io/name: cosmo
+    app.kubernetes.io/name: cos
     app.kubernetes.io/version: "v1.0.0-rc8"
     app.kubernetes.io/managed-by: Helm
   name: cosmo-webhook-service
@@ -514,7 +514,7 @@ spec:
   selector:
     cosmo-workspace.github.io: controller-manager
     app.kubernetes.io/instance: chartsnap
-    app.kubernetes.io/name: cosmo
+    app.kubernetes.io/name: cos
 ---
 # Source: cosmo/templates/dashboard/dashboard.yaml
 apiVersion: v1
@@ -523,7 +523,7 @@ metadata:
   labels:
     helm.sh/chart: cosmo-1.0.0-rc8
     app.kubernetes.io/instance: chartsnap
-    app.kubernetes.io/name: cosmo
+    app.kubernetes.io/name: cos
     app.kubernetes.io/version: "v1.0.0-rc8"
     app.kubernetes.io/managed-by: Helm
   name: cosmo-dashboard
@@ -544,7 +544,7 @@ spec:
   selector:
     cosmo-workspace.github.io: dashboard
     app.kubernetes.io/instance: chartsnap
-    app.kubernetes.io/name: cosmo
+    app.kubernetes.io/name: cos
 ---
 # Source: cosmo/charts/traefik/templates/deployment.yaml
 apiVersion: apps/v1
@@ -722,7 +722,7 @@ metadata:
   labels:
     helm.sh/chart: cosmo-1.0.0-rc8
     app.kubernetes.io/instance: chartsnap
-    app.kubernetes.io/name: cosmo
+    app.kubernetes.io/name: cos
     app.kubernetes.io/version: "v1.0.0-rc8"
     app.kubernetes.io/managed-by: Helm
   name: cosmo-controller-manager
@@ -733,13 +733,13 @@ spec:
     matchLabels:
       cosmo-workspace.github.io: controller-manager
       app.kubernetes.io/instance: chartsnap
-      app.kubernetes.io/name: cosmo
+      app.kubernetes.io/name: cos
   template:
     metadata:
       labels:
         cosmo-workspace.github.io: controller-manager
         app.kubernetes.io/instance: chartsnap
-        app.kubernetes.io/name: cosmo
+        app.kubernetes.io/name: cos
     spec:
       containers:
       - args:
@@ -820,7 +820,7 @@ metadata:
   labels:
     helm.sh/chart: cosmo-1.0.0-rc8
     app.kubernetes.io/instance: chartsnap
-    app.kubernetes.io/name: cosmo
+    app.kubernetes.io/name: cos
     app.kubernetes.io/version: "v1.0.0-rc8"
     app.kubernetes.io/managed-by: Helm
   name: cosmo-dashboard
@@ -831,13 +831,13 @@ spec:
     matchLabels:
       cosmo-workspace.github.io: dashboard
       app.kubernetes.io/instance: chartsnap
-      app.kubernetes.io/name: cosmo
+      app.kubernetes.io/name: cos
   template:
     metadata:
       labels:
         cosmo-workspace.github.io: dashboard
         app.kubernetes.io/instance: chartsnap
-        app.kubernetes.io/name: cosmo
+        app.kubernetes.io/name: cos
       annotations:
         # restart the dashboard when the data of the secret cosmo-auth-env changes
         checksum/cosmo-auth-env: '###DYNAMIC_FIELD###'
@@ -922,7 +922,7 @@ metadata:
   labels:
     helm.sh/chart: cosmo-1.0.0-rc8
     app.kubernetes.io/instance: chartsnap
-    app.kubernetes.io/name: cosmo
+    app.kubernetes.io/name: cos
     app.kubernetes.io/version: "v1.0.0-rc8"
     app.kubernetes.io/managed-by: Helm
   name: cosmo-webhook-cert
@@ -943,7 +943,7 @@ metadata:
   labels:
     helm.sh/chart: cosmo-1.0.0-rc8
     app.kubernetes.io/instance: chartsnap
-    app.kubernetes.io/name: cosmo
+    app.kubernetes.io/name: cos
     app.kubernetes.io/version: "v1.0.0-rc8"
     app.kubernetes.io/managed-by: Helm
   name: cosmo-dashboard-cert
@@ -967,7 +967,7 @@ metadata:
   labels:
     helm.sh/chart: cosmo-1.0.0-rc8
     app.kubernetes.io/instance: chartsnap
-    app.kubernetes.io/name: cosmo
+    app.kubernetes.io/name: cos
     app.kubernetes.io/version: "v1.0.0-rc8"
     app.kubernetes.io/managed-by: Helm
 spec:
@@ -1003,7 +1003,7 @@ metadata:
   labels:
     helm.sh/chart: cosmo-1.0.0-rc8
     app.kubernetes.io/instance: chartsnap
-    app.kubernetes.io/name: cosmo
+    app.kubernetes.io/name: cos
     app.kubernetes.io/version: "v1.0.0-rc8"
     app.kubernetes.io/managed-by: Helm
   name: cosmo-selfsigned-issuer
@@ -1060,7 +1060,7 @@ metadata:
   labels:
     helm.sh/chart: cosmo-1.0.0-rc8
     app.kubernetes.io/instance: chartsnap
-    app.kubernetes.io/name: cosmo
+    app.kubernetes.io/name: cos
     app.kubernetes.io/version: "v1.0.0-rc8"
     app.kubernetes.io/managed-by: Helm
   name: cosmo-mutating-webhook-configuration
@@ -1188,7 +1188,7 @@ metadata:
   labels:
     helm.sh/chart: cosmo-1.0.0-rc8
     app.kubernetes.io/instance: chartsnap
-    app.kubernetes.io/name: cosmo
+    app.kubernetes.io/name: cos
     app.kubernetes.io/version: "v1.0.0-rc8"
     app.kubernetes.io/managed-by: Helm
   name: cosmo-validating-webhook-configuration
