@@ -95,3 +95,18 @@ cases:
       - do: Show the grid.
         expect:
           - ui: The LastSeen of the events are all `0s`, not negative.
+
+  - id: EVT-09
+    title: Times in the event detail dialog of events with no time
+    priority: P3
+    status: vitest
+    preconditions:
+      - >-
+        3 events: `event1` with a time and a last observed time, `event2` with the zero time 0001-01-01 (sent by the
+        server for an event with no time) as both, and `event3` with no time.
+    steps:
+      - do: Open the event detail dialog of each event.
+        expect:
+          - ui: >-
+              FirstTimestamp and LastTimestamp of `event1` are its times in the local format of the browser, and those
+              of `event2` and `event3` are `-`, not a date in year 1.

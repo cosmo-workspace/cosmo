@@ -101,6 +101,12 @@ export function getTime(timestamp?: Timestamp): number {
   return timestampDate(timestamp).getTime();
 }
 
+/** The local date and time of the timestamp, or "-" if there is no time (no timestamp, or the zero time of Go) */
+export function formatDate(timestamp?: Timestamp): string {
+  const time = getTime(timestamp);
+  return time ? new Date(time).toLocaleString() : "-";
+}
+
 /** The time when the event was seen last, in milliseconds, or 0 if the event has no time */
 export function latestTime(event?: Event): number {
   if (!event) {
