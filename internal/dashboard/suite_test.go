@@ -107,6 +107,7 @@ var _ = BeforeSuite(func() {
 	mgr, err := ctrl.NewManager(cfg, ctrl.Options{
 		Scheme:  clientgoscheme.Scheme,
 		Metrics: server.Options{BindAddress: "0"},
+		Client:  ClientOptions(),
 		// the webhook server, which moves to another port if another process has taken the port of envtest
 		WebhookServer: kubeutiltest.NewWebhookServer(c, testEnv.WebhookInstallOptions),
 	})

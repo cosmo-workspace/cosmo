@@ -17,12 +17,14 @@ import (
 	"github.com/go-webauthn/webauthn/protocol"
 	"github.com/go-webauthn/webauthn/webauthn"
 	"github.com/spf13/cobra"
+	corev1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/runtime"
 	utilruntime "k8s.io/apimachinery/pkg/util/runtime"
 	clientgoscheme "k8s.io/client-go/kubernetes/scheme"
 	_ "k8s.io/client-go/plugin/pkg/client/auth/gcp"
 	klog "k8s.io/klog/v2"
 	ctrl "sigs.k8s.io/controller-runtime"
+	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/log/zap"
 	"sigs.k8s.io/controller-runtime/pkg/metrics/server"
 
@@ -222,6 +224,7 @@ func (o *options) RunE(cmd *cobra.Command, args []string) error {
 		Scheme:         scheme,
 		Metrics:        server.Options{BindAddress: "0"},
 		LeaderElection: false,
+		Client:         ClientOptions(),
 	})
 	if err != nil {
 		setupLog.Error(err, "unable to start manager")
@@ -338,4 +341,16 @@ func printOptions(o *options) {
 
 func printVersion(cmd *cobra.Command) {
 	fmt.Fprintf(cmd.OutOrStdout(), "cosmo-dashboard version %s\n", cmd.Version)
+}
+
+// ClientOptions returns the options of the client of the dashboard.
+// The Secrets (e.g. the passwords and the WebAuthn credentials of the users) are read from the API server, not
+// from the cache: the dashboard reads them right after changing them, when the cache may still have the old ones.
+// The dashboard also does not keep all the Secrets of the cluster in its memory.
+func ClientOptions() client.Options {
+	return client.Options{
+		Cache: &client.CacheOptions{
+			DisableFor: []client.Object{&corev1.Secret{}},
+		},
+	}
 }

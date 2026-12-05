@@ -249,7 +249,6 @@ rules:
   - ''
   resources:
   - namespaces
-  - secrets
   verbs:
   - create
   - delete
@@ -258,6 +257,17 @@ rules:
   - get
   - list
   - watch
+# the dashboard reads the Secrets with GET from the API server, not from the cache, so it does not need list and watch
+- apiGroups:
+  - ''
+  resources:
+  - secrets
+  verbs:
+  - create
+  - delete
+  - patch
+  - update
+  - get
 - apiGroups:
   - rbac.authorization.k8s.io
   resources:

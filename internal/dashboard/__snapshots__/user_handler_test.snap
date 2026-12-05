@@ -784,7 +784,7 @@ SnapShot = 'permission_denied: forbidden: invalid user authentication'
 SnapShot = 'permission_denied: forbidden: invalid user authentication'
 
 ['Dashboard server [User] [UpdateUserPassword] ❌ fail with invalid request: Entry: priv-user, user_name:"XXXXXX" current_password:"password" new_password:"newPassword" 1']
-SnapShot = 'not_found: failed to verify password: failed to get password secret: Secret "password" not found'
+SnapShot = 'not_found: failed to verify password: failed to get password secret: secrets "password" not found'
 
 ['Dashboard server [User] [UpdateUserPassword] ❌ fail with invalid request: Entry: priv-user, user_name:"priv-user" current_password:"password" 1']
 SnapShot = 'invalid_argument: invalid UpdateUserPasswordRequest.NewPassword: value length must be at least 1 runes'
