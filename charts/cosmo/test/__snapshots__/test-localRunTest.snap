@@ -688,7 +688,11 @@ spec:
       - args:
         - |
           cd /tmp && \
-          wget --no-check-certificate https://cosmo-webhook-service/traefik-plugins.tar.gz && \
+          for i in $(seq 1 60); do \
+            wget -T 5 --no-check-certificate https://cosmo-webhook-service/traefik-plugins.tar.gz && break; \
+            rm -f traefik-plugins.tar.gz; sleep 2; \
+          done && \
+          [ -f traefik-plugins.tar.gz ] && \
           tar -xvC /local-plugins -f traefik-plugins.tar.gz
         command:
         - sh
