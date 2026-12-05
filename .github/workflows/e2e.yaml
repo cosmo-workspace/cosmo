@@ -16,7 +16,8 @@ permissions:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
-  # a new push to a pull request cancels the old run, but every push to main is tested
+  # A new push to a pull request cancels the old run. A run on main is not cancelled, but GitHub keeps only
+  # one waiting run in a group: a newer push replaces a waiting one, so not every push to main is tested.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
