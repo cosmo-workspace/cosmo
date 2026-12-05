@@ -301,6 +301,9 @@ traefik:
   # Load the plugin cosmoauth (cosmo-auth) from the volume local-plugins, where the init container copy-plugins
   # extracts the plugins downloaded from the controller-manager. The Traefik chart adds the volume mount and the
   # argument of the plugin. Only the directory of cosmoauth is mounted: another plugin needs an entry of its own.
+  # Traefik writes nothing for the local plugins. For the plugins of the catalog (experimental.plugins), which
+  # Traefik downloads into /plugins-storage, the Traefik chart adds the volume `plugins` and its mount by itself,
+  # unless deployment.additionalVolumes has a volume `plugins`: then add its mount in additionalVolumeMounts.
   experimental:
     localPlugins:
       cosmoauth:
@@ -344,12 +347,6 @@ traefik:
     additionalVolumes:
       - name: local-plugins
         emptyDir: {}
-      - name: plugins
-        emptyDir: {}
-
-  additionalVolumeMounts:
-    - name: plugins
-      mountPath: "/plugins-storage"
 
   additionalArguments:
     # use self signed certificates for backend services

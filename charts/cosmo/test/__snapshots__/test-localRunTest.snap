@@ -662,8 +662,6 @@ spec:
           name: data
         - mountPath: /tmp
           name: tmp
-        - mountPath: /plugins-storage
-          name: plugins
         - mountPath: /plugins-local/src/github.com/cosmo-workspace/cosmoauth
           name: local-plugins
           subPath: src/github.com/cosmo-workspace/cosmoauth
@@ -709,8 +707,6 @@ spec:
         name: tmp
       - emptyDir: {}
         name: local-plugins
-      - emptyDir: {}
-        name: plugins
 ---
 # Source: cosmo/templates/controller-manager/manager.yaml
 apiVersion: apps/v1
