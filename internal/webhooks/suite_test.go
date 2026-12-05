@@ -2,6 +2,7 @@ package webhooks
 
 import (
 	"context"
+	"fmt"
 	"path/filepath"
 	"testing"
 	"time"
@@ -26,6 +27,7 @@ import (
 	//+kubebuilder:scaffold:imports
 
 	"github.com/cosmo-workspace/cosmo/pkg/clog"
+	kubeutiltest "github.com/cosmo-workspace/cosmo/pkg/kubeutil/test"
 )
 
 const (
@@ -99,7 +101,8 @@ var _ = BeforeSuite(func() {
 	})
 	Expect(err).NotTo(HaveOccurred())
 
-	k8sClient = mgr.GetClient()
+	// the manager's client, with a timeout of the reads from the cache, which does not end when the manager stopped
+	k8sClient = kubeutiltest.TimeoutClient{Client: mgr.GetClient(), Timeout: time.Second * 30}
 	Expect(k8sClient).NotTo(BeNil())
 
 	(&InstanceMutationWebhookHandler{
@@ -140,7 +143,7 @@ var _ = BeforeSuite(func() {
 	}).SetupWebhookWithManager(mgr)
 
 	(&TemplateValidationWebhookHandler{
-		Client:  mgr.GetClient(),
+		Client:  k8sClient,
 		Log:     clog.NewLogger(ctrl.Log.WithName("TemplateValidationWebhook")),
 		Decoder: admission.NewDecoder(mgr.GetScheme()),
 	}).SetupWebhookWithManager(mgr)
@@ -148,8 +151,17 @@ var _ = BeforeSuite(func() {
 	go func() {
 		defer GinkgoRecover()
 		err := mgr.Start(ctx)
-		Expect(err).NotTo(HaveOccurred())
+		// The manager stops only by cancel() in AfterSuite. If it stops before, the webhooks and the cache of
+		// k8sClient no longer work: stop the tests with the error, which would be shown only when the running test ends.
+		if ctx.Err() == nil {
+			AbortSuite(fmt.Sprintf("the manager stopped: %v", err))
+		}
 	}()
+
+	// wait until the webhook server is started, or the tests fail on the first requests
+	Eventually(func() error {
+		return mgr.GetWebhookServer().StartedChecker()(nil)
+	}, time.Second*30).Should(Succeed())
 
 	Expect(err).NotTo(HaveOccurred())
 	Expect(k8sClient).NotTo(BeNil())
