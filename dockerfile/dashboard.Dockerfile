@@ -26,8 +26,8 @@ COPY third_party/ third_party/
 RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o dashboard ./cmd/dashboard/main.go
 FROM node:26-alpine as ui-builder
 
-# The images of Node 25 and later have no yarn (corepack is no longer bundled)
-RUN npm install -g yarn@1.22.22
+# Bun installs the packages, and Node runs the scripts
+COPY --from=oven/bun:1.4.5-alpine /usr/local/bin/bun /usr/local/bin/bun
 
 # Create build environment
 ENV PATH web/dashboard-ui/node_modules/.bin:$PATH
@@ -36,12 +36,12 @@ WORKDIR /cosmo/web/dashboard-ui
 # Copy the package.json and install
 COPY web/dashboard-ui/package.json package.json
 COPY web/dashboard-ui/tsconfig.json tsconfig.json
-COPY web/dashboard-ui/yarn.lock yarn.lock
-RUN yarn install --frozen-lockfile
+COPY web/dashboard-ui/bun.lock bun.lock
+RUN bun install --frozen-lockfile
 
 # Copy the source and build
 COPY ./web/dashboard-ui .
-RUN GENERATE_SOURCEMAP=false yarn build
+RUN GENERATE_SOURCEMAP=false bun run build
 
 # Use distroless as minimal base image to package the manager binary
 # Refer to https://github.com/GoogleContainerTools/distroless for more details

@@ -131,7 +131,7 @@ clear-snapshots-ui: ## Clear snapshots ui
 
 .PHONY: ui-test
 ui-test: ## Run UI tests.
-	cd web/dashboard-ui && yarn install && yarn test  --coverage --run
+	cd web/dashboard-ui && bun install && bun run test --coverage --run
 
 ##---------------------------------------------------------------------
 ##@ Build
@@ -200,7 +200,7 @@ endif
 
 .PHONY: run-dashboard-ui
 run-dashboard-ui: ## Run dashboard-ui.
-	cd web/dashboard-ui && yarn install && yarn start
+	cd web/dashboard-ui && bun install && bun run start
 
 .PHONY: run
 run: go generate fmt vet manifests ## Run controller-manager against the configured Kubernetes cluster in ~/.kube/config.

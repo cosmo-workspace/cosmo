@@ -185,7 +185,7 @@ dump: tools ## Write the state of the cluster to reports/dump/, for a failed job
 		-l app.kubernetes.io/instance=cert-manager > reports/dump/logs-cert-manager.txt 2>&1
 
 test-ui: ## Run the vitest tests of the UI, and keep the results for `make cases`.
-	cd $(ROOT)/web/dashboard-ui && yarn vitest --run --reporter=default --reporter=json --outputFile.json=$(CURDIR)/reports/vitest.json
+	cd $(ROOT)/web/dashboard-ui && bun run vitest --run --reporter=default --reporter=json --outputFile.json=$(CURDIR)/reports/vitest.json
 
 ##---------------------------------------------------------------------
 ##@ Cluster
@@ -322,8 +322,8 @@ cosmoctl: $(BIN) ## Build cosmoctl from the local source.
 
 # The OS libraries for Chromium are installed by `make deps`, not here, because
 # it needs sudo and apt. This runs again whenever package.json is changed.
-node_modules: package.json package-lock.json
-	npm ci
+node_modules: package.json bun.lock
+	bun install --frozen-lockfile
 	npx playwright install chromium
 	touch node_modules
 
