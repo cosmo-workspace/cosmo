@@ -82,7 +82,7 @@ func (o *LoginOption) Complete(cmd *cobra.Command, args []string) error {
 			if previousLogin.Endpoint != "" {
 				prompt = fmt.Sprintf("Dashboard URL (%s): ", previousLogin.Endpoint)
 			}
-			input, err := cli.AskInput(prompt, false)
+			input, err := cli.AskInput(cmd.InOrStdin(), cmd.OutOrStdout(), prompt, false)
 			if err != nil {
 				return err
 			}
@@ -102,7 +102,7 @@ func (o *LoginOption) Complete(cmd *cobra.Command, args []string) error {
 			if previousLogin.User != "" {
 				prompt = fmt.Sprintf("User Name (%s): ", previousLogin.User)
 			}
-			input, err := cli.AskInput(prompt, false)
+			input, err := cli.AskInput(cmd.InOrStdin(), cmd.OutOrStdout(), prompt, false)
 			if err != nil {
 				return err
 			}
@@ -116,7 +116,7 @@ func (o *LoginOption) Complete(cmd *cobra.Command, args []string) error {
 
 	// 3. Ask Password
 	if o.PasswordStdin {
-		input, err := cli.ReadFromPipedStdin()
+		input, err := cli.ReadFromPipedStdin(cmd.InOrStdin())
 		if err != nil {
 			return fmt.Errorf("failed to read from stdin pipe: %w", err)
 		}
@@ -126,7 +126,7 @@ func (o *LoginOption) Complete(cmd *cobra.Command, args []string) error {
 		if previousLogin.Endpoint == "" {
 			prompt = "Password: "
 		}
-		input, err := cli.AskInput(prompt, true)
+		input, err := cli.AskInput(cmd.InOrStdin(), cmd.OutOrStdout(), prompt, true)
 		if err != nil {
 			return err
 		}

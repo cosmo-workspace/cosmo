@@ -11,7 +11,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/mattn/go-isatty"
 	"github.com/sethvargo/go-password/password"
 	"github.com/spf13/cobra"
 
@@ -74,7 +73,7 @@ func (o *validateOption) Complete(cmd *cobra.Command, args []string) error {
 	var input []byte
 	var err error
 	if o.File == "-" {
-		if isatty.IsTerminal(os.Stdin.Fd()) {
+		if cli.IsTerminal(cmd.InOrStdin()) {
 			return fmt.Errorf("no input via stdin")
 		}
 		// input data from stdin

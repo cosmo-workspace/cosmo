@@ -85,7 +85,7 @@ func (o *generateUserAddonOption) RunE(cmd *cobra.Command, args []string) error 
 		return fmt.Errorf("invalid options: %w", err)
 	}
 
-	input, err := cli.ReadFromPipedStdin()
+	input, err := cli.ReadFromPipedStdin(cmd.InOrStdin())
 	if err != nil {
 		return err
 	}

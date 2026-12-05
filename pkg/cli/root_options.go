@@ -91,10 +91,13 @@ func (o *RootOptions) Complete(cmd *cobra.Command, args []string) error {
 	if err := o.buildLogger(); err != nil {
 		return fmt.Errorf("failed to build logger: %w", err)
 	}
-	if o.UseKubeAPI && o.KosmoClient == nil {
+	if o.UseKubeAPI {
 		o.Logr.Debug().Info("use kube client")
-		if err := o.buildKosmoClient(); err != nil {
-			return fmt.Errorf("failed to kubernetes client: %w", err)
+		// a KosmoClient given beforehand (e.g. by a test) is used as it is
+		if o.KosmoClient == nil {
+			if err := o.buildKosmoClient(); err != nil {
+				return fmt.Errorf("failed to kubernetes client: %w", err)
+			}
 		}
 	} else {
 		cfgPath, err := o.GetConfigFilePath()

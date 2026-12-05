@@ -93,23 +93,9 @@ func runGenerateUserAddon(t *testing.T, input string, args ...string) []byte {
 	tmpDir := t.TempDir()
 	t.Setenv("TMPDIR", tmpDir)
 
-	r, w, err := os.Pipe()
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, err := w.WriteString(input); err != nil {
-		t.Fatal(err)
-	}
-	w.Close()
-	stdin := os.Stdin
-	os.Stdin = r
-	defer func() {
-		os.Stdin = stdin
-		r.Close()
-	}()
-
 	out := bytes.Buffer{}
 	cmd := &cobra.Command{}
+	cmd.SetIn(strings.NewReader(input))
 	cmd.SetOut(&out)
 	AddCommand(cmd, cli.NewRootOptions())
 	cmd.SetArgs(append([]string{"template", "generate", "useraddon", "--name", "addon", "--no-header"}, args...))

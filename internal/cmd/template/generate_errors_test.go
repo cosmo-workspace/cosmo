@@ -2,7 +2,6 @@ package template
 
 import (
 	"bytes"
-	"os"
 	"strings"
 	"testing"
 
@@ -16,24 +15,10 @@ func TestGenerateErrorOutput(t *testing.T) {
 	for _, name := range []string{"workspace", "useraddon"} {
 		t.Run(name, func(t *testing.T) {
 			t.Setenv("TMPDIR", t.TempDir())
-			r, w, err := os.Pipe()
-			if err != nil {
-				t.Fatal(err)
-			}
-			// not YAML, so both commands fail after the options are completed
-			if _, err := w.WriteString("{"); err != nil {
-				t.Fatal(err)
-			}
-			w.Close()
-			stdin := os.Stdin
-			os.Stdin = r
-			defer func() {
-				os.Stdin = stdin
-				r.Close()
-			}()
-
 			out := bytes.Buffer{}
 			root := &cobra.Command{}
+			// not YAML, so both commands fail after the options are completed
+			root.SetIn(strings.NewReader("{"))
 			root.SetOut(&out)
 			root.SetErr(&out)
 			AddCommand(root, cli.NewRootOptions())
