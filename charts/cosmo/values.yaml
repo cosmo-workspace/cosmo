@@ -162,6 +162,8 @@ dashboard:
 
   service:
     type: ClusterIP
+    # The port of the dashboard and its Service. cosmoctl in the workspaces uses the port 8443 unless
+    # COSMO_DASHBOARD_PORT is set in the workspaces.
     port: 8443
 
   ingressRoute:
