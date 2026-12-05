@@ -5,7 +5,9 @@ package cmd
 
 import (
 	"fmt"
+	"io"
 	"os"
+	"strings"
 
 	"github.com/fatih/color"
 	"github.com/spf13/cobra"
@@ -34,6 +36,8 @@ Complete documentation is available at http://github.com/cosmo-workspace/cosmo
 
 MIT 2024 cosmo-workspace/cosmo
 `,
+		// Execute prints the errors, so that they are printed once
+		SilenceErrors: true,
 	}
 	o.AddFlags(rootCmd)
 
@@ -58,9 +62,17 @@ func Execute(v cli.VersionInfo) {
 	o.Versions = v
 	rootCmd := NewRootCmd(o)
 
-	if err := rootCmd.Execute(); err != nil {
-		fmt.Fprintln(rootCmd.ErrOrStderr(), color.RedString("Error: %s", err))
+	if cmd, err := rootCmd.ExecuteC(); err != nil {
+		printError(rootCmd.ErrOrStderr(), cmd, err)
 		os.Exit(1)
 	}
+}
 
+// printError prints the error of the command cmd.
+func printError(w io.Writer, cmd *cobra.Command, err error) {
+	fmt.Fprintln(w, color.RedString("Error: %s", err))
+	// the hint that cobra prints with the error of an unknown command (only of the root command)
+	if cmd == cmd.Root() && strings.HasPrefix(err.Error(), "unknown command ") {
+		fmt.Fprintf(w, "Run '%v --help' for usage.\n", cmd.CommandPath())
+	}
 }

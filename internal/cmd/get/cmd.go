@@ -31,7 +31,7 @@ func AddCommand(cmd *cobra.Command, o *cli.RootOptions) {
 	getCmd.AddCommand(user.GetAddonsCmd(&cobra.Command{
 		Use:     "useraddon [ADDON_NAME...]",
 		Short:   "Get user addons. Alias of 'cosmoctl user get-addons'",
-		Aliases: []string{"useraddon", "useraddons", "addon", "addons", "user-addon", "user-addons"},
+		Aliases: []string{"useraddons", "addon", "addons", "user-addon", "user-addons"},
 	}, o))
 	getCmd.AddCommand(workspace.GetNetworkCmd(&cobra.Command{
 		Use:     "network WORKSPACE_NAME",
@@ -41,7 +41,7 @@ func AddCommand(cmd *cobra.Command, o *cli.RootOptions) {
 	getCmd.AddCommand(user.GetEventsCmd(&cobra.Command{
 		Use:     "events [USER_NAME]",
 		Short:   "Get events for user",
-		Aliases: []string{"event", "events"},
+		Aliases: []string{"event"},
 	}, o))
 	cmd.AddCommand(getCmd)
 }

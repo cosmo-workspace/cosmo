@@ -74,6 +74,10 @@ func (o *generateWorkspaceOption) Complete(cmd *cobra.Command, args []string) er
 		}
 		o.OutputFile = outFile
 	}
+
+	// the error is printed once by cosmoctl, without the usage, as the other commands do
+	cmd.SilenceErrors = true
+	cmd.SilenceUsage = true
 	return nil
 }
 

@@ -18,7 +18,7 @@ func UpdateCmd(cmd *cobra.Command, o *cli.RootOptions) *cobra.Command {
 	}, o))
 	cmd.AddCommand(UpdateAddonCmd(&cobra.Command{
 		Use:     "addon USER_NAME",
-		Aliases: []string{"addon", "useraddon", "user-addon"},
+		Aliases: []string{"useraddon", "user-addon"},
 		Short:   "Update addon",
 	}, o))
 	cmd.AddCommand(UpdateDeletePolicyCmd(&cobra.Command{

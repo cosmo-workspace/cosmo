@@ -40,7 +40,7 @@ For create generated Workspace Template, just do kubectl apply
 
       cosmoctl template generate workspace --name TEMPLATE_NAME -o cosmo-template.yaml < merged.yaml
 `,
-		Aliases: []string{"workspace", "ws", "workspace-template"},
+		Aliases: []string{"ws", "workspace-template"},
 	}, o))
 	generateCmd.AddCommand(generateUserAddonCmd(&cobra.Command{
 		Use:   "useraddon [< Input via Stdin or pipe]",
@@ -58,7 +58,7 @@ For create generated UserAddon Template, just do kubectl apply
 
       cosmoctl template generate useraddon --name TEMPLATE_NAME -o cosmo-useraddon.yaml < merged.yaml
 `,
-		Aliases: []string{"addon", "useraddon", "user-addon"},
+		Aliases: []string{"addon", "user-addon"},
 	}, o))
 
 	templateCmd.AddCommand(validateCmd(&cobra.Command{
@@ -88,7 +88,7 @@ For create generated UserAddon Template, just do kubectl apply
 	getCmd.AddCommand(workspace.GetTemplatesCmd(&cobra.Command{
 		Use:     "workspace [TEMPLATE_NAME...]",
 		Short:   "Get workspace templates in cluster",
-		Aliases: []string{"workspaces", "workspace", "ws"},
+		Aliases: []string{"workspaces", "ws"},
 	}, o))
 	getCmd.AddCommand(user.GetAddonsCmd(&cobra.Command{
 		Use:     "useraddons [ADDON_NAME...]",
