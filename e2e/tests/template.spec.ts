@@ -39,8 +39,14 @@ test("TPL-01 templates page", async ({ page, userA }) => {
   await test.step("1", async () => {
     await signIn(page, userA);
     await page.goto("/#/template");
-    // the columns are the name, the available roles and the dependencies (no description)
-    await check.ui(() => expect(templateRow(page, "e2e-whoami").getByRole("gridcell", { name: "all" })).toBeVisible());
+    // the columns are the name, the description, the available roles and the dependencies
+    const row = templateRow(page, "e2e-whoami");
+    await check.ui(async () => {
+      await expect(row.getByRole("gridcell", { name: "whoami workspace for E2E tests" })).toBeVisible();
+      await expect(row.getByRole("gridcell", { name: "all" })).toBeVisible();
+      const headers = (await page.getByRole("columnheader").allInnerTexts()).map((v) => v.trim()).filter((v) => v);
+      expect(headers).toEqual(["Name", "Description", "Available UserRoles", "Dependencies"]);
+    });
     // templates for other roles are not listed (TPL-03)
     await check.ui(() => expect(templateRow(page, "e2e-restricted")).toHaveCount(0));
   });
@@ -52,7 +58,8 @@ test("TPL-02 user addon templates for admin", async ({ page, admin }) => {
     await page.goto("/#/template");
     await page.getByRole("combobox").filter({ hasText: "WorkspaceTemplate" }).click();
     await page.getByRole("option", { name: "UserAddon" }).click();
-    await check.ui(() => expect(templateRow(page, "e2e-addon")).toBeVisible());
+    const row = templateRow(page, "e2e-addon");
+    await check.ui(() => expect(row.getByRole("gridcell", { name: "user addon for E2E tests" })).toBeVisible());
   });
 });
 
