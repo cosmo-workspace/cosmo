@@ -590,6 +590,7 @@ spec:
         - --ping=true
         - --metrics.prometheus=true
         - --metrics.prometheus.entrypoint=metrics
+        - --experimental.localPlugins.cosmoauth.moduleName=github.com/cosmo-workspace/cosmoauth
         - --providers.kubernetescrd
         - --providers.kubernetescrd.allowCrossNamespace=true
         - --providers.kubernetescrd.allowEmptyServices=false
@@ -600,7 +601,6 @@ spec:
         - --entryPoints.websecure.http.tls=true
         - --entryPoints.websecure.transport.lifeCycle.requestAcceptGraceTimeout=5s
         - --log.level=INFO
-        - --experimental.localPlugins.cosmoauth.modulename=github.com/cosmo-workspace/cosmoauth
         - --serversTransport.insecureSkipVerify=true
         env:
         - name: POD_NAME
@@ -662,10 +662,11 @@ spec:
           name: data
         - mountPath: /tmp
           name: tmp
-        - mountPath: /plugins-local
-          name: local-plugins
         - mountPath: /plugins-storage
           name: plugins
+        - mountPath: /plugins-local/src/github.com/cosmo-workspace/cosmoauth
+          name: local-plugins
+          subPath: src/github.com/cosmo-workspace/cosmoauth
       hostNetwork: false
       initContainers:
       - args:

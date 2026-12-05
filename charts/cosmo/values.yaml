@@ -298,12 +298,17 @@ traefik:
   namespaceOverride: cosmo-system
 
   # ---------- DO NOT EDIT BELOW EXCEPT UNUSUAL USECASE ----------
-  # Enable plugins
-  # local plugin was not supported by this options on the chart 28.0.0 (experimental.localPlugins of later charts is not used yet)
-  # so add configs manually via additionalVolumes, additionalVolumeMounts and additionalArguments
-  # experimental:
-  #   plugins:
-  #     enabled: true
+  # Load the plugin cosmoauth (cosmo-auth) from the volume local-plugins, where the init container copy-plugins
+  # extracts the plugins downloaded from the controller-manager. The Traefik chart adds the volume mount and the
+  # argument of the plugin. Only the directory of cosmoauth is mounted: another plugin needs an entry of its own.
+  experimental:
+    localPlugins:
+      cosmoauth:
+        moduleName: github.com/cosmo-workspace/cosmoauth
+        mountPath: /plugins-local/src/github.com/cosmo-workspace/cosmoauth
+        type: localPath
+        volumeName: local-plugins
+        subPath: src/github.com/cosmo-workspace/cosmoauth
   deployment:
     initContainers:
       - name: copy-plugins
@@ -343,14 +348,10 @@ traefik:
         emptyDir: {}
 
   additionalVolumeMounts:
-    - name: local-plugins
-      mountPath: /plugins-local
     - name: plugins
       mountPath: "/plugins-storage"
 
-  # Load cosmo-auth plugin
   additionalArguments:
-    - "--experimental.localPlugins.cosmoauth.modulename=github.com/cosmo-workspace/cosmoauth"
     # use self signed certificates for backend services
     - "--serversTransport.insecureSkipVerify=true"
 
