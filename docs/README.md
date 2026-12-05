@@ -38,4 +38,5 @@ Generated from the source by `make docs` (and `make proto-generate` for the API)
 
 ## Others
 
+- [SECURITY.md](../SECURITY.md): how to report a security problem.
 - [THIRD-PARTY-LICENCE.md](THIRD-PARTY-LICENCE.md)
