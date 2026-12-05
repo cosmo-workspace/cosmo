@@ -194,6 +194,7 @@ endif
 		--cookie-domain=$(COOKIE_DOMAIN) \
 		--cookie-hashkey=$(COOKIE_HASHkEY) \
 		--cookie-blockkey=$(COOKIE_BLOCKKEY) \
+		--cookie-insecure \
 		--insecure
 
 .PHONY: run-dashboard-ui
