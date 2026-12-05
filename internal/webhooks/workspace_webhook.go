@@ -247,14 +247,15 @@ func (h *WorkspaceValidationWebhookHandler) Handle(ctx context.Context, req admi
 		}
 	}
 
-	// The required UserAddons are checked when the Workspace is created or its Template is changed, not on the other
-	// updates, so that an existing Workspace can be updated (e.g. stopped) when the User does not have them.
-	checkRequiredAddons := old == nil || old.Spec.Template.Name != ws.Spec.Template.Name
-
-	err = h.validateTemplatePermission(ctx, ws, checkRequiredAddons)
-	if err != nil {
-		log.Error(err, "validation failed")
-		return admission.Errored(http.StatusForbidden, err)
+	// The roles and the required UserAddons of the Template are checked when the Workspace is created or its
+	// Template is changed, and the roles also when it is started, not on the other updates: an existing Workspace
+	// can be updated (e.g. stopped) when the User no longer has them.
+	templateChanged := old == nil || old.Spec.Template.Name != ws.Spec.Template.Name
+	if templateChanged || isStarted(old, ws) {
+		if err := h.validateTemplatePermission(ctx, ws, templateChanged); err != nil {
+			log.Error(err, "validation failed")
+			return admission.Errored(http.StatusForbidden, err)
+		}
 	}
 
 	return admission.Allowed("Validation OK")
@@ -281,6 +282,18 @@ func (h *WorkspaceValidationWebhookHandler) validateVars(ctx context.Context, ws
 		return fmt.Errorf("failed to fetch template %s :%w", ws.Spec.Template.Name, err)
 	}
 	return workspace.ValidateVars(ws, &tmpl)
+}
+
+// isStarted returns whether the update increases the replicas of the Workspace, e.g. from 0 (stopped).
+// The replicas are 1 when they are not set.
+func isStarted(old, ws *cosmov1alpha1.Workspace) bool {
+	replicas := func(w *cosmov1alpha1.Workspace) int64 {
+		if w.Spec.Replicas == nil {
+			return 1
+		}
+		return *w.Spec.Replicas
+	}
+	return old != nil && replicas(ws) > replicas(old)
 }
 
 func (h *WorkspaceValidationWebhookHandler) validateTemplatePermission(ctx context.Context, ws *cosmov1alpha1.Workspace, checkRequiredAddons bool) error {

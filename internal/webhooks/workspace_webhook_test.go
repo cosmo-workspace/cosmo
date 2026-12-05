@@ -496,6 +496,76 @@ spec:
 		})
 	})
 
+	Context("when the user of an existing workspace no longer has the roles of the template", func() {
+		It("should pass the updates which do not start it, but deny starting it and changing the template", func() {
+			ctx := context.Background()
+
+			roleTmpl := specificRoleTmpl.DeepCopy()
+			roleTmpl.SetName("role-removed-tmpl")
+			roleTmpl.SetResourceVersion("")
+			Expect(k8sClient.Create(ctx, roleTmpl)).Should(Succeed())
+			waitSyncedToCache(roleTmpl)
+
+			user := cosmov1alpha1.User{
+				ObjectMeta: metav1.ObjectMeta{Name: "testws-user-role-removed"},
+				Spec: cosmov1alpha1.UserSpec{
+					Roles: []cosmov1alpha1.UserRole{{Name: "specific-role"}},
+				},
+			}
+			Expect(k8sClient.Create(ctx, &user)).Should(Succeed())
+			waitSyncedToCache(&user)
+			ns := corev1.Namespace{ObjectMeta: metav1.ObjectMeta{Name: cosmov1alpha1.UserNamespace(user.Name)}}
+			Expect(k8sClient.Create(ctx, &ns)).Should(Succeed())
+
+			ws := cosmov1alpha1.Workspace{
+				ObjectMeta: metav1.ObjectMeta{
+					Name:      "testws8-3",
+					Namespace: cosmov1alpha1.UserNamespace(user.Name),
+				},
+				Spec: cosmov1alpha1.WorkspaceSpec{
+					Template: cosmov1alpha1.TemplateRef{Name: roleTmpl.GetName()},
+					Vars:     map[string]string{"DOMAIN": "example.com"},
+				},
+			}
+			Expect(k8sClient.Create(ctx, &ws)).Should(Succeed())
+
+			// the user no longer has the role of the template
+			Expect(k8sClient.Get(ctx, client.ObjectKeyFromObject(&user), &user)).Should(Succeed())
+			user.Spec.Roles = []cosmov1alpha1.UserRole{{Name: "other-role"}}
+			Expect(k8sClient.Update(ctx, &user)).Should(Succeed())
+			// wait until the webhook sees it: a new workspace with the template is denied
+			Eventually(func() error {
+				w := ws.DeepCopy()
+				w.ObjectMeta = metav1.ObjectMeta{Name: "testws8-4", Namespace: ws.Namespace}
+				return k8sClient.Create(ctx, w, client.DryRunAll)
+			}, time.Second*10).Should(MatchError(ContainSubstring("is only for roles")))
+
+			// the workspace can still be stopped, and updated while stopped
+			Expect(k8sClient.Get(ctx, client.ObjectKeyFromObject(&ws), &ws)).Should(Succeed())
+			ws.Spec.Replicas = ptr.To(int64(0))
+			Expect(k8sClient.Update(ctx, &ws)).Should(Succeed())
+			ws.Spec.Network = []cosmov1alpha1.NetworkRule{{PortNumber: 8080, CustomHostPrefix: "added"}}
+			Expect(k8sClient.Update(ctx, &ws)).Should(Succeed())
+
+			// starting it is denied
+			ws.Spec.Replicas = ptr.To(int64(1))
+			Expect(k8sClient.Update(ctx, &ws)).Should(MatchError(ContainSubstring("is only for roles")))
+			Expect(k8sClient.Get(ctx, client.ObjectKeyFromObject(&ws), &ws)).Should(Succeed())
+			ws.Spec.Replicas = nil // defaulted to 1
+			Expect(k8sClient.Update(ctx, &ws)).Should(MatchError(ContainSubstring("is only for roles")))
+
+			// changing the template to one of the roles is denied
+			Expect(k8sClient.Get(ctx, client.ObjectKeyFromObject(&ws), &ws)).Should(Succeed())
+			otherTmpl := roleTmpl.DeepCopy()
+			otherTmpl.SetName("role-removed-tmpl-2")
+			otherTmpl.SetResourceVersion("")
+			Expect(k8sClient.Create(ctx, otherTmpl)).Should(Succeed())
+			waitSyncedToCache(otherTmpl)
+			ws.Spec.Template.Name = otherTmpl.GetName()
+			Expect(k8sClient.Update(ctx, &ws)).Should(MatchError(ContainSubstring("is only for roles")))
+		})
+	})
+
 	Context("when creating workspace with required addon for template", func() {
 		It("should pass", func() {
 			ctx := context.Background()
