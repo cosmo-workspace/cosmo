@@ -67,15 +67,27 @@ describe("WorkspaceCreateDialog", () => {
       await user.click(
         within(screen.getByRole("listbox")).getByText("template1")
       );
+      await check.ui(() =>
+        expect(name).toHaveAccessibleDescription(
+          'Lowercase Alphanumeric or "-"'
+        )
+      );
     });
-    // upper case letters and symbols.
-    // "_" is not allowed, though the helper text of the field says it is.
+    // upper case letters, symbols, and "-" at the start or the end
     await step("2", async () => {
-      for (const invalid of ["Ws1", "ws_1", "ws.1", "ws 1", "ws!"]) {
+      for (const invalid of [
+        "Ws1",
+        "ws_1",
+        "ws.1",
+        "ws 1",
+        "ws!",
+        "-ws",
+        "ws-",
+      ]) {
         await create(invalid);
         await check.ui(() => {
           expect(name, invalid).toHaveAccessibleDescription(
-            "Only lowercase alphanumeric characters and - are allowed"
+            'Only lowercase alphanumeric characters or "-" are allowed (start and end with an alphanumeric character)'
           );
           expect(workspaceModuleMock.createWorkspace).not.toHaveBeenCalled();
           expect(onClose).not.toHaveBeenCalled();
