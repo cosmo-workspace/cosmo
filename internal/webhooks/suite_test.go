@@ -4,6 +4,7 @@ import (
 	"context"
 	"path/filepath"
 	"testing"
+	"time"
 
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
@@ -41,6 +42,16 @@ var (
 	ctx       context.Context
 	cancel    context.CancelFunc
 )
+
+// waitSyncedToCache waits until the object is synced to the webhook's cache.
+// k8sClient is the manager's client, which reads from the same cache as the webhooks.
+// Call it after creating an object that the webhooks read in the next request (Templates, ClusterTemplates and Users),
+// or the webhooks may not find it yet.
+func waitSyncedToCache(obj client.Object) {
+	Eventually(func() error {
+		return k8sClient.Get(context.Background(), client.ObjectKeyFromObject(obj), obj)
+	}, time.Second*10).Should(Succeed())
+}
 
 const DefaultURLBase = "https://{{NETRULE_GROUP}}-{{INSTANCE}}-{{USER_NAME}}.domain"
 

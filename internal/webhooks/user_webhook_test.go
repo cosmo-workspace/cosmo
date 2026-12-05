@@ -97,6 +97,10 @@ var _ = Describe("User webhook", func() {
 			err = k8sClient.Create(ctx, &clusterUserAddon)
 			Expect(err).ShouldNot(HaveOccurred())
 
+			for _, addon := range []client.Object{&normalUserAddon, &defaultUserAddon, &specificRolesUserAddon, &requireSpecificRoleUserAddon, &clusterUserAddon} {
+				waitSyncedToCache(addon)
+			}
+
 			user := cosmov1alpha1.User{}
 			user.SetName("testuser1")
 			user.Spec = cosmov1alpha1.UserSpec{

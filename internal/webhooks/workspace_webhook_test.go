@@ -227,6 +227,7 @@ spec:
 			var err error
 			err = k8sClient.Create(ctx, &tmpl)
 			Expect(err).ShouldNot(HaveOccurred())
+			waitSyncedToCache(&tmpl)
 
 			ns := corev1.Namespace{ObjectMeta: metav1.ObjectMeta{Name: "cosmo-user-testuser-ws"}}
 			err = k8sClient.Create(ctx, &ns)
@@ -235,6 +236,7 @@ spec:
 			user := cosmov1alpha1.User{ObjectMeta: metav1.ObjectMeta{Name: cosmov1alpha1.UserNameByNamespace(ns.Name)}}
 			err = k8sClient.Create(ctx, &user)
 			Expect(err).ShouldNot(HaveOccurred())
+			waitSyncedToCache(&user)
 
 			rep := ptr.To(int64(1))
 			ws := cosmov1alpha1.Workspace{
@@ -443,6 +445,7 @@ spec:
 
 			err = k8sClient.Create(ctx, specificRoleTmpl)
 			Expect(err).ShouldNot(HaveOccurred())
+			waitSyncedToCache(specificRoleTmpl)
 
 			user := cosmov1alpha1.User{
 				ObjectMeta: metav1.ObjectMeta{Name: "testws-user-specific-role"},
@@ -452,6 +455,7 @@ spec:
 			}
 			err = k8sClient.Create(ctx, &user)
 			Expect(err).ShouldNot(HaveOccurred())
+			waitSyncedToCache(&user)
 
 			ns := corev1.Namespace{ObjectMeta: metav1.ObjectMeta{Name: cosmov1alpha1.UserNamespace(user.Name)}}
 			err = k8sClient.Create(ctx, &ns)
@@ -499,9 +503,11 @@ spec:
 
 			err = k8sClient.Create(ctx, requireAddonTmpl)
 			Expect(err).ShouldNot(HaveOccurred())
+			waitSyncedToCache(requireAddonTmpl)
 
 			err = k8sClient.Create(ctx, &requireAddon)
 			Expect(err).ShouldNot(HaveOccurred())
+			waitSyncedToCache(&requireAddon)
 
 			user := cosmov1alpha1.User{
 				ObjectMeta: metav1.ObjectMeta{Name: "testws-user-required-addon"},
@@ -512,6 +518,7 @@ spec:
 			}
 			err = k8sClient.Create(ctx, &user)
 			Expect(err).ShouldNot(HaveOccurred())
+			waitSyncedToCache(&user)
 
 			ns := corev1.Namespace{ObjectMeta: metav1.ObjectMeta{Name: cosmov1alpha1.UserNamespace(user.Name)}}
 			err = k8sClient.Create(ctx, &ns)
