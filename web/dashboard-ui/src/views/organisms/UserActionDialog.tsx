@@ -40,8 +40,10 @@ import {
 import React, { useEffect, useState } from "react";
 import { UseFormRegisterReturn, useFieldArray, useForm } from "react-hook-form";
 import { DialogContext } from "../../components/ContextProvider";
+import { useWorkspaceService } from "../../services/DashboardServices";
 import { Template } from "../../proto/gen/dashboard/v1alpha1/template_pb";
 import {
+  DeletePolicy,
   User,
   UserAddon,
   UserAddonSchema,
@@ -256,6 +258,22 @@ export const UserDeleteDialog: React.FC<{
   console.log("UserDeleteDialog");
   const hooks = useUserModule();
   const [lock, setLock] = useState(false);
+  // the workspaces with the delete policy keep, which are deleted with the user too
+  const [keepWorkspaces, setKeepWorkspaces] = useState<string[]>([]);
+  const workspaceService = useWorkspaceService();
+  useEffect(() => {
+    workspaceService
+      .getWorkspaces({ userName: user.name })
+      .then((resp) =>
+        setKeepWorkspaces(
+          resp.items
+            .filter((ws) => ws.deletePolicy === DeletePolicy.keep)
+            .map((ws) => ws.name)
+        )
+      )
+      // the message says it without the names
+      .catch(() => {});
+  }, [user.name]);
 
   return (
     <UserActionDialog
@@ -285,6 +303,10 @@ export const UserDeleteDialog: React.FC<{
           }
         >
           This action is NOT recoverable. Are you sure to delete it?
+          <br />
+          The workspaces of the user are deleted too, even the ones with the
+          delete policy keep
+          {keepWorkspaces.length > 0 && `: ${keepWorkspaces.join(", ")}`}.
         </Alert>
       }
     />

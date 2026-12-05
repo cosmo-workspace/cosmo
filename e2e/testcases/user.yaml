@@ -250,12 +250,19 @@ cases:
         running) with the delete policy `keep` (the annotation `cosmo-workspace.github.io/delete-policy`).
     steps:
       - do: Sign in as admin.
-      - do: Open "Remove User..." of the user, check the confirmation, and click "Delete".
+      - do: Open "Remove User..." of the user.
+        expect:
+          - ui: >-
+              The confirmation says "The workspaces of the user are deleted too, even the ones with the delete policy
+              keep" with the name of the workspace.
+      - do: Check the confirmation, and click "Delete".
         expect:
           - ui: The notification "Successfully deleted" is shown.
           - cluster: The User is deleted.
           - cluster: The Workspace of the user is deleted, even with the delete policy `keep`.
-    notes: The expected result is the current behavior. The delete policy of a workspace does not protect it from the deletion of its user.
+    notes: >-
+      The delete policy of a workspace protects only the deletion of the workspace itself, not the deletion of its user
+      (#906).
 
   - id: USER-16
     title: Search users with a character of regular expressions

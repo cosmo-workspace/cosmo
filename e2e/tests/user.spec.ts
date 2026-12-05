@@ -316,14 +316,21 @@ test("USER-15 delete a user who has a protected workspace", async ({ page, admin
   setWorkspaceDeletePolicy(ws, "keep");
 
   await test.step("1", () => signIn(page, admin));
+  const dialog = page.getByRole("dialog");
   await test.step("2", async () => {
     await clickUserRowMenu(page, user.name, "Remove User...");
-    const dialog = page.getByRole("dialog");
+    await check.ui(() =>
+      expect(dialog.getByRole("alert")).toContainText(
+        `The workspaces of the user are deleted too, even the ones with the delete policy keep: ${ws.name}.`
+      )
+    );
+  });
+  await test.step("3", async () => {
     await dialog.getByRole("checkbox").check();
     await dialog.getByRole("button", { name: "Delete" }).click();
     await check.ui(() => expectNotification(page, "Successfully deleted"));
     await check.cluster(() => expect.poll(() => getUser(user.name), { timeout: 60 * 1000 }).toBeUndefined());
-    // current behavior: the workspace is deleted with the user, even with the policy "keep"
+    // the delete policy of a workspace does not protect it from the deletion of its user (#906)
     await check.cluster(() => expect.poll(() => workspaceExists(ws), { timeout: 2 * 60 * 1000 }).toBe(false));
   });
 });

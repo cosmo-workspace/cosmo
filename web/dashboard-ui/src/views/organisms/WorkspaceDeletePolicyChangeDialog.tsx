@@ -88,7 +88,7 @@ export const WorkspaceDeletePolicyChangeDialog: React.FC<{
                     value="keep"
                     control={<Radio />}
                     label={
-                      <Tooltip title="Disable cascading delete and protect deletion via UI">
+                      <Tooltip title="Disable cascading delete and protect deletion via UI. The workspace is still deleted with its user.">
                         <span>Keep</span>
                       </Tooltip>
                     }
