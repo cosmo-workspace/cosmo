@@ -63,6 +63,8 @@ func (o *validateOption) Validate(cmd *cobra.Command, args []string) error {
 }
 
 func (o *validateOption) Complete(cmd *cobra.Command, args []string) error {
+	// the dry-run uses the Kubernetes API, with or without -k
+	o.UseKubeAPI = true
 	if err := o.RootOptions.Complete(cmd, args); err != nil {
 		return err
 	}
@@ -109,16 +111,18 @@ func (o *validateOption) Complete(cmd *cobra.Command, args []string) error {
 			if len(varAndVal) != 2 {
 				return fmt.Errorf("vars format error: vars %s must be 'VAR:VAL'", v)
 			}
-			vars[varAndVal[0]] = varAndVal[1]
+			vars[template.FixupTemplateVarKey(varAndVal[0])] = varAndVal[1]
 		}
 	}
 
+	// a var is the same with or without the braces, as in the webhook
 	for _, rqvar := range tmpl.Spec.RequiredVars {
-		if _, exist := vars[rqvar.Var]; !exist {
+		key := template.FixupTemplateVarKey(rqvar.Var)
+		if _, exist := vars[key]; !exist {
 			if rqvar.Default == "" {
-				return fmt.Errorf("required vars not given. set --var %s:<TEST_VAR>", rqvar.Var)
+				return fmt.Errorf("required vars not given. set --vars %s:<TEST_VAR>", rqvar.Var)
 			} else {
-				vars[rqvar.Var] = rqvar.Default
+				vars[key] = rqvar.Default
 			}
 		}
 	}
