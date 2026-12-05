@@ -124,7 +124,8 @@ func (r *WorkspaceStatusReconciler) findWorkspaceByService(ctx context.Context, 
 
 func findWorkspace[T client.Object](ctx context.Context, obj T, c client.Client) []reconcile.Request {
 	var ws cosmov1alpha1.Workspace
-	if err := c.Get(ctx, types.NamespacedName{Name: obj.GetLabels()[cosmov1alpha1.LabelKeyInstanceName]}, &ws); err == nil {
+	// the Workspace is in the same namespace as its Pods and Services
+	if err := c.Get(ctx, types.NamespacedName{Name: obj.GetLabels()[cosmov1alpha1.LabelKeyInstanceName], Namespace: obj.GetNamespace()}, &ws); err == nil {
 		// request is Pod with "cosmo-workspace.github.io/instance" label
 		return []reconcile.Request{{NamespacedName: types.NamespacedName{Name: ws.Name, Namespace: ws.Namespace}}}
 	}
