@@ -1048,7 +1048,7 @@ spec:
   plugin:
     cosmoauth:
       stripUserNameHeaders: true
-      # the plugins share the logger, so give the same log level as cosmo-auth
+      # give the same log level as cosmo-auth, as this Middleware may also authenticate users (see above)
       logLevel: "INFO"
       cookieSessionName: "urn:k8s:secret:cosmo-auth-env:COOKIE_SESSION_NAME"
       cookieDomain: "urn:k8s:secret:cosmo-auth-env:COOKIE_DOMAIN"

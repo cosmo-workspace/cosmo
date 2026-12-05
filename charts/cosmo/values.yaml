@@ -281,7 +281,7 @@ installDefaultUserAddon: true
 #
 cosmoAuth:
   logging:
-    # error, info or debug. Lowering the level takes effect when Traefik restarts.
+    # error, info or debug. A new level takes effect when Traefik loads the Middleware again, without a restart.
     level: info
 
 #

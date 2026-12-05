@@ -3,7 +3,6 @@ package cosmoauth
 import (
 	"context"
 	"fmt"
-	"io"
 	"log"
 	"net/http"
 	"os"
@@ -15,20 +14,58 @@ import (
 	"github.com/gorilla/sessions"
 )
 
-// nolint
+// The outputs of the log levels, shared by all Middlewares.
+// Each Middleware writes to them only at its own log level (see logger).
 var (
-	LoggerDEBUG = log.New(io.Discard, "cosmo-auth: (DEBUG)", log.Ldate|log.Ltime|log.Lshortfile)
-	LoggerINFO  = log.New(io.Discard, "cosmo-auth: (INFO) ", log.Ldate|log.Ltime|log.Lshortfile)
-	LoggerERROR = log.New(io.Discard, "cosmo-auth: (ERROR)", log.Ldate|log.Ltime|log.Lshortfile)
+	debugOutput = log.New(os.Stdout, "cosmo-auth: (DEBUG)", log.Ldate|log.Ltime|log.Lshortfile)
+	infoOutput  = log.New(os.Stdout, "cosmo-auth: (INFO) ", log.Ldate|log.Ltime|log.Lshortfile)
+	errorOutput = log.New(os.Stderr, "cosmo-auth: (ERROR)", log.Ldate|log.Ltime|log.Lshortfile)
 )
 
-func accessLog(r *http.Request, statusCode int, ses session.Info, msg string) {
-	deadline, _ := time.Parse(time.UnixDate, fmt.Sprint(ses.Deadline))
-	userName := r.Header.Get("X-Cosmo-UserName")
-	if userName == "" {
-		userName = "-"
+const (
+	logLevelError = iota
+	logLevelInfo
+	logLevelDebug
+)
+
+// logger writes the logs of a Middleware at its log level.
+// It is kept in each Middleware, so the level of a Middleware does not affect the others,
+// and a new level takes effect when Traefik creates the Middleware again.
+type logger struct {
+	level int
+}
+
+// newLogger returns the logger of the level ERROR, INFO or DEBUG. Any other level is INFO.
+func newLogger(level string) logger {
+	switch level {
+	case "ERROR":
+		return logger{level: logLevelError}
+	case "DEBUG":
+		return logger{level: logLevelDebug}
+	default:
+		return logger{level: logLevelInfo}
 	}
-	LoggerINFO.Printf("%s %s %s %d %s %s: %s", r.RemoteAddr, r.Method, r.URL, statusCode, ses.UserName, deadline.Format(time.RFC3339), msg)
+}
+
+func (l logger) Debugf(format string, v ...interface{}) {
+	if l.level >= logLevelDebug {
+		debugOutput.Output(2, fmt.Sprintf(format, v...)) // nolint:errcheck
+	}
+}
+
+func (l logger) Infof(format string, v ...interface{}) {
+	if l.level >= logLevelInfo {
+		infoOutput.Output(2, fmt.Sprintf(format, v...)) // nolint:errcheck
+	}
+}
+
+func (l logger) Errorf(format string, v ...interface{}) {
+	errorOutput.Output(2, fmt.Sprintf(format, v...)) // nolint:errcheck
+}
+
+func (p *CosmoAuth) accessLog(r *http.Request, statusCode int, ses session.Info, msg string) {
+	deadline, _ := time.Parse(time.UnixDate, fmt.Sprint(ses.Deadline))
+	p.log.Infof("%s %s %s %d %s %s: %s", r.RemoteAddr, r.Method, r.URL, statusCode, ses.UserName, deadline.Format(time.RFC3339), msg)
 }
 
 // userNameRequiredHeader is set by the middleware with StripUserNameHeaders,
@@ -68,15 +105,13 @@ type CosmoAuth struct {
 	next         http.Handler
 	name         string
 	RedirectPath string
+	log          logger
 
 	SessionStore sessions.Store
 }
 
-// New created a new Demo plugin.
+// New creates a new cosmoauth Middleware.
 func New(ctx context.Context, next http.Handler, config *Config, name string) (http.Handler, error) {
-	SetLogger(config.LogLevel)
-	LoggerINFO.Printf("Starting %s Middleware...", name)
-
 	conf := &Config{
 		LogLevel:          os.ExpandEnv(config.LogLevel),
 		CookieSessionName: os.ExpandEnv(config.CookieSessionName),
@@ -92,8 +127,11 @@ func New(ctx context.Context, next http.Handler, config *Config, name string) (h
 		config:       conf,
 		next:         next,
 		name:         name,
+		log:          newLogger(conf.LogLevel),
 		SessionStore: sessions.NewCookieStore([]byte(conf.CookieHashKey), []byte(conf.CookieBlockKey)),
 	}
+
+	p.log.Infof("Starting %s Middleware...", name)
 
 	return p, nil
 }
@@ -120,12 +158,12 @@ func (p *CosmoAuth) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	ses, err := p.SessionStore.Get(r, p.config.CookieSessionName)
 	if err != nil {
-		accessLog(r, http.StatusFound, session.Info{}, fmt.Sprintf("failed to get session from store. err: %s", err))
+		p.accessLog(r, http.StatusFound, session.Info{}, fmt.Sprintf("failed to get session from store. err: %s", err))
 		p.redirectToLoginPage(w, r)
 		return
 	}
 	if ses == nil || ses.IsNew {
-		accessLog(r, http.StatusFound, session.Info{}, "no session")
+		p.accessLog(r, http.StatusFound, session.Info{}, "no session")
 		p.redirectToLoginPage(w, r)
 		return
 	}
@@ -135,7 +173,7 @@ func (p *CosmoAuth) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	// check user name is owner's
 	userName := r.Header.Get("X-Cosmo-UserName")
 	if userName == "" && userNameRequired {
-		accessLog(r, http.StatusForbidden, sesInfo, "access is denied: no user name header")
+		p.accessLog(r, http.StatusForbidden, sesInfo, "access is denied: no user name header")
 		p.forbidden(w, r)
 		return
 	}
@@ -146,7 +184,7 @@ func (p *CosmoAuth) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		for header := range r.Header {
 			shareUser, found := strings.CutPrefix(strings.ToLower(header), strings.ToLower("X-Cosmo-UserName-"))
 			if found && userName != shareUser {
-				LoggerDEBUG.Printf("%s %s %s %s: shareUser=%s", r.RemoteAddr, r.Method, r.URL, sesInfo.UserName, shareUser)
+				p.log.Debugf("%s %s %s %s: shareUser=%s", r.RemoteAddr, r.Method, r.URL, sesInfo.UserName, shareUser)
 
 				if sesInfo.UserName == shareUser {
 					allowed = true
@@ -155,7 +193,7 @@ func (p *CosmoAuth) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 		if !allowed {
-			accessLog(r, http.StatusForbidden, sesInfo, "access is denied")
+			p.accessLog(r, http.StatusForbidden, sesInfo, "access is denied")
 			p.forbidden(w, r)
 			return
 		}
@@ -168,7 +206,7 @@ func (p *CosmoAuth) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 		now := time.Now()
 		if deadline.Before(now) {
-			accessLog(r, http.StatusFound, sesInfo, "session expired")
+			p.accessLog(r, http.StatusFound, sesInfo, "session expired")
 			p.redirectToLoginPage(w, r)
 			return
 		}
@@ -178,7 +216,7 @@ func (p *CosmoAuth) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		defer cancel()
 	}
 
-	accessLog(r, http.StatusOK, sesInfo, "access is allowed")
+	p.accessLog(r, http.StatusOK, sesInfo, "access is allowed")
 	p.next.ServeHTTP(w, r.WithContext(ctx))
 	w.Header().Set("X-Cosmo-UserName", sesInfo.UserName)
 }
@@ -204,28 +242,11 @@ func (p *CosmoAuth) redirectToLoginPage(w http.ResponseWriter, r *http.Request) 
 	w.WriteHeader(http.StatusFound)
 	err := writeRedirectHTML(w, p.config)
 	if err != nil {
-		LoggerERROR.Printf("failed to write redirect html. err=%s", err)
+		p.log.Errorf("failed to write redirect html. err=%s", err)
 	}
 }
 
 func (p *CosmoAuth) forbidden(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusForbidden)
 	writeForbiddenHTML(w)
-}
-
-func SetLogger(level string) {
-	switch level {
-	case "ERROR":
-		LoggerERROR.SetOutput(os.Stderr)
-	case "INFO":
-		LoggerERROR.SetOutput(os.Stderr)
-		LoggerINFO.SetOutput(os.Stdout)
-	case "DEBUG":
-		LoggerERROR.SetOutput(os.Stderr)
-		LoggerINFO.SetOutput(os.Stdout)
-		LoggerDEBUG.SetOutput(os.Stdout)
-	default:
-		LoggerERROR.SetOutput(os.Stderr)
-		LoggerINFO.SetOutput(os.Stdout)
-	}
 }
