@@ -7,7 +7,7 @@ SnapShot = """
 SnapShot = 'invalid_argument: invalid ListCredentialsRequest.UserName: value length must be at least 1 runes'
 
 ['Dashboard server [WebAuthn] [ListCredentials] ❌ fail with invalid request: user not found 1']
-SnapShot = 'not_found: failed to get user: User.cosmo-workspace.github.io "notfound" not found'
+SnapShot = 'not_found: failed to get user: users.cosmo-workspace.github.io "notfound" not found'
 
 ['Dashboard server [WebAuthn] [Login] ✅ success in begin login but error in finish login: cannot create mock for window.navigator.create() response 1']
 SnapShot = """
@@ -34,7 +34,7 @@ SnapShot = 'internal: The credential ID provided is not owned by the user'
 SnapShot = 'invalid_argument: invalid BeginLoginRequest.UserName: value length must be at least 1 runes'
 
 ['Dashboard server [WebAuthn] [Login] ❌ fail in begin login: user not found 1']
-SnapShot = 'not_found: failed to get user: User.cosmo-workspace.github.io "notfound" not found'
+SnapShot = 'not_found: failed to get user: users.cosmo-workspace.github.io "notfound" not found'
 
 ['Dashboard server [WebAuthn] [Registration] ✅ success in begin registration but error in finish registration: cannot create mock for window.navigator.create() response 1']
 SnapShot = """
@@ -108,7 +108,7 @@ SnapShot = 'internal: failed at webauthn create credential: Error validating cha
 SnapShot = 'invalid_argument: invalid BeginRegistrationRequest.UserName: value length must be at least 1 runes'
 
 ['Dashboard server [WebAuthn] [Registration] ❌ fail in begin registration: user not found 1']
-SnapShot = 'not_found: failed to get user: User.cosmo-workspace.github.io "notfound" not found'
+SnapShot = 'not_found: failed to get user: users.cosmo-workspace.github.io "notfound" not found'
 
 ['Dashboard server [WebAuthn] [RemoveCredential] ✅ success in normal context: OK 1']
 SnapShot = """
@@ -127,7 +127,7 @@ SnapShot = 'invalid_argument: invalid DeleteCredentialRequest.UserName: value le
 SnapShot = 'invalid_argument: invalid DeleteCredentialRequest.CredId: value length must be at least 1 runes'
 
 ['Dashboard server [WebAuthn] [RemoveCredential] ❌ fail with invalid request: user not found 1']
-SnapShot = 'not_found: failed to get user: User.cosmo-workspace.github.io "notfound" not found'
+SnapShot = 'not_found: failed to get user: users.cosmo-workspace.github.io "notfound" not found'
 
 ['Dashboard server [WebAuthn] [UpdateCredential] ✅ success in normal context: no change 1']
 SnapShot = """
@@ -157,4 +157,4 @@ SnapShot = 'internal: credential not found'
 SnapShot = 'invalid_argument: invalid UpdateCredentialRequest.UserName: value length must be at least 1 runes'
 
 ['Dashboard server [WebAuthn] [UpdateCredential] ❌ fail with invalid request: user not found 1']
-SnapShot = 'not_found: failed to get user: User.cosmo-workspace.github.io "notfound" not found'
+SnapShot = 'not_found: failed to get user: users.cosmo-workspace.github.io "notfound" not found'

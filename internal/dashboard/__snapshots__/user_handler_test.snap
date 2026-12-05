@@ -432,7 +432,7 @@ SnapShot = 'invalid_argument: trying to delete yourself'
 SnapShot = 'invalid_argument: trying to delete yourself'
 
 ['Dashboard server [User] [DeleteUser] ❌ fail with invalid request: user not found 1']
-SnapShot = 'not_found: failed to get user: User.cosmo-workspace.github.io "xxxxxx" not found'
+SnapShot = 'not_found: failed to get user: users.cosmo-workspace.github.io "xxxxxx" not found'
 
 ['Dashboard server [User] [GetUser] ✅ success in normal context: admin user can get other 1']
 SnapShot = """
@@ -497,7 +497,7 @@ SnapShot = 'internal: failed to get user: mock test error'
 SnapShot = 'permission_denied: forbidden: not admin'
 
 ['Dashboard server [User] [GetUser] ❌ fail with invalid request: user not found 1']
-SnapShot = 'not_found: failed to get user: User.cosmo-workspace.github.io "notfound" not found'
+SnapShot = 'not_found: failed to get user: users.cosmo-workspace.github.io "notfound" not found'
 
 ['Dashboard server [User] [GetUsers] ✅ success in normal context: Entry: admin-user 1']
 SnapShot = """
@@ -752,7 +752,7 @@ SnapShot = 'permission_denied: forbidden: invalid user authentication'
 SnapShot = 'invalid_argument: no change'
 
 ['Dashboard server [User] [UpdateUserDisplayName] ❌ fail with invalid request: user not found 1']
-SnapShot = 'not_found: failed to get user: User.cosmo-workspace.github.io "XXXXXX" not found'
+SnapShot = 'not_found: failed to get user: users.cosmo-workspace.github.io "XXXXXX" not found'
 
 ['Dashboard server [User] [UpdateUserDisplayName] ❌ fail with invalid request: user not found: empty user name 1']
 SnapShot = 'invalid_argument: invalid UpdateUserDisplayNameRequest.UserName: value length must be at least 1 runes'
@@ -1019,4 +1019,4 @@ SnapShot = 'permission_denied: forbidden: not admin'
 SnapShot = 'invalid_argument: no change'
 
 ['Dashboard server [User] [UpdateUserRole] ❌ fail with invalid request: user not found 1']
-SnapShot = 'not_found: failed to get user: User.cosmo-workspace.github.io "XXXXXX" not found'
+SnapShot = 'not_found: failed to get user: users.cosmo-workspace.github.io "XXXXXX" not found'

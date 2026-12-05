@@ -219,7 +219,7 @@ func (o *options) RunE(cmd *cobra.Command, args []string) error {
 
 	ctx := ctrl.SetupSignalHandler()
 
-	// Setup controller manager for cached client
+	// Setup controller manager for the client, which reads some kinds from the cache (see ClientOptions)
 	mgr, err := ctrl.NewManager(ctrl.GetConfigOrDie(), ctrl.Options{
 		Scheme:         scheme,
 		Metrics:        server.Options{BindAddress: "0"},
@@ -344,13 +344,14 @@ func printVersion(cmd *cobra.Command) {
 }
 
 // ClientOptions returns the options of the client of the dashboard.
-// The Secrets (e.g. the passwords and the WebAuthn credentials of the users) are read from the API server, not
-// from the cache: the dashboard reads them right after changing them, when the cache may still have the old ones.
+// The Secrets (e.g. the passwords and the WebAuthn credentials of the users), the Users and the Workspaces are read
+// from the API server, not from the cache: the UI reads them again right after changing them, when the cache may
+// still have the old ones, e.g. a deleted Workspace in the list of the Workspaces.
 // The dashboard also does not keep all the Secrets of the cluster in its memory.
 func ClientOptions() client.Options {
 	return client.Options{
 		Cache: &client.CacheOptions{
-			DisableFor: []client.Object{&corev1.Secret{}},
+			DisableFor: []client.Object{&corev1.Secret{}, &cosmov1alpha1.User{}, &cosmov1alpha1.Workspace{}},
 		},
 	}
 }
