@@ -281,6 +281,42 @@ spec:
 		})
 	})
 
+	Context("when creating instance with a JSON patch which is not JSON", func() {
+		It("should deny when the patch is applied", func() {
+			ctx := context.Background()
+
+			inst := cosmov1alpha1.Instance{
+				ObjectMeta: metav1.ObjectMeta{
+					Name:      "testinst-broken-patch",
+					Namespace: "default",
+				},
+				Spec: cosmov1alpha1.InstanceSpec{
+					Template: cosmov1alpha1.TemplateRef{Name: cstmpl.GetName()},
+					Vars: map[string]string{
+						"DOMAIN": "example.com",
+					},
+					Override: cosmov1alpha1.OverrideSpec{
+						PatchesJson6902: []cosmov1alpha1.Json6902{
+							{
+								Target: cosmov1alpha1.ObjectRef{
+									ObjectReference: corev1.ObjectReference{
+										APIVersion: "v1",
+										Kind:       "Service",
+										Name:       "ws-svc",
+									},
+								},
+								Patch: `[{"op": "replace",`,
+							},
+						},
+					},
+				},
+			}
+
+			err := k8sClient.Create(ctx, &inst)
+			Expect(err).Should(MatchError(ContainSubstring("failed to decode patch")))
+		})
+	})
+
 	Context("when creatinng instance but dryrun failed", func() {
 		It("should deny", func() {
 			ctx := context.Background()

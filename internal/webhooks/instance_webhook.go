@@ -183,9 +183,6 @@ func (h *InstanceValidationWebhookHandler) Handle(ctx context.Context, req admis
 		if _, err := schema.ParseGroupVersion(patchSpec.Target.APIVersion); err != nil {
 			return admission.Denied(fmt.Sprintf("APIVersion '%s' is invalid: %v", patchSpec.Target.APIVersion, err))
 		}
-		if _, err := json.Marshal(patchSpec.Patch); err != nil {
-			return admission.Denied(fmt.Sprintf("JSON Patch format is invalid: %v", err))
-		}
 	}
 
 	// dryrun apply
