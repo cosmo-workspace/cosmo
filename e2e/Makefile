@@ -186,9 +186,13 @@ install: tools ## Install COSMO with the helm chart.
 		$(LDAP_SETTINGS) \
 		$(if $(SESSION_MAX_MINUTES),--set dashboard.session.maxMinutes=$(SESSION_MAX_MINUTES)) \
 		--wait
-	# restart to use the new images (same tag) and the new auth env of traefik
-	kubectl rollout restart deploy -n cosmo-system cosmo-controller-manager cosmo-dashboard cosmo-traefik
-	kubectl rollout status deploy -n cosmo-system cosmo-controller-manager cosmo-dashboard cosmo-traefik
+	# restart to use the new images (same tag)
+	kubectl rollout restart deploy -n cosmo-system cosmo-controller-manager cosmo-dashboard
+	kubectl rollout status deploy -n cosmo-system cosmo-controller-manager cosmo-dashboard
+	# Traefik loads the plugins from the controller-manager only when it starts,
+	# so restart it after the controller-manager to use the plugins in the new image
+	kubectl rollout restart deploy -n cosmo-system cosmo-traefik
+	kubectl rollout status deploy -n cosmo-system cosmo-traefik
 	./hack/wait-leader.sh
 
 install-release: tools ## Install the release $(UPGRADE_FROM) of COSMO, for the upgrade tests.

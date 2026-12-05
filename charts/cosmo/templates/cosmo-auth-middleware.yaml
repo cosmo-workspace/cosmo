@@ -7,11 +7,12 @@ spec:
   plugin:
     cosmoauth:
       logLevel: DEBUG
-      cookieSessionName: "${COOKIE_SESSION_NAME}"
-      cookieDomain: "${COOKIE_DOMAIN}"
-      cookieHashKey: "${COOKIE_HASHKEY}"
-      cookieBlockKey: "${COOKIE_BLOCKKEY}"
-      signInUrl: "${SIGNIN_URL}"
+      # Traefik reads the values from the secret, and loads them again when the secret changes
+      cookieSessionName: "urn:k8s:secret:cosmo-auth-env:COOKIE_SESSION_NAME"
+      cookieDomain: "urn:k8s:secret:cosmo-auth-env:COOKIE_DOMAIN"
+      cookieHashKey: "urn:k8s:secret:cosmo-auth-env:COOKIE_HASHKEY"
+      cookieBlockKey: "urn:k8s:secret:cosmo-auth-env:COOKIE_BLOCKKEY"
+      signInUrl: "urn:k8s:secret:cosmo-auth-env:SIGNIN_URL"
 ---
 # remove the username headers sent by clients at first in the Workspace routes,
 # as cosmo-auth trusts the headers set by the username header middlewares.
@@ -27,8 +28,8 @@ spec:
   plugin:
     cosmoauth:
       stripUserNameHeaders: true
-      cookieSessionName: "${COOKIE_SESSION_NAME}"
-      cookieDomain: "${COOKIE_DOMAIN}"
-      cookieHashKey: "${COOKIE_HASHKEY}"
-      cookieBlockKey: "${COOKIE_BLOCKKEY}"
-      signInUrl: "${SIGNIN_URL}"
+      cookieSessionName: "urn:k8s:secret:cosmo-auth-env:COOKIE_SESSION_NAME"
+      cookieDomain: "urn:k8s:secret:cosmo-auth-env:COOKIE_DOMAIN"
+      cookieHashKey: "urn:k8s:secret:cosmo-auth-env:COOKIE_HASHKEY"
+      cookieBlockKey: "urn:k8s:secret:cosmo-auth-env:COOKIE_BLOCKKEY"
+      signInUrl: "urn:k8s:secret:cosmo-auth-env:SIGNIN_URL"
