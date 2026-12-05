@@ -136,7 +136,7 @@ roleRef:
   name: cosmo-dashboard
 subjects:
 - kind: ServiceAccount
-  name: cosmo-dashboard
+  name: {{ .Values.dashboard.serviceAccount.name }}
   namespace: {{ .Release.Namespace }}
 ---
 {{- if .Values.dashboard.serviceAccount.create }}
