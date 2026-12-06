@@ -14,6 +14,16 @@ urlbase:
   # You must include {{NETRULE}}, {{WORKSPACE}} and {{USER}} variables which are used for each Workspace URL to be unique
   host: "{{NETRULE}}-{{WORKSPACE}}-{{USER}}"
 
+# The name in the label app.kubernetes.io/name of the resources (default: cosmo).
+# Set it only at the first install: it is also in the selectors of the Deployments, which cannot be changed.
+nameOverride: ""
+# The common name of the certificates of the webhooks and the dashboard that the chart makes when
+# certManager.enabled is false (default: the release name, followed by "-" and nameOverride or "cosmo" unless it
+# contains that name).
+# The chart keeps the certificates in the existing Secrets, so it takes effect only when they do not exist,
+# e.g. at the first install.
+fullnameOverride: ""
+
 #
 # COSMO Controller Manager
 #
@@ -26,8 +36,6 @@ controllerManager:
 
   replicaCount: 1
   imagePullSecrets: []
-  nameOverride: ""
-  fullnameOverride: ""
 
   serviceAccount:
     # Specifies whether a service account should be created
@@ -63,6 +71,8 @@ controllerManager:
   affinity: {}
 
   logging:
+    # The log level: debug, info, error, panic, or an integer greater than 0 for more detailed logs.
+    # debug and the integers also turn on the development mode of the logger (console format, stack traces on warnings).
     level: info
     timeEncoding: iso8601
 
@@ -128,8 +138,6 @@ dashboard:
 
   replicaCount: 1
   imagePullSecrets: []
-  nameOverride: ""
-  fullnameOverride: ""
 
   serviceAccount:
     # Specifies whether a service account should be created
@@ -154,6 +162,8 @@ dashboard:
 
   service:
     type: ClusterIP
+    # The port of the dashboard and its Service. cosmoctl in the workspaces uses the port 8443 unless
+    # COSMO_DASHBOARD_PORT is set in the workspaces.
     port: 8443
 
   ingressRoute:
@@ -168,6 +178,10 @@ dashboard:
     enabled: true
 
   inclusterServer:
+    # The port of the in-cluster HTTP server, from which cosmoctl in the workspaces gets the CA certificate of the dashboard.
+    # 0 disables the server. cosmoctl uses the port 8080 unless COSMO_DASHBOARD_INCLUSTER_PORT is set in the workspaces.
+    # The server is not started when dashboard.tls.enabled is false: without TLS there is no certificate to serve, and
+    # cosmoctl in the workspaces cannot log in with their service accounts, which needs HTTPS.
     port: 8080
 
   resources:
@@ -185,6 +199,8 @@ dashboard:
   affinity: {}
 
   logging:
+    # The log level: debug, info, error, panic, or an integer greater than 0 for more detailed logs.
+    # debug and the integers also turn on the development mode of the logger (console format, stack traces on warnings).
     level: info
     timeEncoding: iso8601
 
@@ -231,6 +247,14 @@ dashboard:
       searchBindPassword: "" #   ex: "password"
       searchBaseDN: "" #         ex: "dc=example,dc=com"
       searchFilter: "" #         ex: "(sAMAccountname=%s)"    "%s" is replaced by the user id.
+      # An existing Secret in the namespace of COSMO with the password of searchBindDN, used instead of
+      # searchBindPassword. Otherwise the chart keeps searchBindPassword in the Secret cosmo-ldap-search-password.
+      # The dashboard gets the password from the Secret, not from its command line. When you change the password in
+      # your own Secret, restart the dashboard
+      # (kubectl rollout restart deployment cosmo-dashboard -n <the namespace of COSMO>).
+      searchBindPasswordSecret:
+        name: ""
+        key: password
 
   # Development mode for redirecting to local server
   localRunTest:

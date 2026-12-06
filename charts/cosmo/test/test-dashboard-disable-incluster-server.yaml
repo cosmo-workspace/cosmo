@@ -1,0 +1,22 @@
+testSpec:
+  desc: disable the in-cluster server
+  dynamicFields:
+    - apiVersion: v1
+      kind: Secret
+      name: cosmo-auth-env
+      jsonPath:
+        - /data/COOKIE_HASHKEY
+        - /data/COOKIE_BLOCKKEY
+        - /data/COOKIE_HASHKEY
+        - /data/COOKIE_SESSION_NAME
+    - apiVersion: apps/v1
+      kind: Deployment
+      name: cosmo-dashboard
+      jsonPath:
+        - /spec/template/metadata/annotations/checksum~1cosmo-auth-env
+
+domain: example.com
+
+dashboard:
+  inclusterServer:
+    port: 0

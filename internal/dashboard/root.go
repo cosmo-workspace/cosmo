@@ -118,7 +118,7 @@ MIT 2023 cosmo-workspace/cosmo
 	rootCmd.PersistentFlags().StringVar(&o.CACertPath, "ca-cert", "ca.crt", "CA certificate file path")
 	rootCmd.PersistentFlags().BoolVar(&o.Insecure, "insecure", false, "start http server not https server")
 	rootCmd.PersistentFlags().IntVar(&o.ServerPort, "port", 8443, "Port for dashboard server")
-	rootCmd.PersistentFlags().IntVar(&o.InClusterServerPort, "incluster-port", 8080, "Port for incluster server")
+	rootCmd.PersistentFlags().IntVar(&o.InClusterServerPort, "incluster-port", 8080, "Port for incluster server, or 0 to disable it")
 	rootCmd.PersistentFlags().IntVar(&o.MaxAgeMinutes, "maxage-minutes", 720, "session maxage minutes")
 	rootCmd.PersistentFlags().StringVar(&o.LdapURL, "ldap-url", "", "LDAP URL. ldap[s]://hostname.or.ip[:port]")
 	rootCmd.PersistentFlags().BoolVar(&o.LdapStartTLS, "ldap-start-tls", false, "Enables StartTLS functionality")
@@ -126,7 +126,7 @@ MIT 2023 cosmo-workspace/cosmo
 	rootCmd.PersistentFlags().StringVar(&o.LdapCaCertPath, "ldap-ca-cert", "", "ca cert file path")
 	rootCmd.PersistentFlags().StringVar(&o.LdapBindDN, "ldap-binddn", "", "[bind mode] ex: cn=%s,ou=users,dc=example,dc=com  '%s' is replaced by the userid.")
 	rootCmd.PersistentFlags().StringVar(&o.LdapSearchBindDN, "ldap-search-binddn", "", "[search mode] ex: cn=admin,dc=example,dc=com '%s' is replaced by the userid.")
-	rootCmd.PersistentFlags().StringVar(&o.LdapSearchBindPassword, "ldap-search-password", "", "[search mode] password for search bindDN.")
+	rootCmd.PersistentFlags().StringVar(&o.LdapSearchBindPassword, "ldap-search-password", "", "[search mode] password for search bindDN. The environment variable "+envLdapSearchPassword+" is used when this is not set, which keeps the password out of the command line")
 	rootCmd.PersistentFlags().StringVar(&o.LdapSearchBaseDN, "ldap-search-basedn", "", "[search mode] ex: dc=example,dc=com")
 	rootCmd.PersistentFlags().StringVar(&o.LdapSearchFilter, "ldap-search-filter", "", "[search mode] ex: (uid=%s)  '%s' is replaced by the userid.")
 
@@ -165,7 +165,14 @@ func (o *options) Validate(cmd *cobra.Command, args []string) error {
 	return nil
 }
 
+// envLdapSearchPassword is the environment variable of the password of the LDAP search user. It keeps the
+// password out of the command line, which other users of the node can see.
+const envLdapSearchPassword = "LDAP_SEARCH_PASSWORD"
+
 func (o *options) Complete(cmd *cobra.Command, args []string) error {
+	if o.LdapSearchBindPassword == "" {
+		o.LdapSearchBindPassword = os.Getenv(envLdapSearchPassword)
+	}
 	return nil
 }
 
@@ -302,16 +309,25 @@ func (o *options) RunE(cmd *cobra.Command, args []string) error {
 		return err
 	}
 
-	// setup incluster server
-	inServ, err := NewInClusterServer(clog.NewLogger(ctrl.Log.WithName("incluster")),
-		o.InClusterServerPort, InClusterServeFiles{CAFile: o.CACertPath})
-	if err != nil {
-		setupLog.Error(err, "failed to create incluster server")
-		return err
-	}
-	if err := mgr.Add(inServ); err != nil {
-		setupLog.Error(err, "failed to add incluster server to controller-manager")
-		return err
+	// setup incluster server, unless it is disabled with the port 0.
+	// It serves the CA certificate of the dashboard to cosmoctl in the workspaces, which logs in to the dashboard
+	// with HTTPS. Without TLS (--insecure), there is no certificate to serve, nor HTTPS to log in with.
+	if o.InClusterServerPort != 0 && o.Insecure {
+		setupLog.Info("WARNING: incluster server is not started because the dashboard serves HTTP (--insecure). " +
+			"cosmoctl in the workspaces cannot log in to the dashboard with their service accounts")
+	} else if o.InClusterServerPort != 0 {
+		inServ, err := NewInClusterServer(clog.NewLogger(ctrl.Log.WithName("incluster")),
+			o.InClusterServerPort, InClusterServeFiles{CAFile: o.CACertPath})
+		if err != nil {
+			setupLog.Error(err, "failed to create incluster server")
+			return err
+		}
+		if err := mgr.Add(inServ); err != nil {
+			setupLog.Error(err, "failed to add incluster server to controller-manager")
+			return err
+		}
+	} else {
+		setupLog.Info("incluster server is disabled")
 	}
 
 	// Start server

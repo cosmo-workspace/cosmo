@@ -1,0 +1,1350 @@
+# chartsnap: snapshot_version=v3
+---
+# Source: cosmo/charts/traefik/templates/rbac/serviceaccount.yaml
+kind: ServiceAccount
+apiVersion: v1
+metadata:
+  name: chartsnap-traefik
+  namespace: cosmo-system
+  labels:
+    app.kubernetes.io/name: traefik
+    app.kubernetes.io/instance: chartsnap-cosmo-system
+    app.kubernetes.io/version: "v3.8.0"
+    helm.sh/chart: traefik-43.0.0
+    app.kubernetes.io/managed-by: Helm
+automountServiceAccountToken: false
+---
+# Source: cosmo/templates/controller-manager/roles.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  labels:
+    helm.sh/chart: cosmo-1.0.0-rc8
+    app.kubernetes.io/instance: chartsnap
+    app.kubernetes.io/name: cosmo
+    app.kubernetes.io/version: "v1.0.0-rc8"
+    app.kubernetes.io/managed-by: Helm
+  name: cosmo-controller-manager
+  namespace: cosmo-system
+---
+# Source: cosmo/templates/dashboard/roles.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  labels:
+    helm.sh/chart: cosmo-1.0.0-rc8
+    app.kubernetes.io/instance: chartsnap
+    app.kubernetes.io/name: cosmo
+    app.kubernetes.io/version: "v1.0.0-rc8"
+    app.kubernetes.io/managed-by: Helm
+  name: cosmo-dashboard
+  namespace: cosmo-system
+---
+# Source: cosmo/templates/auth-env-secret.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: cosmo-auth-env
+  namespace: "cosmo-system"
+immutable: false
+data:
+  COOKIE_DOMAIN: "ZXhhbXBsZS5jb20="
+  SIGNIN_URL: "aHR0cHM6Ly9kYXNoYm9hcmQuZXhhbXBsZS5jb20vIy9zaWduaW4="
+  # fetch current secret and get values
+  COOKIE_HASHKEY: "###DYNAMIC_FIELD###"
+  COOKIE_BLOCKKEY: "###DYNAMIC_FIELD###"
+  COOKIE_SESSION_NAME: "###DYNAMIC_FIELD###"
+---
+# Source: cosmo/charts/traefik/templates/rbac/clusterrole.yaml
+kind: ClusterRole
+apiVersion: rbac.authorization.k8s.io/v1
+metadata:
+  name: chartsnap-traefik-cosmo-system
+  labels:
+    app.kubernetes.io/name: traefik
+    app.kubernetes.io/instance: chartsnap-cosmo-system
+    app.kubernetes.io/version: "v3.8.0"
+    helm.sh/chart: traefik-43.0.0
+    app.kubernetes.io/managed-by: Helm
+rules:
+- apiGroups:
+  - ""
+  resources:
+  - configmaps
+  - nodes
+  - services
+  verbs:
+  - get
+  - list
+  - watch
+- apiGroups:
+  - discovery.k8s.io
+  resources:
+  - endpointslices
+  verbs:
+  - list
+  - watch
+- apiGroups:
+  - ""
+  resources:
+  - pods
+  verbs:
+  - get
+- apiGroups:
+  - ""
+  resources:
+  - secrets
+  verbs:
+  - get
+  - list
+  - watch
+- apiGroups:
+  - extensions
+  - networking.k8s.io
+  resources:
+  - ingressclasses
+  - ingresses
+  verbs:
+  - get
+  - list
+  - watch
+- apiGroups:
+  - extensions
+  - networking.k8s.io
+  resources:
+  - ingresses/status
+  verbs:
+  - update
+- apiGroups:
+  - ""
+  resources:
+  - namespaces
+  verbs:
+  - list
+  - watch
+- apiGroups:
+  - traefik.io
+  resources:
+  - ingressroutes
+  - ingressroutetcps
+  - ingressrouteudps
+  - middlewares
+  - middlewaretcps
+  - serverstransports
+  - serverstransporttcps
+  - tlsoptions
+  - tlsstores
+  - traefikservices
+  verbs:
+  - get
+  - list
+  - watch
+---
+# Source: cosmo/templates/controller-manager/roles.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  labels:
+    helm.sh/chart: cosmo-1.0.0-rc8
+    app.kubernetes.io/instance: chartsnap
+    app.kubernetes.io/name: cosmo
+    app.kubernetes.io/version: "v1.0.0-rc8"
+    app.kubernetes.io/managed-by: Helm
+  name: cosmo-manager-role
+rules:
+- apiGroups:
+  - '*'
+  resources:
+  - '*'
+  verbs:
+  - create
+  - delete
+  - get
+  - list
+  - patch
+  - update
+  - watch
+---
+# Source: cosmo/templates/controller-manager/roles.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  labels:
+    helm.sh/chart: cosmo-1.0.0-rc8
+    app.kubernetes.io/instance: chartsnap
+    app.kubernetes.io/name: cosmo
+    app.kubernetes.io/version: "v1.0.0-rc8"
+    app.kubernetes.io/managed-by: Helm
+  name: cosmo-metrics-reader
+rules:
+- nonResourceURLs:
+  - /metrics
+  verbs:
+  - get
+---
+# Source: cosmo/templates/controller-manager/roles.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  labels:
+    helm.sh/chart: cosmo-1.0.0-rc8
+    app.kubernetes.io/instance: chartsnap
+    app.kubernetes.io/name: cosmo
+    app.kubernetes.io/version: "v1.0.0-rc8"
+    app.kubernetes.io/managed-by: Helm
+  name: cosmo-metrics-auth-role
+rules:
+- apiGroups:
+  - authentication.k8s.io
+  resources:
+  - tokenreviews
+  verbs:
+  - create
+- apiGroups:
+  - authorization.k8s.io
+  resources:
+  - subjectaccessreviews
+  verbs:
+  - create
+---
+# Source: cosmo/templates/dashboard/roles.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  labels:
+    helm.sh/chart: cosmo-1.0.0-rc8
+    app.kubernetes.io/instance: chartsnap
+    app.kubernetes.io/name: cosmo
+    app.kubernetes.io/version: "v1.0.0-rc8"
+    app.kubernetes.io/managed-by: Helm
+  name: cosmo-dashboard
+rules:
+- apiGroups:
+  - ''
+  resources:
+  - namespaces
+  verbs:
+  - create
+  - delete
+  - patch
+  - update
+  - get
+  - list
+  - watch
+# the dashboard reads the Secrets with GET from the API server, not from the cache, so it does not need list and watch
+- apiGroups:
+  - ''
+  resources:
+  - secrets
+  verbs:
+  - create
+  - delete
+  - patch
+  - update
+  - get
+- apiGroups:
+  - rbac.authorization.k8s.io
+  resources:
+  - roles
+  - rolebindings
+  verbs:
+  - create
+  - delete
+  - patch
+  - update
+  - get
+  - list
+  - watch
+  - bind
+- apiGroups:
+  - cosmo-workspace.github.io
+  resources:
+  - workspaces
+  - users
+  - instances
+  - templates
+  - clusterinstances
+  - clustertemplates
+  verbs:
+  - create
+  - delete
+  - patch
+  - update
+  - get
+  - list
+  - watch
+- apiGroups:
+  - events.k8s.io
+  resources:
+  - events
+  verbs:
+  - get
+  - list
+  - watch
+  - update
+- apiGroups:
+  - authentication.k8s.io
+  resources:
+  - tokenreviews
+  verbs:
+  - create
+  - get
+  - list
+  - watch
+- apiGroups:
+  - '*'
+  resources:
+  - '*'
+  verbs:
+  - get
+  - list
+  - watch
+---
+# Source: cosmo/charts/traefik/templates/rbac/clusterrolebinding.yaml
+kind: ClusterRoleBinding
+apiVersion: rbac.authorization.k8s.io/v1
+metadata:
+  name: chartsnap-traefik-cosmo-system
+  labels:
+    app.kubernetes.io/name: traefik
+    app.kubernetes.io/instance: chartsnap-cosmo-system
+    app.kubernetes.io/version: "v3.8.0"
+    helm.sh/chart: traefik-43.0.0
+    app.kubernetes.io/managed-by: Helm
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: chartsnap-traefik-cosmo-system
+subjects:
+- kind: ServiceAccount
+  name: chartsnap-traefik
+  namespace: cosmo-system
+---
+# Source: cosmo/templates/controller-manager/roles.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  labels:
+    helm.sh/chart: cosmo-1.0.0-rc8
+    app.kubernetes.io/instance: chartsnap
+    app.kubernetes.io/name: cosmo
+    app.kubernetes.io/version: "v1.0.0-rc8"
+    app.kubernetes.io/managed-by: Helm
+  name: cosmo-manager-rolebinding
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: cosmo-manager-role
+subjects:
+- kind: ServiceAccount
+  name: cosmo-controller-manager
+  namespace: cosmo-system
+---
+# Source: cosmo/templates/controller-manager/roles.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  labels:
+    helm.sh/chart: cosmo-1.0.0-rc8
+    app.kubernetes.io/instance: chartsnap
+    app.kubernetes.io/name: cosmo
+    app.kubernetes.io/version: "v1.0.0-rc8"
+    app.kubernetes.io/managed-by: Helm
+  name: cosmo-metrics-auth-rolebinding
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: cosmo-metrics-auth-role
+subjects:
+- kind: ServiceAccount
+  name: cosmo-controller-manager
+  namespace: cosmo-system
+---
+# Source: cosmo/templates/dashboard/roles.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  labels:
+    helm.sh/chart: cosmo-1.0.0-rc8
+    app.kubernetes.io/instance: chartsnap
+    app.kubernetes.io/name: cosmo
+    app.kubernetes.io/version: "v1.0.0-rc8"
+    app.kubernetes.io/managed-by: Helm
+  name: cosmo-dashboard-rolebinding
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: cosmo-dashboard
+subjects:
+- kind: ServiceAccount
+  name: cosmo-dashboard
+  namespace: cosmo-system
+---
+# Source: cosmo/templates/controller-manager/roles.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  labels:
+    helm.sh/chart: cosmo-1.0.0-rc8
+    app.kubernetes.io/instance: chartsnap
+    app.kubernetes.io/name: cosmo
+    app.kubernetes.io/version: "v1.0.0-rc8"
+    app.kubernetes.io/managed-by: Helm
+  name: cosmo-leader-election-role
+  namespace: cosmo-system
+rules:
+- apiGroups:
+  - ""
+  resources:
+  - configmaps
+  verbs:
+  - get
+  - list
+  - watch
+  - create
+  - update
+  - patch
+  - delete
+- apiGroups:
+  - coordination.k8s.io
+  resources:
+  - leases
+  verbs:
+  - get
+  - list
+  - watch
+  - create
+  - update
+  - patch
+  - delete
+- apiGroups:
+  - ""
+  resources:
+  - events
+  verbs:
+  - create
+  - patch
+---
+# Source: cosmo/templates/controller-manager/roles.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  labels:
+    helm.sh/chart: cosmo-1.0.0-rc8
+    app.kubernetes.io/instance: chartsnap
+    app.kubernetes.io/name: cosmo
+    app.kubernetes.io/version: "v1.0.0-rc8"
+    app.kubernetes.io/managed-by: Helm
+  name: cosmo-leader-election-rolebinding
+  namespace: cosmo-system
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: cosmo-leader-election-role
+subjects:
+- kind: ServiceAccount
+  name: cosmo-controller-manager
+  namespace: cosmo-system
+---
+# Source: cosmo/charts/traefik/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: chartsnap-traefik
+  namespace: cosmo-system
+  labels:
+    app.kubernetes.io/name: traefik
+    app.kubernetes.io/instance: chartsnap-cosmo-system
+    app.kubernetes.io/version: "v3.8.0"
+    helm.sh/chart: traefik-43.0.0
+    app.kubernetes.io/managed-by: Helm
+spec:
+  type: LoadBalancer
+  selector:
+    app.kubernetes.io/name: traefik
+    app.kubernetes.io/instance: chartsnap-cosmo-system
+  ports:
+  - port: 80
+    name: web
+    targetPort: web
+    protocol: TCP
+  - port: 443
+    name: websecure
+    targetPort: websecure
+    protocol: TCP
+---
+# Source: cosmo/templates/controller-manager/manager.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    helm.sh/chart: cosmo-1.0.0-rc8
+    app.kubernetes.io/instance: chartsnap
+    app.kubernetes.io/name: cosmo
+    app.kubernetes.io/version: "v1.0.0-rc8"
+    app.kubernetes.io/managed-by: Helm
+  name: cosmo-controller-manager-metrics-service
+  namespace: cosmo-system
+spec:
+  ports:
+  - name: https
+    port: 8443
+    targetPort: metrics
+  selector:
+    cosmo-workspace.github.io: controller-manager
+    app.kubernetes.io/instance: chartsnap
+    app.kubernetes.io/name: cosmo
+---
+# Source: cosmo/templates/controller-manager/manager.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    helm.sh/chart: cosmo-1.0.0-rc8
+    app.kubernetes.io/instance: chartsnap
+    app.kubernetes.io/name: cosmo
+    app.kubernetes.io/version: "v1.0.0-rc8"
+    app.kubernetes.io/managed-by: Helm
+  name: cosmo-webhook-service
+  namespace: cosmo-system
+spec:
+  ports:
+  - port: 443
+    targetPort: 9443
+  selector:
+    cosmo-workspace.github.io: controller-manager
+    app.kubernetes.io/instance: chartsnap
+    app.kubernetes.io/name: cosmo
+---
+# Source: cosmo/templates/dashboard/dashboard.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    helm.sh/chart: cosmo-1.0.0-rc8
+    app.kubernetes.io/instance: chartsnap
+    app.kubernetes.io/name: cosmo
+    app.kubernetes.io/version: "v1.0.0-rc8"
+    app.kubernetes.io/managed-by: Helm
+  name: cosmo-dashboard
+  namespace: cosmo-system
+  annotations:
+    traefik.ingress.kubernetes.io/service.serversscheme: https
+spec:
+  type: ClusterIP
+  ports:
+  - name: cosmo-dashboard-server
+    port: 8443
+    protocol: TCP
+    targetPort: 8443
+  - name: incluster-insecure-server
+    port: 8080
+    protocol: TCP
+    targetPort: 8080
+  selector:
+    cosmo-workspace.github.io: dashboard
+    app.kubernetes.io/instance: chartsnap
+    app.kubernetes.io/name: cosmo
+---
+# Source: cosmo/charts/traefik/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: chartsnap-traefik
+  namespace: cosmo-system
+  labels:
+    app.kubernetes.io/name: traefik
+    app.kubernetes.io/instance: chartsnap-cosmo-system
+    app.kubernetes.io/version: "v3.8.0"
+    helm.sh/chart: traefik-43.0.0
+    app.kubernetes.io/managed-by: Helm
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: traefik
+      app.kubernetes.io/instance: chartsnap-cosmo-system
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  minReadySeconds: 0
+  template:
+    metadata:
+      annotations:
+        prometheus.io/path: /metrics
+        prometheus.io/port: "9100"
+        prometheus.io/scrape: "true"
+      labels:
+        app.kubernetes.io/instance: chartsnap-cosmo-system
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/name: traefik
+        app.kubernetes.io/version: v3.8.0
+    spec:
+      automountServiceAccountToken: true
+      containers:
+      - args:
+        - --global.sendAnonymousUsage
+        - --entryPoints.metrics.address=:9100/tcp
+        - --entryPoints.traefik.address=:8080/tcp
+        - --entryPoints.web.address=:8000/tcp
+        - --entryPoints.websecure.address=:8443/tcp
+        - --api.dashboard=true
+        - --ping=true
+        - --metrics.prometheus=true
+        - --metrics.prometheus.entrypoint=metrics
+        - --providers.kubernetescrd
+        - --providers.kubernetescrd.allowCrossNamespace=true
+        - --providers.kubernetescrd.allowEmptyServices=false
+        - --providers.kubernetesingress
+        - --providers.kubernetesingress.allowEmptyServices=false
+        - --providers.kubernetesingress.ingressendpoint.publishedservice=cosmo-system/chartsnap-traefik
+        - --entryPoints.web.transport.lifeCycle.requestAcceptGraceTimeout=5s
+        - --entryPoints.websecure.http.tls=true
+        - --entryPoints.websecure.transport.lifeCycle.requestAcceptGraceTimeout=5s
+        - --log.level=INFO
+        - --experimental.localPlugins.cosmoauth.modulename=github.com/cosmo-workspace/cosmoauth
+        - --serversTransport.insecureSkipVerify=true
+        env:
+        - name: POD_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.name
+        - name: POD_NAMESPACE
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.namespace
+        - name: USER
+          value: traefik
+        image: docker.io/traefik:v3.8.0
+        imagePullPolicy: IfNotPresent
+        lifecycle: null
+        livenessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: /ping
+            port: 8080
+            scheme: HTTP
+          initialDelaySeconds: 2
+          periodSeconds: 10
+          successThreshold: 1
+          timeoutSeconds: 2
+        name: chartsnap-traefik
+        ports:
+        - containerPort: 9100
+          name: metrics
+          protocol: TCP
+        - containerPort: 8080
+          name: traefik
+          protocol: TCP
+        - containerPort: 8000
+          name: web
+          protocol: TCP
+        - containerPort: 8443
+          name: websecure
+          protocol: TCP
+        readinessProbe:
+          failureThreshold: 1
+          httpGet:
+            path: /ping
+            port: 8080
+            scheme: HTTP
+          initialDelaySeconds: 2
+          periodSeconds: 10
+          successThreshold: 1
+          timeoutSeconds: 2
+        resources: null
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          readOnlyRootFilesystem: true
+        volumeMounts:
+        - mountPath: /data
+          name: data
+        - mountPath: /tmp
+          name: tmp
+        - mountPath: /plugins-local
+          name: local-plugins
+        - mountPath: /plugins-storage
+          name: plugins
+      hostNetwork: false
+      initContainers:
+      - args:
+        - |
+          cd /tmp && \
+          for i in $(seq 1 60); do \
+            p="traefik-plugins/${PLUGINS_CHECKSUM}.tar.gz"; \
+            if [ -z "${PLUGINS_CHECKSUM}" ] || [ "$i" -gt 30 ]; then p="traefik-plugins.tar.gz"; fi; \
+            wget -T 5 --no-check-certificate -O traefik-plugins.tar.gz "https://cosmo-webhook-service/${p}" && break; \
+            rm -f traefik-plugins.tar.gz; sleep 2; \
+          done && \
+          [ -f traefik-plugins.tar.gz ] && \
+          tar -xvC /local-plugins -f traefik-plugins.tar.gz
+        command:
+        - sh
+        - -c
+        env:
+        - name: PLUGINS_CHECKSUM
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.annotations['cosmo-workspace.github.io/traefik-plugins-checksum']
+        image: alpine
+        imagePullPolicy: IfNotPresent
+        name: copy-plugins
+        volumeMounts:
+        - mountPath: /local-plugins
+          name: local-plugins
+      securityContext:
+        runAsGroup: 65532
+        runAsNonRoot: true
+        runAsUser: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      serviceAccountName: chartsnap-traefik
+      terminationGracePeriodSeconds: 60
+      volumes:
+      - emptyDir: {}
+        name: data
+      - emptyDir: {}
+        name: tmp
+      - emptyDir: {}
+        name: local-plugins
+      - emptyDir: {}
+        name: plugins
+---
+# Source: cosmo/templates/controller-manager/manager.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    helm.sh/chart: cosmo-1.0.0-rc8
+    app.kubernetes.io/instance: chartsnap
+    app.kubernetes.io/name: cosmo
+    app.kubernetes.io/version: "v1.0.0-rc8"
+    app.kubernetes.io/managed-by: Helm
+  name: cosmo-controller-manager
+  namespace: cosmo-system
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      cosmo-workspace.github.io: controller-manager
+      app.kubernetes.io/instance: chartsnap
+      app.kubernetes.io/name: cosmo
+  template:
+    metadata:
+      labels:
+        cosmo-workspace.github.io: controller-manager
+        app.kubernetes.io/instance: chartsnap
+        app.kubernetes.io/name: cosmo
+    spec:
+      containers:
+      - args:
+        - --port=9443
+        - --health-probe-bind-address=:8081
+        - --metrics-bind-address=:8443
+        - --metrics-secure=true
+        - --leader-elect
+        - --zap-log-level=info
+        - --zap-time-encoding=iso8601
+        - --traefik-entrypoints=web,websecure
+        - --traefik-authen-middleware=cosmo-auth
+        # the namespace of the Middlewares of the chart
+        - --traefik-authen-middleware-namespace=cosmo-system
+        - --traefik-username-header-middleware=cosmo-username-headers
+        - --traefik-strip-headers-middleware=cosmo-auth-strip-headers
+        # restart Traefik when the plugins change, as Traefik loads them only when it starts
+        - --traefik-deployment=chartsnap-traefik
+        - --traefik-deployment-namespace=cosmo-system
+        - --workspace-urlbase-protocol=https
+        - --workspace-urlbase-host={{NETRULE}}-{{WORKSPACE}}-{{USER}}
+        - --workspace-urlbase-domain=example.com
+        command:
+        - /manager
+        image: ghcr.io/cosmo-workspace/cosmo-controller-manager:v1.0.0-rc8
+        imagePullPolicy: IfNotPresent
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: 8081
+          initialDelaySeconds: 15
+          periodSeconds: 20
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: 8081
+          initialDelaySeconds: 5
+          periodSeconds: 10
+        name: manager
+        ports:
+        - containerPort: 9443
+          name: webhook-server
+          protocol: TCP
+        - containerPort: 8443
+          name: metrics
+          protocol: TCP
+        resources:
+          limits:
+            cpu: 500m
+            memory: 256Mi
+          requests:
+            cpu: 100m
+            memory: 20Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+        volumeMounts:
+        - mountPath: /tmp/k8s-webhook-server/serving-certs
+          name: cert
+          readOnly: true
+      securityContext:
+        runAsNonRoot: true
+      serviceAccountName: cosmo-controller-manager
+      terminationGracePeriodSeconds: 10
+      imagePullSecrets: []
+      nodeSelector:
+        kubernetes.io/os: linux
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: kubernetes.io/arch
+                operator: In
+                values:
+                - amd64
+      tolerations:
+      - effect: NoSchedule
+        key: dedicated
+        operator: Equal
+        value: cosmo
+      volumes:
+      - name: cert
+        secret:
+          defaultMode: 420
+          secretName: webhook-server-cert
+---
+# Source: cosmo/templates/dashboard/dashboard.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    helm.sh/chart: cosmo-1.0.0-rc8
+    app.kubernetes.io/instance: chartsnap
+    app.kubernetes.io/name: cosmo
+    app.kubernetes.io/version: "v1.0.0-rc8"
+    app.kubernetes.io/managed-by: Helm
+  name: cosmo-dashboard
+  namespace: cosmo-system
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      cosmo-workspace.github.io: dashboard
+      app.kubernetes.io/instance: chartsnap
+      app.kubernetes.io/name: cosmo
+  template:
+    metadata:
+      labels:
+        cosmo-workspace.github.io: dashboard
+        app.kubernetes.io/instance: chartsnap
+        app.kubernetes.io/name: cosmo
+      annotations:
+        # restart the dashboard when the data of the secret cosmo-auth-env changes
+        checksum/cosmo-auth-env: '###DYNAMIC_FIELD###'
+    spec:
+      containers:
+      - args:
+        - --port=8443
+        - --maxage-minutes=720
+        - --zap-log-level=info
+        - --zap-time-encoding=iso8601
+        - --cookie-domain=$(COOKIE_DOMAIN)
+        - --cookie-hashkey=$(COOKIE_HASHKEY)
+        - --cookie-blockkey=$(COOKIE_BLOCKKEY)
+        - --cookie-session-name=$(COOKIE_SESSION_NAME)
+        - --signin-url=$(SIGNIN_URL)
+        - --graceful-shutdown-seconds=10
+        - --timeout-seconds=5
+        - --tls-key=/app/cert/tls.key
+        - --tls-cert=/app/cert/tls.crt
+        - --ca-cert=/app/cert/ca.crt
+        - --incluster-port=8080
+        command:
+        - /app/dashboard
+        image: "ghcr.io/cosmo-workspace/cosmo-dashboard:v1.0.0-rc8"
+        imagePullPolicy: IfNotPresent
+        livenessProbe:
+          httpGet:
+            path: /
+            port: 8443
+            scheme: HTTPS
+          initialDelaySeconds: 15
+          periodSeconds: 20
+        name: dashboard
+        envFrom:
+        - secretRef:
+            name: cosmo-auth-env
+        ports:
+        - containerPort: 8443
+          name: https
+          protocol: TCP
+        resources:
+          limits:
+            cpu: 100m
+            memory: 128Mi
+          requests:
+            cpu: 100m
+            memory: 20Mi
+        securityContext: {}
+        volumeMounts:
+        - mountPath: /app/cert
+          name: cert
+          readOnly: true
+      securityContext: {}
+      serviceAccountName: cosmo-dashboard
+      terminationGracePeriodSeconds: 10
+      volumes:
+      - name: cert
+        secret:
+          defaultMode: 420
+          secretName: dashboard-server-cert
+      nodeSelector:
+        kubernetes.io/os: linux
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: kubernetes.io/arch
+                operator: In
+                values:
+                - amd64
+      tolerations:
+      - effect: NoSchedule
+        key: dedicated
+        operator: Equal
+        value: cosmo
+---
+# Source: cosmo/charts/traefik/templates/ingressclass.yaml
+apiVersion: networking.k8s.io/v1
+kind: IngressClass
+metadata:
+  annotations:
+    ingressclass.kubernetes.io/is-default-class: "true"
+  labels:
+    app.kubernetes.io/name: traefik
+    app.kubernetes.io/instance: chartsnap-cosmo-system
+    app.kubernetes.io/version: "v3.8.0"
+    helm.sh/chart: traefik-43.0.0
+    app.kubernetes.io/managed-by: Helm
+  name: chartsnap-traefik
+spec:
+  controller: traefik.io/ingress-controller
+---
+# Source: cosmo/templates/controller-manager/cert.yaml
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  labels:
+    helm.sh/chart: cosmo-1.0.0-rc8
+    app.kubernetes.io/instance: chartsnap
+    app.kubernetes.io/name: cosmo
+    app.kubernetes.io/version: "v1.0.0-rc8"
+    app.kubernetes.io/managed-by: Helm
+  name: cosmo-webhook-cert
+  namespace: cosmo-system
+spec:
+  dnsNames:
+  - cosmo-webhook-service.cosmo-system.svc
+  - cosmo-webhook-service.cosmo-system.svc.cluster.local
+  issuerRef:
+    kind: Issuer
+    name: cosmo-selfsigned-issuer
+  secretName: webhook-server-cert
+---
+# Source: cosmo/templates/dashboard/cert.yaml
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  labels:
+    helm.sh/chart: cosmo-1.0.0-rc8
+    app.kubernetes.io/instance: chartsnap
+    app.kubernetes.io/name: cosmo
+    app.kubernetes.io/version: "v1.0.0-rc8"
+    app.kubernetes.io/managed-by: Helm
+  name: cosmo-dashboard-cert
+  namespace: cosmo-system
+spec:
+  commonName: cosmo-dashboard.cosmo-system.svc.cluster.local
+  dnsNames:
+  - cosmo-dashboard.cosmo-system.svc
+  - cosmo-dashboard.cosmo-system.svc.cluster.local
+  issuerRef:
+    kind: Issuer
+    name: cosmo-selfsigned-issuer
+  secretName: dashboard-server-cert
+---
+# Source: cosmo/templates/dashboard/ingressroute.yaml
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: cosmo-dashboard
+  namespace: cosmo-system
+  labels:
+    helm.sh/chart: cosmo-1.0.0-rc8
+    app.kubernetes.io/instance: chartsnap
+    app.kubernetes.io/name: cosmo
+    app.kubernetes.io/version: "v1.0.0-rc8"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  entryPoints:
+  - web
+  - websecure
+  routes:
+  - kind: Rule
+    match: Host(`dashboard.example.com`) && (Path(`/`) || PathPrefix(`/logo`) || PathPrefix(`/assets/`) || PathPrefix(`/dashboard.v1alpha1.AuthService/`) || PathPrefix(`/dashboard.v1alpha1.WebAuthnService/`))
+    priority: 1001
+    services:
+    - kind: Service
+      name: cosmo-dashboard
+      namespace: cosmo-system
+      port: cosmo-dashboard-server
+      scheme: https
+  - kind: Rule
+    match: Host(`dashboard.example.com`)
+    priority: 1000
+    services:
+    - kind: Service
+      name: cosmo-dashboard
+      namespace: cosmo-system
+      port: cosmo-dashboard-server
+      scheme: https
+    middlewares:
+    - name: cosmo-auth
+---
+# Source: cosmo/templates/issuer.yaml
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  labels:
+    helm.sh/chart: cosmo-1.0.0-rc8
+    app.kubernetes.io/instance: chartsnap
+    app.kubernetes.io/name: cosmo
+    app.kubernetes.io/version: "v1.0.0-rc8"
+    app.kubernetes.io/managed-by: Helm
+  name: cosmo-selfsigned-issuer
+  namespace: cosmo-system
+spec:
+  selfSigned: {}
+---
+# Source: cosmo/templates/cosmo-auth-middleware.yaml
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: cosmo-auth
+  namespace: "cosmo-system"
+spec:
+  plugin:
+    cosmoauth:
+      logLevel: "INFO"
+      # Traefik reads the values from the secret, and loads them again when the secret changes
+      cookieSessionName: "urn:k8s:secret:cosmo-auth-env:COOKIE_SESSION_NAME"
+      cookieDomain: "urn:k8s:secret:cosmo-auth-env:COOKIE_DOMAIN"
+      cookieHashKey: "urn:k8s:secret:cosmo-auth-env:COOKIE_HASHKEY"
+      cookieBlockKey: "urn:k8s:secret:cosmo-auth-env:COOKIE_BLOCKKEY"
+      signInUrl: "urn:k8s:secret:cosmo-auth-env:SIGNIN_URL"
+---
+# Source: cosmo/templates/cosmo-auth-middleware.yaml
+# remove the username headers sent by clients at first in the Workspace routes,
+# as cosmo-auth trusts the headers set by the username header middlewares.
+# The settings of cosmo-auth are also given, though not used with stripUserNameHeaders.
+# Traefik loads the plugin only when it starts, and the plugin before stripUserNameHeaders ignores it.
+# With the settings, such a plugin authenticates users as cosmo-auth instead of rejecting all requests.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: cosmo-auth-strip-headers
+  namespace: "cosmo-system"
+spec:
+  plugin:
+    cosmoauth:
+      stripUserNameHeaders: true
+      # the plugins share the logger, so give the same log level as cosmo-auth
+      logLevel: "INFO"
+      cookieSessionName: "urn:k8s:secret:cosmo-auth-env:COOKIE_SESSION_NAME"
+      cookieDomain: "urn:k8s:secret:cosmo-auth-env:COOKIE_DOMAIN"
+      cookieHashKey: "urn:k8s:secret:cosmo-auth-env:COOKIE_HASHKEY"
+      cookieBlockKey: "urn:k8s:secret:cosmo-auth-env:COOKIE_BLOCKKEY"
+      signInUrl: "urn:k8s:secret:cosmo-auth-env:SIGNIN_URL"
+---
+# Source: cosmo/templates/controller-manager/webhook.yaml
+apiVersion: admissionregistration.k8s.io/v1
+kind: MutatingWebhookConfiguration
+metadata:
+  annotations:
+    cert-manager.io/inject-ca-from: cosmo-system/cosmo-webhook-cert
+  labels:
+    helm.sh/chart: cosmo-1.0.0-rc8
+    app.kubernetes.io/instance: chartsnap
+    app.kubernetes.io/name: cosmo
+    app.kubernetes.io/version: "v1.0.0-rc8"
+    app.kubernetes.io/managed-by: Helm
+  name: cosmo-mutating-webhook-configuration
+webhooks:
+- admissionReviewVersions:
+  - v1
+  - v1alpha1
+  clientConfig:
+    service:
+      name: cosmo-webhook-service
+      namespace: cosmo-system
+      path: /mutate-cosmo-workspace-github-io-v1alpha1-instance
+  failurePolicy: Fail
+  name: mclusterinstance.kb.io
+  rules:
+  - apiGroups:
+    - cosmo-workspace.github.io
+    apiVersions:
+    - v1alpha1
+    operations:
+    - CREATE
+    - UPDATE
+    resources:
+    - clusterinstances
+  sideEffects: None
+- admissionReviewVersions:
+  - v1
+  - v1alpha1
+  clientConfig:
+    service:
+      name: cosmo-webhook-service
+      namespace: cosmo-system
+      path: /mutate-cosmo-workspace-github-io-v1alpha1-instance
+  failurePolicy: Fail
+  name: minstance.kb.io
+  rules:
+  - apiGroups:
+    - cosmo-workspace.github.io
+    apiVersions:
+    - v1alpha1
+    operations:
+    - CREATE
+    - UPDATE
+    resources:
+    - instances
+  sideEffects: None
+- admissionReviewVersions:
+  - v1
+  - v1alpha1
+  clientConfig:
+    service:
+      name: cosmo-webhook-service
+      namespace: cosmo-system
+      path: /mutate-cosmo-workspace-github-io-v1alpha1-user
+  failurePolicy: Fail
+  name: muser.kb.io
+  rules:
+  - apiGroups:
+    - cosmo-workspace.github.io
+    apiVersions:
+    - v1alpha1
+    operations:
+    - CREATE
+    - UPDATE
+    resources:
+    - users
+  sideEffects: None
+- admissionReviewVersions:
+  - v1
+  - v1alpha1
+  clientConfig:
+    service:
+      name: cosmo-webhook-service
+      namespace: cosmo-system
+      path: /mutate-cosmo-workspace-github-io-v1alpha1-workspace
+  failurePolicy: Fail
+  name: mworkspace.kb.io
+  rules:
+  - apiGroups:
+    - cosmo-workspace.github.io
+    apiVersions:
+    - v1alpha1
+    operations:
+    - CREATE
+    - UPDATE
+    resources:
+    - workspaces
+  sideEffects: None
+---
+# Source: cosmo/templates/cosmo-username-headers-addon.yaml
+apiVersion: cosmo-workspace.github.io/v1alpha1
+kind: Template
+metadata:
+  annotations:
+    cosmo-workspace.github.io/disable-nameprefix: "true"
+    useraddon.cosmo-workspace.github.io/default: "true"
+  labels:
+    cosmo-workspace.github.io/type: useraddon
+  name: cosmo-username-headers
+spec:
+  description: Traefik middleware for user authorization. DO NOT EDIT
+  rawYaml: |
+    apiVersion: traefik.io/v1alpha1
+    kind: Middleware
+    metadata:
+      labels:
+        cosmo-workspace.github.io/instance: '{{INSTANCE}}'
+        cosmo-workspace.github.io/template: '{{TEMPLATE}}'
+      name: cosmo-username-headers
+      namespace: '{{NAMESPACE}}'
+    spec:
+      headers:
+        customRequestHeaders:
+          X-Cosmo-UserName: '{{USER_NAME}}'
+          X-Cosmo-UserName-{{USER_NAME}}: "1"
+        customResponseHeaders:
+          X-Cosmo-UserName: '{{USER_NAME}}'
+---
+# Source: cosmo/templates/controller-manager/webhook.yaml
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingWebhookConfiguration
+metadata:
+  annotations:
+    cert-manager.io/inject-ca-from: cosmo-system/cosmo-webhook-cert
+  labels:
+    helm.sh/chart: cosmo-1.0.0-rc8
+    app.kubernetes.io/instance: chartsnap
+    app.kubernetes.io/name: cosmo
+    app.kubernetes.io/version: "v1.0.0-rc8"
+    app.kubernetes.io/managed-by: Helm
+  name: cosmo-validating-webhook-configuration
+webhooks:
+- admissionReviewVersions:
+  - v1
+  - v1alpha1
+  clientConfig:
+    service:
+      name: cosmo-webhook-service
+      namespace: cosmo-system
+      path: /validate-cosmo-workspace-github-io-v1alpha1-instance
+  failurePolicy: Fail
+  name: vclusterinstance.kb.io
+  rules:
+  - apiGroups:
+    - cosmo-workspace.github.io
+    apiVersions:
+    - v1alpha1
+    operations:
+    - CREATE
+    - UPDATE
+    resources:
+    - clusterinstances
+  sideEffects: None
+- admissionReviewVersions:
+  - v1
+  - v1alpha1
+  clientConfig:
+    service:
+      name: cosmo-webhook-service
+      namespace: cosmo-system
+      path: /validate-cosmo-workspace-github-io-v1alpha1-template
+  failurePolicy: Fail
+  name: vclustertemplate.kb.io
+  rules:
+  - apiGroups:
+    - cosmo-workspace.github.io
+    apiVersions:
+    - v1alpha1
+    operations:
+    - CREATE
+    - UPDATE
+    resources:
+    - clustertemplates
+  sideEffects: None
+- admissionReviewVersions:
+  - v1
+  - v1alpha1
+  clientConfig:
+    service:
+      name: cosmo-webhook-service
+      namespace: cosmo-system
+      path: /validate-cosmo-workspace-github-io-v1alpha1-instance
+  failurePolicy: Fail
+  name: vinstance.kb.io
+  rules:
+  - apiGroups:
+    - cosmo-workspace.github.io
+    apiVersions:
+    - v1alpha1
+    operations:
+    - CREATE
+    - UPDATE
+    resources:
+    - instances
+  sideEffects: None
+- admissionReviewVersions:
+  - v1
+  - v1alpha1
+  clientConfig:
+    service:
+      name: cosmo-webhook-service
+      namespace: cosmo-system
+      path: /validate-cosmo-workspace-github-io-v1alpha1-template
+  failurePolicy: Fail
+  name: vtemplate.kb.io
+  rules:
+  - apiGroups:
+    - cosmo-workspace.github.io
+    apiVersions:
+    - v1alpha1
+    operations:
+    - CREATE
+    - UPDATE
+    resources:
+    - templates
+  sideEffects: None
+- admissionReviewVersions:
+  - v1
+  - v1alpha1
+  clientConfig:
+    service:
+      name: cosmo-webhook-service
+      namespace: cosmo-system
+      path: /validate-cosmo-workspace-github-io-v1alpha1-user
+  failurePolicy: Fail
+  name: vuser.kb.io
+  rules:
+  - apiGroups:
+    - cosmo-workspace.github.io
+    apiVersions:
+    - v1alpha1
+    operations:
+    - CREATE
+    - UPDATE
+    resources:
+    - users
+  sideEffects: None
+- admissionReviewVersions:
+  - v1
+  - v1alpha1
+  clientConfig:
+    service:
+      name: cosmo-webhook-service
+      namespace: cosmo-system
+      path: /validate-cosmo-workspace-github-io-v1alpha1-workspace
+  failurePolicy: Fail
+  name: vworkspace.kb.io
+  rules:
+  - apiGroups:
+    - cosmo-workspace.github.io
+    apiVersions:
+    - v1alpha1
+    operations:
+    - CREATE
+    - UPDATE
+    resources:
+    - workspaces
+  sideEffects: None

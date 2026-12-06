@@ -18,7 +18,8 @@ spec:
     port: {{ .Values.dashboard.service.port }}
     protocol: TCP
     targetPort: {{ .Values.dashboard.service.port }}
-  {{- if ne (toString .Values.dashboard.inclusterServer.port) "0" }}
+  {{- /* the dashboard does not start the in-cluster server without TLS */}}
+  {{- if and .Values.dashboard.tls.enabled (ne (toString .Values.dashboard.inclusterServer.port) "0") }}
   - name: incluster-insecure-server
     port: {{ .Values.dashboard.inclusterServer.port }}
     protocol: TCP
@@ -79,7 +80,15 @@ spec:
         {{- end }}
       annotations:
         # restart the dashboard when the data of the secret cosmo-auth-env changes
-        checksum/cosmo-auth-env: {{ (include (print $.Template.BasePath "/auth-env-secret.yaml") . | fromYaml).data | toJson | sha256sum }}
+        {{- /* and when the LDAP search password that the chart keeps changes. The password is hashed only together with
+        the random cookie keys, so that the checksum cannot be used to guess it. */}}
+        {{- $authEnv := (include (print $.Template.BasePath "/auth-env-secret.yaml") . | fromYaml).data }}
+        {{- $ldap := .Values.dashboard.auth.ldap }}
+        {{- if and $ldap.enabled $ldap.searchBindPassword (not (dig "searchBindPasswordSecret" "name" "" $ldap)) }}
+        checksum/cosmo-auth-env: {{ dict "cosmoAuthEnv" $authEnv "ldapSearchPassword" $ldap.searchBindPassword | toJson | sha256sum }}
+        {{- else }}
+        checksum/cosmo-auth-env: {{ $authEnv | toJson | sha256sum }}
+        {{- end }}
         {{- if .Values.dashboard.podAnnotations }}
         {{- toYaml .Values.dashboard.podAnnotations | nindent 8 }}
         {{- end }}
@@ -99,7 +108,8 @@ spec:
         - --cookie-insecure
         {{- end }}
         - --signin-url=$(SIGNIN_URL)
-        {{- if ne .Values.dashboard.logging.level "info" }}
+        {{- /* the development mode (console format, stack traces on warnings) only for the debug levels */}}
+        {{- if or (eq (lower (toString .Values.dashboard.logging.level)) "debug") (regexMatch "^[+]?0*[1-9][0-9]*$" (toString .Values.dashboard.logging.level)) }}
         - --zap-devel=true
         {{- end }}
         {{- if .Values.dashboard.gracefulShutdownSeconds }}
@@ -115,16 +125,13 @@ spec:
         - --tls-cert=/app/cert/tls.crt
         - --ca-cert=/app/cert/ca.crt
         {{- end }}
-        {{- if ne (toString .Values.dashboard.inclusterServer.port) "0" }}
         - --incluster-port={{ .Values.dashboard.inclusterServer.port }}
-        {{- end }}
         {{- if .Values.dashboard.auth.ldap.enabled }}
         - --ldap-url={{ .Values.dashboard.auth.ldap.url }}
         - --ldap-insecure-skip-verify={{ .Values.dashboard.auth.ldap.tls.insecureSkipVerify }}
         - --ldap-start-tls={{ .Values.dashboard.auth.ldap.tls.startTls }}
         - --ldap-binddn={{ .Values.dashboard.auth.ldap.bindDn }}
         - --ldap-search-binddn={{ .Values.dashboard.auth.ldap.searchBindDN }}
-        - --ldap-search-password={{ .Values.dashboard.auth.ldap.searchBindPassword }}
         - --ldap-search-basedn={{ .Values.dashboard.auth.ldap.searchBaseDN }}
         - --ldap-search-filter={{ .Values.dashboard.auth.ldap.searchFilter }}
         {{- if .Values.dashboard.auth.ldap.tls.secretName }}
@@ -138,7 +145,7 @@ spec:
         livenessProbe:
           httpGet:
             path: /
-            port: 8443
+            port: {{ .Values.dashboard.service.port }}
             {{- if not .Values.dashboard.tls.enabled }}
             scheme: HTTP
             {{- else }}
@@ -150,8 +157,24 @@ spec:
         envFrom:
           - secretRef:
               name: cosmo-auth-env
+        {{- $ldap := .Values.dashboard.auth.ldap }}
+        {{- $ldapSecretName := dig "searchBindPasswordSecret" "name" "" $ldap }}
+        {{- if and $ldap.enabled (or $ldapSecretName $ldap.searchBindPassword) }}
+        {{- /* the password of the LDAP search user, kept out of the command line */}}
+        env:
+        - name: LDAP_SEARCH_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              {{- if $ldapSecretName }}
+              name: {{ $ldapSecretName | quote }}
+              key: {{ dig "searchBindPasswordSecret" "key" "" $ldap | default "password" | quote }}
+              {{- else }}
+              name: cosmo-ldap-search-password
+              key: password
+              {{- end }}
+        {{- end }}
         ports:
-        - containerPort: 8443
+        - containerPort: {{ .Values.dashboard.service.port }}
           name: https
           protocol: TCP
         resources:
@@ -173,6 +196,10 @@ spec:
         {{- toYaml .Values.dashboard.podSecurityContext | nindent 8 }}
       serviceAccountName: {{ .Values.dashboard.serviceAccount.name }}
       terminationGracePeriodSeconds: 10
+      {{- with .Values.dashboard.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
       volumes:
       {{- if .Values.dashboard.tls.enabled }}
       - name: cert
@@ -185,4 +212,16 @@ spec:
         secret:
           defaultMode: 420
           secretName: {{ .Values.dashboard.auth.ldap.tls.secretName }}
+      {{- end }}
+      {{- with .Values.dashboard.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.dashboard.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.dashboard.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
       {{- end }}

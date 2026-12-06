@@ -117,3 +117,32 @@ func Test_printOptions_redactsSecrets(t *testing.T) {
 		}
 	}
 }
+
+func Test_options_Complete_LdapSearchPassword(t *testing.T) {
+	tests := []struct {
+		name string
+		flag string
+		env  string
+		want string
+	}{
+		{name: "from the environment variable", env: "from-env", want: "from-env"},
+		{name: "the flag wins", flag: "from-flag", env: "from-env", want: "from-flag"},
+		{name: "neither", want: ""},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Setenv(envLdapSearchPassword, tt.env)
+			o := &options{LdapURL: "ldap://ldap.example.com", LdapSearchBindPassword: tt.flag}
+			if err := o.Complete(nil, nil); err != nil {
+				t.Fatal(err)
+			}
+			a, err := o.newLdapAuthorizer()
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := a.SearchBindPassword; got != tt.want {
+				t.Errorf("SearchBindPassword = %q, want %q", got, tt.want)
+			}
+		})
+	}
+}
