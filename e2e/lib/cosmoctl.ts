@@ -102,7 +102,17 @@ export function stopWorkspace(ws: Workspace) {
 }
 
 export function deleteWorkspace(ws: Workspace) {
-  cosmoctl(["workspace", "delete", ws.name, "--user", ws.owner, "--force"]);
+  try {
+    cosmoctl(["workspace", "delete", ws.name, "--user", ws.owner, "--force"]);
+  } catch (e: any) {
+    if (!String(e.stderr ?? e).includes("keep resource policy")) throw e;
+    // a workspace protected with the delete policy "keep", e.g. after a failure of WS-09
+    kubectl([
+      "annotate", "--overwrite", "workspace", "-n", userNamespace(ws.owner), ws.name,
+      "cosmo-workspace.github.io/delete-policy=delete",
+    ]);
+    cosmoctl(["workspace", "delete", ws.name, "--user", ws.owner, "--force"]);
+  }
 }
 
 export function upsertNetworkRule(

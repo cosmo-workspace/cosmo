@@ -91,22 +91,25 @@ test("ROLE-02 admin operates workspaces of another user", async ({ page, admin, 
   });
 });
 
-test("ROLE-06 group admin gives only the roles of the group", async ({ page, groupAdmin, groupMember }) => {
+test("ROLE-06 group admin gives only the roles of the group", async ({ page, groupAdmin, users }) => {
+  // a user of this test, as the test changes the roles: the group member of the worker is used by other tests
+  const member = users.create("gmember", { roles: ["team-developer"] });
+
   await test.step("1", () => signIn(page, groupAdmin));
   await test.step("2", async () => {
-    await toggleRole(page, groupMember.name, "cosmo-admin");
+    await toggleRole(page, member.name, "cosmo-admin");
     await check.ui(async () => {
       await expectNotification(page, "denied to access 'cosmo' group");
       // the dialog stays open after the error
       await expect(page.getByRole("dialog")).toBeVisible();
     });
-    await check.cluster(() => expect(getUserRoles(groupMember.name)).toEqual(["team-developer"]));
+    await check.cluster(() => expect(getUserRoles(member.name)).toEqual(["team-developer"]));
   });
   await test.step("3", async () => {
     await page.getByRole("dialog").getByRole("button", { name: "Cancel" }).click();
-    await toggleRole(page, groupMember.name, "team-viewer");
+    await toggleRole(page, member.name, "team-viewer");
     await check.cluster(() =>
-      expect.poll(() => getUserRoles(groupMember.name).sort()).toEqual(["team-developer", "team-viewer"])
+      expect.poll(() => getUserRoles(member.name).sort()).toEqual(["team-developer", "team-viewer"])
     );
   });
 });
