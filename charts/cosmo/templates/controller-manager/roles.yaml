@@ -38,6 +38,10 @@ rules:
   - create
   - patch
 ---
+{{- /*
+The controller-manager applies the resources of the templates, which can be of any kind, so the rule allows all
+resources (with the verbs below). The rules are written by hand, not generated from the code.
+*/}}
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:

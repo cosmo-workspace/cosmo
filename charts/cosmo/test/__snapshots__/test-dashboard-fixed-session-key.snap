@@ -1183,7 +1183,6 @@ metadata:
   annotations:
     cosmo-workspace.github.io/disable-nameprefix: "true"
     useraddon.cosmo-workspace.github.io/default: "true"
-  creationTimestamp: null
   labels:
     cosmo-workspace.github.io/type: useraddon
   name: cosmo-username-headers
@@ -1202,7 +1201,7 @@ spec:
       headers:
         customRequestHeaders:
           X-Cosmo-UserName: '{{USER_NAME}}'
-          X-Cosmo-UserName-{{USER_NAME}}: '1'
+          X-Cosmo-UserName-{{USER_NAME}}: "1"
         customResponseHeaders:
           X-Cosmo-UserName: '{{USER_NAME}}'
 ---
