@@ -25,8 +25,8 @@ bun run test --run               # the tests (Vitest); `bun run test` watches th
 bun run build                    # type check and build into dist/
 ```
 
-Bun installs the packages, and `bun run` runs the tools with Node.js. Use `bun run test`, not `bun test`, which is
-the test runner of Bun.
+Bun installs the packages, and `bun run` runs the scripts and the tools with Bun (`bunfig.toml`), so Node.js is not
+needed. Use `bun run test`, not `bun test`, which is the test runner of Bun.
 
 The dev server sends the API requests (`/dashboard.v1alpha1`) to a dashboard server on `http://localhost:8443`,
 e.g. one started by `make run-dashboard COOKIE_DOMAIN=<domain>` in the root, or by `make run-local` in

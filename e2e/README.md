@@ -13,8 +13,8 @@ rules of the tests, the users and the templates of the tests.
 ## Requirements
 
 - Linux (tested on Ubuntu 24.04) with 4 CPUs and 16 GB of memory, or more.
-- Docker with Buildx (`docker buildx bake`), GNU make, Go (the version in [`go.mod`](../go.mod)), Node.js 22.12 or later
-  and [Bun](https://bun.sh), which installs the packages of the tests (the CI uses Bun 1.4.5).
+- Docker with Buildx (`docker buildx bake`), GNU make, Go (the version in [`go.mod`](../go.mod))
+  and [Bun](https://bun.sh), which installs the packages of the tests and runs them (the CI uses Bun 1.4.5).
 - The ports 80 and 443 of 127.0.0.1 are free. The dashboard and the workspaces are served there,
   on the hosts under `cosmo-e2e.test`. The browser of the tests resolves them to 127.0.0.1, so no DNS setup is needed.
   Another address can be set with `E2E_LB_ADDR` (see [Another cluster](#another-cluster)).
@@ -134,6 +134,6 @@ not by the E2E tests. They run with the other tests of the UI.
 - **A test times out waiting for a workspace to stop or start.** The machine may be too busy: check
   `/proc/pressure/io` and `docker logs k3d-cosmo-e2e-server-0 | grep "Slow SQL"`. Run the test alone to confirm,
   or use fewer workers (`E2E_WORKERS=2`).
-- **`make deps` hangs.** It runs `apt-get` through `npx playwright install-deps`, which needs the apt mirrors.
+- **`make deps` hangs.** It runs `apt-get` through `bun run playwright install-deps`, which needs the apt mirrors.
 - **The browser fails with "Host system is missing dependencies".** Run `make deps`.
-- **A failed test.** `test-results/` has the screenshot and the trace of it: `npx playwright show-trace <trace.zip>`.
+- **A failed test.** `test-results/` has the screenshot and the trace of it: `bun run playwright show-trace <trace.zip>`.

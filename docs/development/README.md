@@ -8,9 +8,9 @@ work together, and [CONTRIBUTING.md](../../CONTRIBUTING.md) for how to send a ch
 - Linux, Docker and GNU make.
 - Go. The Makefile installs the Go toolchain of `GO_VERSION` in the [`Makefile`](../../Makefile) with
   `golang.org/dl`, so any recent Go works to start.
-- Node.js and [Bun](https://bun.sh) for the dashboard UI ([`web/dashboard-ui`](../../web/dashboard-ui)), the code
+- [Bun](https://bun.sh) for the dashboard UI ([`web/dashboard-ui`](../../web/dashboard-ui)), the code
   generated from [`proto/`](../../proto) and the E2E tests. Bun installs the packages (`bun install`, from
-  `bun.lock`), and Node.js runs the tools. The CI uses Node.js 26 and Bun 1.4.5.
+  `bun.lock`) and runs the scripts and the tools (`bunfig.toml`), so Node.js is not needed. The CI uses Bun 1.4.5.
 - For [`hack/local-run-test`](../../hack/local-run-test/README.md): tmux, and sudo (its Makefile installs the
   argocd CLI with sudo).
 
