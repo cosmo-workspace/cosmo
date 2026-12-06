@@ -55,7 +55,7 @@ statuses:
     Implemented as a vitest test of the UI (`web/dashboard-ui/src/__tests__`) instead of an E2E test,
     because the behavior does not depend on the server (for example, input validation and filtering).
     The tests replace only the calls to the server (or the hooks of the UI that call the server) with mocks.
-    They run with the other tests of the UI (`yarn test`, and `make test-ui` to show the results with `make cases`),
+    They run with the other tests of the UI (`bun run test`, and `make test-ui` to show the results with `make cases`),
     not with the E2E tests. A case where nothing is changed checks that the server is not called (`ui`).
   skip: Not covered by the tests. The reason is written in the notes of the case.
 

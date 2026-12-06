@@ -116,7 +116,7 @@ down: tools ## Delete the cluster.
 	rm -f $(KUBECONFIG) $(BIN)/cluster.mk
 
 test: check cosmoctl ## Run the E2E tests.
-	npx playwright test $(ARGS)
+	bun run playwright test $(ARGS)
 
 # The installs for the tests of tests/install/ (E2E_INSTALL), and their settings for `make install`
 INSTALLS := ldap-bind ldaps ldaps-port starttls session
@@ -134,7 +134,7 @@ RESTORE ?= 1
 # of each, and with the default settings once at the end. The other installs run after a failed one.
 define test-install
 	status=0; \
-	$(foreach i,$(1),{ $(MAKE) install $(INSTALL_SETTINGS_$(i)) && E2E_INSTALL=$(i) npx playwright test --project install; } || status=1; ) \
+	$(foreach i,$(1),{ $(MAKE) install $(INSTALL_SETTINGS_$(i)) && E2E_INSTALL=$(i) bun run playwright test --project install; } || status=1; ) \
 	$(if $(RESTORE),$(MAKE) install || status=1;) \
 	exit $$status
 endef
@@ -161,13 +161,13 @@ test-upgrade: check cosmoctl ## Test the upgrade from the release $(UPGRADE_FROM
 	$(MAKE) down
 	# the same cluster again: down removes $(BIN)/cluster.mk
 	$(MAKE) cluster ldap install-release template images CLUSTER_NAME=$(CLUSTER_NAME) E2E_LB_ADDR=$(E2E_LB_ADDR)
-	E2E_INSTALL=upgrade npx playwright test --project upgrade
+	E2E_INSTALL=upgrade bun run playwright test --project upgrade
 
 check: node_modules ## Check the test cases, and the tests against them.
-	node hack/testcases.mjs check
+	bun hack/testcases.mjs check
 
 cases: node_modules ## Write the test cases with the last results of the tests to reports/testcases.html.
-	node hack/testcases.mjs html
+	bun hack/testcases.mjs html
 
 dump: tools ## Write the state of the cluster to reports/dump/, for a failed job of the CI. No secrets.
 	mkdir -p reports/dump
@@ -185,7 +185,7 @@ dump: tools ## Write the state of the cluster to reports/dump/, for a failed job
 		-l app.kubernetes.io/instance=cert-manager > reports/dump/logs-cert-manager.txt 2>&1
 
 test-ui: ## Run the vitest tests of the UI, and keep the results for `make cases`.
-	cd $(ROOT)/web/dashboard-ui && yarn vitest --run --reporter=default --reporter=json --outputFile.json=$(CURDIR)/reports/vitest.json
+	cd $(ROOT)/web/dashboard-ui && bun run vitest --run --reporter=default --reporter=json --outputFile.json=$(CURDIR)/reports/vitest.json
 
 ##---------------------------------------------------------------------
 ##@ Cluster
@@ -322,14 +322,14 @@ cosmoctl: $(BIN) ## Build cosmoctl from the local source.
 
 # The OS libraries for Chromium are installed by `make deps`, not here, because
 # it needs sudo and apt. This runs again whenever package.json is changed.
-node_modules: package.json package-lock.json
-	npm ci
-	npx playwright install chromium
+node_modules: package.json bun.lock
+	bun install --frozen-lockfile
+	bun run playwright install chromium
 	touch node_modules
 
 .PHONY: deps
 deps: node_modules ## Install the OS libraries for Chromium (once for each machine, and in CI). Asks for sudo.
-	npx playwright install-deps chromium
+	bun run playwright install-deps chromium
 
 $(BIN):
 	mkdir -p $(BIN)

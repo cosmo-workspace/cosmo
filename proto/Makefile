@@ -51,7 +51,7 @@ $(eval $(call go-install-tool,protoc-gen-go,google.golang.org/protobuf/cmd/proto
 $(eval $(call go-install-tool,protoc-gen-validate,github.com/envoyproxy/protoc-gen-validate,$(PROTOC_GEN_VALIDATE_VERSION)))
 $(eval $(call go-install-tool,protoc-gen-doc,github.com/pseudomuto/protoc-gen-doc/cmd/protoc-gen-doc,$(PROTOC_GEN_DOC_VERSION)))
 
-# Install protoc-gen-es from yarn.lock every time: node_modules of an earlier checkout may have an older version,
+# Install protoc-gen-es from bun.lock every time: node_modules of an earlier checkout may have an older version,
 # which would generate code of another major version of protobuf-es.
 node-modules:
-	yarn install --frozen-lockfile
+	bun install --frozen-lockfile

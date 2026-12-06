@@ -1,0 +1,3 @@
+[run]
+# run the scripts, and the tools with the shebang of node, with Bun
+bun = true
