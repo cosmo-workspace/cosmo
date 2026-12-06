@@ -8,13 +8,31 @@ export const generatePassword = () => randomBytes(18).toString("base64url");
 
 export const userNamespace = (user: string) => `cosmo-user-${user}`;
 
+/**
+ * run `cosmoctl user create`. cosmoctl creates the user, and waits for 10 seconds for the controller-manager to create
+ * the namespace of the user, and the default password in it for a user with a password. It can take longer when many
+ * users are created at once, e.g. by the workers at the start of the tests: then wait for them here.
+ */
+function createUserWithCosmoctl(name: string, args: string[], { withPassword }: { withPassword: boolean }) {
+  try {
+    cosmoctl(["user", "create", name, "--force", ...args]);
+  } catch (e: any) {
+    if (!String(e.stderr ?? e).includes("reached to timeout in user creation")) throw e;
+    kubectl(["wait", "--for=create", `namespace/${userNamespace(name)}`, "--timeout=180s"]);
+    if (withPassword) {
+      kubectl(["wait", "--for=create", "secret/password", "-n", userNamespace(name), "--timeout=180s"]);
+    }
+  }
+}
+
 /** create a user with password authentication and a generated password */
 export function createUser(name: string, opts: { roles?: string[]; addons?: string[] } = {}): Account {
   const password = generatePassword();
-  cosmoctl([
-    "user", "create", name, "--force", ...roleArgs(opts.roles),
-    ...(opts.addons ?? []).flatMap((a) => ["--addon", a]),
-  ]);
+  createUserWithCosmoctl(
+    name,
+    [...roleArgs(opts.roles), ...(opts.addons ?? []).flatMap((a) => ["--addon", a])],
+    { withPassword: true }
+  );
   cosmoctl(["user", "change-password", name, "--password-stdin"], password);
   return { name, password };
 }
@@ -29,10 +47,8 @@ export function createUserWithDefaultPassword(name: string): Account {
 
 /** create a user with LDAP authentication. The password is managed by LDAP. */
 export function createLdapUser(name: string, opts: { roles?: string[] } = {}) {
-  cosmoctl(["user", "create", name, "--force", "--auth-type", "ldap", ...roleArgs(opts.roles)]);
-  // cosmoctl waits for the default password of a user with a password, which is created in the namespace of the
-  // user, but returns at once for an LDAP user: wait for the namespace, where a workspace of the user is created
-  kubectl(["wait", "--for=create", `namespace/${userNamespace(name)}`, "--timeout=180s"]);
+  // cosmoctl returns after the namespace of the user, where a workspace of the user is created, exists
+  createUserWithCosmoctl(name, ["--auth-type", "ldap", ...roleArgs(opts.roles)], { withPassword: false });
 }
 
 const roleArgs = (roles: string[] = []) => roles.flatMap((r) => ["--role", r]);
