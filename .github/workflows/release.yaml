@@ -24,8 +24,12 @@ jobs:
       contents: read
     uses: ./.github/workflows/test.yaml
 
+  # The limits of the jobs are a few times their estimated usual time: a hung step (e.g. an upload or a push) would
+  # hold the job, and the next release in the group of concurrency, for the 6 hours of the default.
+  # (The job test has the limits of the jobs of test.yaml: a job which calls a workflow cannot have one.)
   update-source:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     needs:
       - test
     permissions:
@@ -56,6 +60,10 @@ jobs:
 
   create-release:
     runs-on: ubuntu-latest
+    # GoReleaser builds cosmoctl for 3 OSes and uploads it. A stop after the tag is pushed leaves the tag, as a failed
+    # or canceled run does: delete the tag by hand before running the release again (the step Delete drafts removes a
+    # draft).
+    timeout-minutes: 20
     needs:
       - update-source
     permissions:
@@ -109,6 +117,8 @@ jobs:
 
   docker-build:
     runs-on: ubuntu-latest
+    # the build of an image (the Go binary and the UI) without a cache, and its push
+    timeout-minutes: 30
     needs:
       - create-release
     permissions:

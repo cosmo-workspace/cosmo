@@ -87,8 +87,18 @@ jobs:
         # settings again at the end, as the cluster is not used again.
         run: make -k ${{ matrix.target }} RESTORE=
 
+      # before the uploads, which may hang: it also writes a short state to the log of the job
+      - name: Write the state of the cluster
+        if: failure()
+        # kubectl waits without an end for an API server which does not answer
+        timeout-minutes: 5
+        run: make dump
+
       - name: Upload the results
         if: always()
+        # an upload can hang without an end (also the other uploads and downloads here). The runner stops a step at
+        # its timeout by itself, while a cancel of the run may not reach it; a forced cancel lost the log of the job.
+        timeout-minutes: 5
         uses: actions/upload-artifact@v7
         with:
           # the results on the minimum version are not in the test cases of the job cases (e2e-results-*)
@@ -96,12 +106,9 @@ jobs:
           path: e2e/reports/results/
           if-no-files-found: ignore
 
-      - name: Write the state of the cluster
-        if: failure()
-        run: make dump
-
       - name: Upload the state of the cluster
         if: failure()
+        timeout-minutes: 5
         uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.k3s && format('e2e-k8s-min-dump-{0}', matrix.target) || format('e2e-dump-{0}', matrix.target) }}
@@ -110,6 +117,7 @@ jobs:
 
       - name: Upload the report of the failures
         if: failure()
+        timeout-minutes: 5
         uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.k3s && format('e2e-k8s-min-report-{0}', matrix.target) || format('e2e-report-{0}', matrix.target) }}
@@ -153,6 +161,7 @@ jobs:
       - name: Download the results
         # no results when all the jobs failed before the tests
         continue-on-error: true
+        timeout-minutes: 5
         uses: actions/download-artifact@v8
         with:
           pattern: e2e-results-*
@@ -163,6 +172,7 @@ jobs:
         run: bun hack/testcases.mjs html
 
       - name: Upload the test cases
+        timeout-minutes: 5
         uses: actions/upload-artifact@v7
         with:
           name: e2e-testcases

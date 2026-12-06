@@ -30,6 +30,9 @@ export function createUserWithDefaultPassword(name: string): Account {
 /** create a user with LDAP authentication. The password is managed by LDAP. */
 export function createLdapUser(name: string, opts: { roles?: string[] } = {}) {
   cosmoctl(["user", "create", name, "--force", "--auth-type", "ldap", ...roleArgs(opts.roles)]);
+  // cosmoctl waits for the default password of a user with a password, which is created in the namespace of the
+  // user, but returns at once for an LDAP user: wait for the namespace, where a workspace of the user is created
+  kubectl(["wait", "--for=create", `namespace/${userNamespace(name)}`, "--timeout=180s"]);
 }
 
 const roleArgs = (roles: string[] = []) => roles.flatMap((r) => ["--role", r]);

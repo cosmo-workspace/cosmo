@@ -169,11 +169,14 @@ check: node_modules ## Check the test cases, and the tests against them.
 cases: node_modules ## Write the test cases with the last results of the tests to reports/testcases.html.
 	bun hack/testcases.mjs html
 
+# The lines of each file which `make dump` writes to its output
+DUMP_LINES ?= 300
 dump: tools ## Write the state of the cluster to reports/dump/, for a failed job of the CI. No secrets.
 	mkdir -p reports/dump
 	@# only the lists and the events: the pods of COSMO have the settings in their args, and their logs too
 	-k3d cluster list > reports/dump/k3d.txt 2>&1
 	-kubectl get nodes -o wide > reports/dump/nodes.txt 2>&1
+	-kubectl get pods -A -o wide > reports/dump/pods.txt 2>&1
 	-kubectl get pods,deployments,replicasets,jobs,services -A -o wide > reports/dump/resources.txt 2>&1
 	-kubectl get certificates,issuers,clusterissuers -A > reports/dump/certificates.txt 2>&1
 	-kubectl get events -A --sort-by=.lastTimestamp > reports/dump/events.txt 2>&1
@@ -183,6 +186,12 @@ dump: tools ## Write the state of the cluster to reports/dump/, for a failed job
 	-kubectl describe pods -n kube-system > reports/dump/describe-kube-system.txt 2>&1
 	-kubectl logs -n cert-manager --all-containers --prefix --tail=200 --ignore-errors \
 		-l app.kubernetes.io/instance=cert-manager > reports/dump/logs-cert-manager.txt 2>&1
+	@# A short state in the output too (in the CI, the log of the job), as the files may be lost when their upload
+	@# fails. The ends of the files: the events are sorted by time, the last ones are the newest.
+	-@for f in k3d nodes pods events helm describe-cert-manager logs-cert-manager; do \
+		echo "===== reports/dump/$$f.txt (the last $(DUMP_LINES) lines)"; \
+		tail -n $(DUMP_LINES) reports/dump/$$f.txt || true; \
+	done
 
 test-ui: ## Run the vitest tests of the UI, and keep the results for `make cases`.
 	cd $(ROOT)/web/dashboard-ui && bun run vitest --run --reporter=default --reporter=json --outputFile.json=$(CURDIR)/reports/vitest.json
