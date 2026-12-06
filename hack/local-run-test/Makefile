@@ -361,7 +361,8 @@ run-manager-local: go
 		--zap-devel=true \
 		--workspace-urlbase-protocol=https \
 		--workspace-urlbase-host=$(DEFAULT_URLBASE_HOST) \
-		--workspace-urlbase-domain=$(DOMAIN)
+		--workspace-urlbase-domain=$(DOMAIN) \
+		--traefik-ingress-class=cosmo-traefik
 
 run-dashboard-local:
 	@echo ====== $@ ======

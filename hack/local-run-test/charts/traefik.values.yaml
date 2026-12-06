@@ -23,6 +23,13 @@ traefik:
       operator: "Exists"
       effect: "NoSchedule"
 
+  # authentik (make install-authentik) uses an Ingress of the class traefik
+  ingressClass:
+    enabled: true
+  providers:
+    kubernetesIngress:
+      enabled: true
+
   # The chart names its dashboard IngressRoute <release>-dashboard, which is
   # cosmo-dashboard, the name of the IngressRoute of COSMO Dashboard. So keep
   # it disabled and create the IngressRoute traefik-dashboard in extraObjects.
@@ -57,6 +64,7 @@ traefik:
         name: traefik-dashboard
         namespace: cosmo-system
       spec:
+        ingressClassName: '{{ .Values.providers.kubernetesCRD.ingressClass }}'
         entryPoints: ["web", "websecure", "traefik"]
         routes:
           - match: '{{ .Values.ingressRoute.dashboard.matchRule }}'

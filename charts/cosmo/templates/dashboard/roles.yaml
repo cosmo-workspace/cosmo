@@ -5,57 +5,36 @@ metadata:
     {{- include "cosmo.labels" . | nindent 4 }}
   name: cosmo-dashboard
 rules:
+# the dashboard writes only the users and the workspaces. The controller-manager creates the namespaces, the
+# instances and the RoleBindings of the users, and the namespaces are deleted with their users.
 - apiGroups:
   - ''
   resources:
   - namespaces
   verbs:
-  - create
-  - delete
-  - patch
-  - update
   - get
   - list
   - watch
-# the dashboard reads the Secrets with GET from the API server, not from the cache, so it does not need list and watch
-- apiGroups:
-  - ''
-  resources:
-  - secrets
-  verbs:
-  - create
-  - delete
-  - patch
-  - update
-  - get
-- apiGroups:
-  - rbac.authorization.k8s.io
-  resources:
-  - roles
-  - rolebindings
-  verbs:
-  - create
-  - delete
-  - patch
-  - update
-  - get
-  - list
-  - watch
-  - bind
 - apiGroups:
   - cosmo-workspace.github.io
   resources:
   - workspaces
   - users
+  verbs:
+  - create
+  - delete
+  - update
+  - get
+  - list
+  - watch
+- apiGroups:
+  - cosmo-workspace.github.io
+  resources:
   - instances
   - templates
   - clusterinstances
   - clustertemplates
   verbs:
-  - create
-  - delete
-  - patch
-  - update
   - get
   - list
   - watch
@@ -74,17 +53,76 @@ rules:
   - tokenreviews
   verbs:
   - create
-  - get
-  - list
-  - watch
+# the dashboard gets the object of an event (regarding) from the API server, not from the cache, to read the label
+# of its instance. Only the resources that the Templates usually create are allowed (see
+# dashboard.additionalEventRegardingRules); the resources of COSMO are allowed above.
 - apiGroups:
-  - '*'
+  - ''
   resources:
-  - '*'
+  - pods
+  - services
+  - configmaps
+  - serviceaccounts
+  - persistentvolumeclaims
+  - resourcequotas
+  verbs:
+  - get
+- apiGroups:
+  - apps
+  resources:
+  - deployments
+  - replicasets
+  verbs:
+  - get
+# the dashboard also reads the IngressRoutes of the workspaces through the cache, which lists and watches them
+- apiGroups:
+  - traefik.io
+  resources:
+  - ingressroutes
   verbs:
   - get
   - list
   - watch
+{{- range .Values.dashboard.additionalEventRegardingRules }}
+{{- if not (and (kindIs "slice" .apiGroups) (kindIs "slice" .resources) (not (empty .apiGroups)) (not (empty .resources))) }}
+{{- fail "each rule of dashboard.additionalEventRegardingRules needs the non-empty lists apiGroups and resources" }}
+{{- end }}
+- apiGroups:
+    {{- toYaml .apiGroups | nindent 2 }}
+  resources:
+    {{- toYaml .resources | nindent 2 }}
+  verbs:
+  - get
+{{- end }}
+---
+# The Secrets of a user (the password and the credentials of WebAuthn) in the namespace of the user. The
+# controller-manager binds this role to the dashboard in the namespace of each user (RoleBinding cosmo-dashboard),
+# so the dashboard cannot read the other Secrets of the cluster, nor the other Secrets in the namespace of the user.
+# The dashboard reads the Secrets with GET from the API server, not from the cache, so it does not need list and
+# watch. Kubernetes cannot limit create by name, and create does not allow to read.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  labels:
+    {{- include "cosmo.labels" . | nindent 4 }}
+  name: cosmo-dashboard-user
+rules:
+- apiGroups:
+  - ''
+  resources:
+  - secrets
+  resourceNames:
+  - password
+  - cosmo-user-creds
+  verbs:
+  - get
+  - update
+- apiGroups:
+  - ''
+  resources:
+  - secrets
+  verbs:
+  - create
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
@@ -98,7 +136,7 @@ roleRef:
   name: cosmo-dashboard
 subjects:
 - kind: ServiceAccount
-  name: cosmo-dashboard
+  name: {{ .Values.dashboard.serviceAccount.name }}
   namespace: {{ .Release.Namespace }}
 ---
 {{- if .Values.dashboard.serviceAccount.create }}

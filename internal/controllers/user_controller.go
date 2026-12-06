@@ -7,6 +7,7 @@ import (
 	"slices"
 
 	corev1 "k8s.io/api/core/v1"
+	rbacv1 "k8s.io/api/rbac/v1"
 	"k8s.io/apimachinery/pkg/api/equality"
 	apierrs "k8s.io/apimachinery/pkg/api/errors"
 	"k8s.io/apimachinery/pkg/runtime"
@@ -25,11 +26,25 @@ import (
 	"github.com/cosmo-workspace/cosmo/pkg/useraddon"
 )
 
-// UserReconciler reconciles a Template object
+// DashboardRoleBindingName is the name of the RoleBinding of the dashboard in the namespace of each user
+const DashboardRoleBindingName = "cosmo-dashboard"
+
+// DashboardRoleBinding is the RoleBinding which the controller creates in the namespace of each user, so that the
+// dashboard can read and write the Secrets of the user (the password and the credentials of WebAuthn) only there.
+type DashboardRoleBinding struct {
+	// ClusterRole is the name of the ClusterRole to bind. Empty not to create the RoleBinding.
+	ClusterRole string
+	// ServiceAccount is the service account of the dashboard.
+	ServiceAccount types.NamespacedName
+}
+
+// UserReconciler reconciles a User object
 type UserReconciler struct {
 	client.Client
 	Recorder record.EventRecorder
 	Scheme   *runtime.Scheme
+
+	DashboardRoleBinding DashboardRoleBinding
 }
 
 func (r *UserReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.Result, error) {
@@ -79,6 +94,21 @@ func (r *UserReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.
 			UID:        ns.GetUID(),
 		},
 		CreationTimestamp: &ns.CreationTimestamp,
+	}
+
+	// bind the role of the dashboard before creating the password secret, which the dashboard waits for
+	if r.DashboardRoleBinding.ClusterRole != "" {
+		requeue, err := r.syncDashboardRoleBinding(ctx, user)
+		if requeue {
+			return ctrl.Result{Requeue: true}, nil
+		}
+		if err != nil {
+			if apierrs.IsConflict(err) || apierrs.IsAlreadyExists(err) {
+				return ctrl.Result{Requeue: true}, nil
+			}
+			kosmo.UserEventf(r.Recorder, &user, corev1.EventTypeWarning, "SyncFailed", "Failed to sync rolebinding %s: %v", DashboardRoleBindingName, err)
+			return ctrl.Result{}, fmt.Errorf("failed to sync rolebinding of the dashboard: %w", err)
+		}
 	}
 
 	if user.Spec.AuthType == cosmov1alpha1.UserAuthTypePasswordSecert {
@@ -225,7 +255,57 @@ func (r *UserReconciler) SetupWithManager(mgr ctrl.Manager) error {
 	return ctrl.NewControllerManagedBy(mgr).
 		For(&cosmov1alpha1.User{}).
 		Owns(&corev1.Namespace{}).
+		Owns(&rbacv1.RoleBinding{}).
 		Complete(r)
+}
+
+// syncDashboardRoleBinding creates or updates the RoleBinding of the dashboard in the namespace of the user.
+// It returns true after it deletes the RoleBinding with another role, to create it again in the next reconcile,
+// as the cache may still have the deleted one.
+func (r *UserReconciler) syncDashboardRoleBinding(ctx context.Context, user cosmov1alpha1.User) (bool, error) {
+	log := clog.FromContext(ctx)
+
+	roleRef := rbacv1.RoleRef{
+		APIGroup: rbacv1.GroupName,
+		Kind:     "ClusterRole",
+		Name:     r.DashboardRoleBinding.ClusterRole,
+	}
+
+	rb := rbacv1.RoleBinding{}
+	rb.SetName(DashboardRoleBindingName)
+	rb.SetNamespace(cosmov1alpha1.UserNamespace(user.Name))
+
+	// roleRef cannot be changed: delete the RoleBinding with another role, and create it again
+	if err := r.Get(ctx, client.ObjectKeyFromObject(&rb), &rb); err == nil {
+		if rb.RoleRef != roleRef {
+			if err := r.Delete(ctx, &rb, client.Preconditions{UID: &rb.UID}); err != nil && !apierrs.IsNotFound(err) {
+				return false, err
+			}
+			log.Info("deleted rolebinding of the dashboard with another role", "namespace", rb.Namespace, "name", rb.Name)
+			return true, nil
+		}
+	} else if !apierrs.IsNotFound(err) {
+		return false, err
+	}
+
+	op, err := ctrl.CreateOrUpdate(ctx, r.Client, &rb, func() error {
+		cosmov1alpha1.SetControllerManaged(&rb)
+		rb.RoleRef = roleRef
+		rb.Subjects = []rbacv1.Subject{{
+			Kind:      rbacv1.ServiceAccountKind,
+			Name:      r.DashboardRoleBinding.ServiceAccount.Name,
+			Namespace: r.DashboardRoleBinding.ServiceAccount.Namespace,
+		}}
+		return cosmov1alpha1.SetOwnerReferenceIfNotKeepPolicy(&user, &rb, r.Scheme)
+	})
+	if err != nil {
+		return false, err
+	}
+	if op != controllerutil.OperationResultNone {
+		log.Info("rolebinding of the dashboard synced", "namespace", rb.Namespace, "name", rb.Name)
+		kosmo.UserEventf(r.Recorder, &user, corev1.EventTypeNormal, "Synced", "RoleBinding %s is %s", rb.Name, op)
+	}
+	return false, nil
 }
 
 func (r *UserReconciler) patchNamespaceToUserDesired(ns *corev1.Namespace, user cosmov1alpha1.User) error {

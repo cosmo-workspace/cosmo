@@ -12,9 +12,11 @@ import (
 	. "github.com/onsi/gomega"
 
 	corev1 "k8s.io/api/core/v1"
+	rbacv1 "k8s.io/api/rbac/v1"
 	"k8s.io/apimachinery/pkg/api/equality"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"k8s.io/apimachinery/pkg/types"
 	"k8s.io/client-go/kubernetes/scheme"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
@@ -22,6 +24,33 @@ import (
 	"github.com/cosmo-workspace/cosmo/pkg/auth/password"
 	"github.com/cosmo-workspace/cosmo/pkg/useraddon"
 )
+
+var testDashboardRoleBinding = DashboardRoleBinding{
+	ClusterRole:    "cosmo-dashboard-user",
+	ServiceAccount: types.NamespacedName{Name: "cosmo-dashboard", Namespace: "cosmo-system"},
+}
+
+func expectDashboardRoleBinding(ctx context.Context, user *cosmov1alpha1.User) {
+	wantRoleRef := rbacv1.RoleRef{APIGroup: rbacv1.GroupName, Kind: "ClusterRole", Name: testDashboardRoleBinding.ClusterRole}
+	var rb rbacv1.RoleBinding
+	Eventually(func() error {
+		key := client.ObjectKey{Name: DashboardRoleBindingName, Namespace: cosmov1alpha1.UserNamespace(user.Name)}
+		if err := k8sClient.Get(ctx, key, &rb); err != nil {
+			return err
+		}
+		if rb.RoleRef != wantRoleRef {
+			return fmt.Errorf("roleRef is %v", rb.RoleRef)
+		}
+		return nil
+	}, time.Second*10).Should(Succeed())
+	Expect(rb.Subjects).Should(BeEqualityDeepEqual([]rbacv1.Subject{{
+		Kind:      rbacv1.ServiceAccountKind,
+		Name:      testDashboardRoleBinding.ServiceAccount.Name,
+		Namespace: testDashboardRoleBinding.ServiceAccount.Namespace,
+	}}))
+	Expect(rb.OwnerReferences).Should(BeEqualityDeepEqual([]metav1.OwnerReference{ownerRef(user, scheme.Scheme)}))
+	Expect(rb.GetLabels()).Should(HaveKeyWithValue(cosmov1alpha1.LabelControllerManaged, "1"))
+}
 
 var _ = Describe("User controller", func() {
 	namespacedUserAddon := cosmov1alpha1.Template{
@@ -214,6 +243,49 @@ spec:
 			Eventually(func() error {
 				_, err := password.GetDefaultPassword(ctx, k8sClient, user.Name)
 				return err
+			}, time.Second*10).Should(Succeed())
+
+			By("check rolebinding of the dashboard is created")
+
+			expectDashboardRoleBinding(ctx, &user)
+
+			By("check rolebinding of the dashboard is created again with the role after it is replaced")
+
+			Eventually(func() error {
+				var rb rbacv1.RoleBinding
+				rb.SetName(DashboardRoleBindingName)
+				rb.SetNamespace(createdNs.GetName())
+				if err := k8sClient.Delete(ctx, &rb); err != nil && !apierrors.IsNotFound(err) {
+					return err
+				}
+				rb.RoleRef = rbacv1.RoleRef{APIGroup: rbacv1.GroupName, Kind: "ClusterRole", Name: "another-role"}
+				return k8sClient.Create(ctx, &rb)
+			}, time.Second*10).Should(Succeed())
+
+			// the new RoleBinding has no owner reference, so change the user to reconcile it
+			Eventually(func() error {
+				var u cosmov1alpha1.User
+				if err := k8sClient.Get(ctx, client.ObjectKey{Name: user.Name}, &u); err != nil {
+					return err
+				}
+				ann := u.GetAnnotations()
+				if ann == nil {
+					ann = map[string]string{}
+				}
+				ann["test.cosmo-workspace.github.io/reconcile"] = time.Now().String()
+				u.SetAnnotations(ann)
+				return k8sClient.Update(ctx, &u)
+			}, time.Second*10).Should(Succeed())
+
+			expectDashboardRoleBinding(ctx, &user)
+
+			Eventually(func() error {
+				var u cosmov1alpha1.User
+				if err := k8sClient.Get(ctx, client.ObjectKey{Name: user.Name}, &u); err != nil {
+					return err
+				}
+				delete(u.Annotations, "test.cosmo-workspace.github.io/reconcile")
+				return k8sClient.Update(ctx, &u)
 			}, time.Second*10).Should(Succeed())
 
 			By("check addon instance is created")

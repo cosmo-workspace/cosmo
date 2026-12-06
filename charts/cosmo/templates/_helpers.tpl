@@ -90,3 +90,13 @@ Namespace of the Traefik subchart (the same as "traefik.namespace" of the subcha
 {{- .Release.Namespace -}}
 {{- end -}}
 {{- end }}
+
+{{/*
+The class of the IngressRoutes of COSMO (spec.ingressClassName and the annotation kubernetes.io/ingress.class):
+providers.kubernetesCRD.ingressClass of the Traefik subchart, or empty when the subchart is disabled
+*/}}
+{{- define "cosmo.traefik.ingressClass" -}}
+{{- if .Values.traefik.enabled -}}
+{{- dig "providers" "kubernetesCRD" "ingressClass" "" .Values.traefik -}}
+{{- end -}}
+{{- end -}}

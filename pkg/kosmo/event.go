@@ -40,6 +40,11 @@ func (c *Client) ListEvents(ctx context.Context, namespace string) ([]eventsv1.E
 func (c *Client) UpdateEventAnnotations(ctx context.Context, event *eventsv1.Event) error {
 	log := clog.FromContext(ctx).WithCaller()
 
+	// only the events in the namespaces of the users are shown
+	if cosmov1alpha1.UserNameByNamespace(event.Namespace) == "" {
+		return nil
+	}
+
 	ann := event.GetAnnotations()
 	if ann != nil {
 		instName := ann[cosmov1alpha1.EventAnnKeyInstanceName]
@@ -52,7 +57,9 @@ func (c *Client) UpdateEventAnnotations(ctx context.Context, event *eventsv1.Eve
 		ann = map[string]string{}
 	}
 
-	// fetch regarding object to get instance name on label
+	// fetch regarding object to get instance name on label.
+	// An unstructured object is read from the API server, not from the cache. The chart allows the dashboard to get
+	// only some resources (dashboard.additionalEventRegardingRules), and the events of the others are not linked.
 	obj := unstructured.Unstructured{}
 	obj.SetAPIVersion(event.Regarding.APIVersion)
 	obj.SetKind(event.Regarding.Kind)
@@ -60,6 +67,11 @@ func (c *Client) UpdateEventAnnotations(ctx context.Context, event *eventsv1.Eve
 	obj.SetNamespace(event.Regarding.Namespace)
 
 	err := c.Get(ctx, client.ObjectKeyFromObject(&obj), &obj)
+	if apierrs.IsForbidden(err) {
+		log.Debug().Info("not allowed to get the regarding object of event, which is not linked to a workspace",
+			"event", event.Name, "namespace", event.Namespace, "kind", event.Regarding.Kind, "error", err)
+		return nil
+	}
 	if err != nil {
 		return fmt.Errorf("failed to fetch regarding object: %w", err)
 	}

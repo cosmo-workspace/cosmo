@@ -69,6 +69,21 @@ cases:
           - ui: The page is not broken ("Something went wrong..." is not shown), and the search box has `(`.
           - ui: Only `event1`, whose note has `(`, is listed.
 
+  - id: EVT-06
+    title: Events of the resources of a workspace are linked to the workspace
+    priority: P2
+    status: done
+    preconditions: [workspace-a]
+    steps:
+      - do: Sign in as user A, and open the events page.
+        expect:
+          - ui: >-
+              The events of the Deployment, the ReplicaSet and the Pod of the workspace (`<workspace>-workspace`,
+              `<workspace>-workspace-*`) show the name of the workspace in the column "Workspace".
+          - cluster: >-
+              Those events in `cosmo-user-<user A>` have the annotation `cosmo-workspace.github.io/instance` with the
+              name of the workspace, which the dashboard sets from the label of the object of the event.
+
   - id: EVT-07
     title: LastSeen of old events and events with no time
     priority: P3

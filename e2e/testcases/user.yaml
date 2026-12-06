@@ -271,3 +271,30 @@ cases:
         expect:
           - ui: >-
               The page is not broken (no "Something went wrong..."), the search box has `(`, and no users are shown.
+
+  - id: USER-17
+    title: The dashboard can use only the Secrets of the users
+    priority: P2
+    status: done
+    preconditions:
+      - A user is created with `cosmoctl`.
+    steps:
+      - do: >-
+          Check the permissions of the service account of the dashboard (`cosmo-dashboard` in `cosmo-system`) with
+          `kubectl auth can-i --as`.
+        expect:
+          - cluster: >-
+              In the namespace of the user, it can get and update the Secrets `password` and `cosmo-user-creds`, and
+              create Secrets (the RoleBinding `cosmo-dashboard`, which the controller-manager creates there). It cannot
+              get or update the other Secrets there.
+          - cluster: >-
+              It cannot get, update or create the Secrets in `cosmo-system`, nor list the Secrets of the cluster.
+      - do: Check the other permissions of the service account of the dashboard, which it does not use.
+        expect:
+          - cluster: >-
+              It cannot create, update or delete the Namespaces, the Roles and the RoleBindings, nor bind the Roles and
+              the ClusterRoles, in the namespace of the user and in all the namespaces.
+          - cluster: >-
+              It cannot create, update or delete the Instances, the Templates, the ClusterInstances and the
+              ClusterTemplates. It can still create, update and delete the Users and the Workspaces, but not patch
+              them.

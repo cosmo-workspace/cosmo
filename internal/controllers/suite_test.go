@@ -166,6 +166,8 @@ var _ = BeforeSuite(func() {
 		Client:   mgr.GetClient(),
 		Scheme:   mgr.GetScheme(),
 		Recorder: mgr.GetEventRecorderFor(userController),
+
+		DashboardRoleBinding: testDashboardRoleBinding,
 	}).SetupWithManager(mgr)
 	Expect(err).NotTo(HaveOccurred())
 

@@ -22,6 +22,7 @@ func TestTraefikIngressRouteConfig_PatchTraefikIngressRouteAsDesired(t *testing.
 		AuthenMiddleware         traefikv1.MiddlewareRef
 		UserNameHeaderMiddleware traefikv1.MiddlewareRef
 		StripHeadersMiddleware   traefikv1.MiddlewareRef
+		IngressClass             string
 	}
 	type args struct {
 		ir     *traefikv1.IngressRoute
@@ -89,6 +90,107 @@ func TestTraefikIngressRouteConfig_PatchTraefikIngressRouteAsDesired(t *testing.
 			},
 			wantErr: false,
 		},
+		{
+			name: "ingress class",
+			fields: fields{
+				Entrypoints:  []string{"web", "websecure"},
+				IngressClass: "cosmo-traefik",
+			},
+			args: args{
+				ir: &traefikv1.IngressRoute{
+					ObjectMeta: metav1.ObjectMeta{
+						Annotations: map[string]string{"example.com/keep": "true"},
+					},
+				},
+				ws: cosmov1alpha1.Workspace{
+					ObjectMeta: metav1.ObjectMeta{
+						Name:      "ws1",
+						Namespace: "cosmo-user-xxx",
+					},
+					Spec: cosmov1alpha1.WorkspaceSpec{
+						Network: []cosmov1alpha1.NetworkRule{
+							{
+								PortNumber: 8080,
+								HTTPPath:   "/",
+								Public:     true,
+							},
+						},
+					},
+					Status: cosmov1alpha1.WorkspaceStatus{
+						Config: cosmov1alpha1.Config{
+							ServiceName: "svc",
+						},
+					},
+				},
+			},
+		},
+		{
+			name: "ingress class without annotations",
+			fields: fields{
+				Entrypoints:  []string{"web", "websecure"},
+				IngressClass: "cosmo-traefik",
+			},
+			args: args{
+				ir: &traefikv1.IngressRoute{},
+				ws: cosmov1alpha1.Workspace{
+					ObjectMeta: metav1.ObjectMeta{
+						Name:      "ws1",
+						Namespace: "cosmo-user-xxx",
+					},
+					Spec: cosmov1alpha1.WorkspaceSpec{
+						Network: []cosmov1alpha1.NetworkRule{
+							{
+								PortNumber: 8080,
+								HTTPPath:   "/",
+								Public:     true,
+							},
+						},
+					},
+					Status: cosmov1alpha1.WorkspaceStatus{
+						Config: cosmov1alpha1.Config{
+							ServiceName: "svc",
+						},
+					},
+				},
+			},
+		},
+		{
+			name: "no ingress class removes the class",
+			fields: fields{
+				Entrypoints: []string{"web", "websecure"},
+			},
+			args: args{
+				ir: &traefikv1.IngressRoute{
+					ObjectMeta: metav1.ObjectMeta{
+						Annotations: map[string]string{
+							"example.com/keep":            "true",
+							"kubernetes.io/ingress.class": "cosmo-traefik",
+						},
+					},
+					Spec: traefikv1.IngressRouteSpec{IngressClassName: ptr.To("cosmo-traefik")},
+				},
+				ws: cosmov1alpha1.Workspace{
+					ObjectMeta: metav1.ObjectMeta{
+						Name:      "ws1",
+						Namespace: "cosmo-user-xxx",
+					},
+					Spec: cosmov1alpha1.WorkspaceSpec{
+						Network: []cosmov1alpha1.NetworkRule{
+							{
+								PortNumber: 8080,
+								HTTPPath:   "/",
+								Public:     true,
+							},
+						},
+					},
+					Status: cosmov1alpha1.WorkspaceStatus{
+						Config: cosmov1alpha1.Config{
+							ServiceName: "svc",
+						},
+					},
+				},
+			},
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -98,6 +200,7 @@ func TestTraefikIngressRouteConfig_PatchTraefikIngressRouteAsDesired(t *testing.
 				AuthenMiddleware:         tt.fields.AuthenMiddleware,
 				UserNameHeaderMiddleware: tt.fields.UserNameHeaderMiddleware,
 				StripHeadersMiddleware:   tt.fields.StripHeadersMiddleware,
+				IngressClass:             tt.fields.IngressClass,
 			}
 			if err := c.PatchTraefikIngressRouteAsDesired(tt.args.ir, tt.args.ws, tt.args.scheme); (err != nil) != tt.wantErr {
 				t.Errorf("TraefikIngressRouteConfig.PatchTraefikIngressRouteAsDesired() error = %v, wantErr %v", err, tt.wantErr)
