@@ -610,6 +610,7 @@ spec:
         - --ping=true
         - --metrics.prometheus=true
         - --metrics.prometheus.entrypoint=metrics
+        - --experimental.localPlugins.cosmoauth.moduleName=github.com/cosmo-workspace/cosmoauth
         - --providers.kubernetescrd
         - --providers.kubernetescrd.allowCrossNamespace=true
         - --providers.kubernetescrd.allowEmptyServices=false
@@ -620,7 +621,6 @@ spec:
         - --entryPoints.websecure.http.tls=true
         - --entryPoints.websecure.transport.lifeCycle.requestAcceptGraceTimeout=5s
         - --log.level=INFO
-        - --experimental.localPlugins.cosmoauth.modulename=github.com/cosmo-workspace/cosmoauth
         - --serversTransport.insecureSkipVerify=true
         env:
         - name: POD_NAME
@@ -682,10 +682,9 @@ spec:
           name: data
         - mountPath: /tmp
           name: tmp
-        - mountPath: /plugins-local
+        - mountPath: /plugins-local/src/github.com/cosmo-workspace/cosmoauth
           name: local-plugins
-        - mountPath: /plugins-storage
-          name: plugins
+          subPath: src/github.com/cosmo-workspace/cosmoauth
       hostNetwork: false
       initContainers:
       - args:
@@ -728,8 +727,6 @@ spec:
         name: tmp
       - emptyDir: {}
         name: local-plugins
-      - emptyDir: {}
-        name: plugins
 ---
 # Source: cosmo/templates/controller-manager/manager.yaml
 apiVersion: apps/v1
@@ -1072,7 +1069,7 @@ spec:
   plugin:
     cosmoauth:
       stripUserNameHeaders: true
-      # the plugins share the logger, so give the same log level as cosmo-auth
+      # give the same log level as cosmo-auth, as this Middleware may also authenticate users (see above)
       logLevel: "INFO"
       cookieSessionName: "urn:k8s:secret:cosmo-auth-env:COOKIE_SESSION_NAME"
       cookieDomain: "urn:k8s:secret:cosmo-auth-env:COOKIE_DOMAIN"
