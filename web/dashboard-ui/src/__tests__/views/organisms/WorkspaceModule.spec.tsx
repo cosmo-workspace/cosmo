@@ -825,10 +825,21 @@ describe("useTemplates", () => {
     it("no required addons", () => {
       expect(hasRequiredAddons(tmpl1, user1)).toBe(true);
     });
-    it("user has one of required addons", () => {
+    it("user has only one of required addons", () => {
       const user = create(UserSchema, {
         name: "u",
         addons: [{ template: "addon2" }],
+      });
+      expect(hasRequiredAddons(tmplWithAddon, user)).toBe(false);
+    });
+    it("user has all of required addons", () => {
+      const user = create(UserSchema, {
+        name: "u",
+        addons: [
+          { template: "addon2" },
+          { template: "other" },
+          { template: "addon1" },
+        ],
       });
       expect(hasRequiredAddons(tmplWithAddon, user)).toBe(true);
     });

@@ -178,6 +178,18 @@ func (h *UserValidationWebhookHandler) Handle(ctx context.Context, req admission
 		return admission.Denied("invalid auth type")
 	}
 
+	// The required UserAddons of an addon are checked when the addon is added (or the User is created), or when the
+	// User had them before, so that an existing User that does not have them can still be updated, while a required
+	// UserAddon cannot be removed.
+	var old *cosmov1alpha1.User
+	if req.Operation == admissionv1.Update {
+		old = &cosmov1alpha1.User{}
+		if err := h.Decoder.DecodeRaw(req.OldObject, old); err != nil {
+			log.Error(err, "failed to decode old object")
+			return admission.Errored(http.StatusBadRequest, err)
+		}
+	}
+
 	// check addon template is labeled as useraddon
 	if len(user.Spec.Addons) > 0 {
 		for _, addon := range user.Spec.Addons {
@@ -213,8 +225,9 @@ func (h *UserValidationWebhookHandler) Handle(ctx context.Context, req admission
 				isDefault = false
 			}
 
-			// check user has role for the addon if addon is not default
-			if !isDefault {
+			// check user has role for the addon if addon is not default, only when the addon is added, so that an
+			// existing User can still be updated when the roles of the User or of the addon change
+			if !isDefault && (old == nil || !hasAddonTemplate(old.Spec.Addons, addon.Template)) {
 				if ok := kosmo.IsAllowedToUseTemplate(ctx, user, tmpl); !ok {
 					requiredRoles := kubeutil.GetAnnotation(tmpl, cosmov1alpha1.TemplateAnnKeyUserRoles)
 					log.Info("user has no valid roles for template", "user", user.Name, "addon", tmpl.GetName(), "requiredRoles", requiredRoles)
@@ -222,7 +235,10 @@ func (h *UserValidationWebhookHandler) Handle(ctx context.Context, req admission
 				}
 			}
 
-			// check user has required addon
+			// check user has required addon, unless the user already had the addon without them
+			if old != nil && hasAddonTemplate(old.Spec.Addons, addon.Template) && !kosmo.HasRequiredAddons(ctx, old, tmpl) {
+				continue
+			}
 			if ok := kosmo.HasRequiredAddons(ctx, user, tmpl); !ok {
 				requiredAddons := kubeutil.GetAnnotation(tmpl, cosmov1alpha1.TemplateAnnKeyRequiredAddons)
 				log.Info("user does not have required addons for template", "user", user.Name, "addon", tmpl.GetName(), "requiredAddons", requiredAddons)
@@ -232,6 +248,15 @@ func (h *UserValidationWebhookHandler) Handle(ctx context.Context, req admission
 	}
 
 	return admission.Allowed("Validation OK")
+}
+
+func hasAddonTemplate(addons []cosmov1alpha1.UserAddon, tmpl cosmov1alpha1.UserAddonTemplateRef) bool {
+	for _, a := range addons {
+		if a.Template.Name == tmpl.Name && a.Template.ClusterScoped == tmpl.ClusterScoped {
+			return true
+		}
+	}
+	return false
 }
 
 func validName(v string) bool {

@@ -39,7 +39,19 @@ func IsAllowedToUseTemplate(ctx context.Context, u *cosmov1alpha1.User, tmpl cos
 		debugAll.Info("allowed: roles does not matched all forbiddenRoles and NO forRoles", "forRoles", forRoles, "tmpl", tmpl.GetName())
 		return true
 	}
+	// spaces around the roles and empty roles are ignored, as in the required addons
+	var roles []string
 	for _, forRole := range strings.Split(forRoles, ",") {
+		if forRole = strings.TrimSpace(forRole); forRole != "" {
+			roles = append(roles, forRole)
+		}
+	}
+	if len(roles) == 0 {
+		// the annotation has no roles: no role matches
+		debugAll.Info("forbidden: no roles in the annotation", "forRoles", forRoles, "tmpl", tmpl.GetName())
+		return false
+	}
+	for _, forRole := range roles {
 		for _, role := range u.Spec.Roles {
 			debugAll.Info("matching to forRole...", "forRoles", forRoles, "role", role.Name, "tmpl", tmpl.GetName())
 			if matched, err := filepath.Match(forRole, role.Name); err == nil && matched {
@@ -60,14 +72,33 @@ func HasRequiredAddons(ctx context.Context, u *cosmov1alpha1.User, tmpl cosmov1a
 	if reqAddons == "" {
 		return true
 	}
+	// the user must have all of the required addons. Spaces around the names and empty names are ignored.
+	var names []string
 	for _, requiredAddon := range strings.Split(reqAddons, ",") {
-		for _, addon := range u.Spec.Addons {
-			if requiredAddon == addon.Template.Name {
-				return true
-			}
+		if requiredAddon = strings.TrimSpace(requiredAddon); requiredAddon != "" {
+			names = append(names, requiredAddon)
 		}
 	}
-	debugAll.Info("user does not have required addon for template", "requiredAddons", reqAddons)
+	if len(names) == 0 {
+		// the annotation has no names: no user has them
+		debugAll.Info("no required addon in the annotation", "requiredAddons", reqAddons)
+		return false
+	}
+	for _, requiredAddon := range names {
+		if !hasAddon(u, requiredAddon) {
+			debugAll.Info("user does not have required addon for template", "requiredAddons", reqAddons, "addon", requiredAddon)
+			return false
+		}
+	}
+	return true
+}
+
+func hasAddon(u *cosmov1alpha1.User, name string) bool {
+	for _, addon := range u.Spec.Addons {
+		if addon.Template.Name == name {
+			return true
+		}
+	}
 	return false
 }
 

@@ -88,6 +88,29 @@ func TestC2D_Templates(t *testing.T) {
 				},
 			},
 		},
+		{
+			name: "spaces and empty names in required addons and userroles",
+			args: args{
+				tmpls: []cosmov1alpha1.TemplateObject{
+					&cosmov1alpha1.Template{
+						ObjectMeta: metav1.ObjectMeta{
+							Name: "tmpl1",
+							Annotations: map[string]string{
+								cosmov1alpha1.TemplateAnnKeyRequiredAddons: " xxx, yyy,",
+								cosmov1alpha1.TemplateAnnKeyUserRoles:      "aaa ,, bbb",
+							},
+						},
+					},
+				},
+			},
+			want: []*dashv1alpha1.Template{
+				{
+					Name:               "tmpl1",
+					RequiredUseraddons: []string{"xxx", "yyy"},
+					Userroles:          []string{"aaa", "bbb"},
+				},
+			},
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
