@@ -63,7 +63,10 @@ async function expectRuleListed(page: Page, wsName: string, hostPrefix: string):
   await expect(page.getByRole("dialog")).toBeHidden();
   const table = await expandNetworkRules(page, wsName);
   const link = table.getByRole("link", { name: new RegExp(`^https://${hostPrefix}-`) });
-  await expect(link).toBeVisible();
+  // The URL is shown after the controller-manager writes it to the status of the workspace: the dashboard reads the
+  // workspace again every 6 seconds until all the rules have URLs, for 2 minutes. The default wait (10 seconds) is
+  // short when the controller-manager is busy.
+  await expect(link).toBeVisible({ timeout: 60 * 1000 });
   return (await link.getAttribute("href"))!;
 }
 
