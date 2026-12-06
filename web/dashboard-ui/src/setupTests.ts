@@ -7,6 +7,7 @@ import { cleanup } from "@testing-library/react";
 import "@testing-library/jest-dom";
 import { afterEach, expect } from "vitest";
 import { reactIdSerializer } from "./__tests__/reactIdSerializer";
+import { rippleSerializer } from "./__tests__/rippleSerializer";
 
 // https://github.com/mui-org/material-ui/issues/21701
 // expect.addSnapshotSerializer({
@@ -21,8 +22,10 @@ import { reactIdSerializer } from "./__tests__/reactIdSerializer";
 // });
 
 expect.addSnapshotSerializer(createSerializer());
-// added last, so that it is tried first, before the serializer of emotion
+// added after the serializer of emotion, so that it is tried before it
 expect.addSnapshotSerializer(reactIdSerializer);
+// added last, so that it is tried first: the other serializers print the node without the ripples
+expect.addSnapshotSerializer(rippleSerializer);
 
 //globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
