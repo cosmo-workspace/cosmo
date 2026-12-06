@@ -2,9 +2,11 @@ package cmd
 
 import (
 	"context"
+	"time"
 
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
+	corev1 "k8s.io/api/core/v1"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
 	cosmov1alpha1 "github.com/cosmo-workspace/cosmo/api/v1alpha1"
@@ -85,6 +87,13 @@ var _ = Describe("cosmoctl user with the Kubernetes API", func() {
 		pass, err := password.GetDefaultPassword(context.Background(), c, "bob")
 		Expect(err).ShouldNot(HaveOccurred())
 		Expect(out).Should(ContainSubstring("Default password: " + *pass))
+	})
+
+	It("waits for the namespace of a new user of ldap", func() {
+		c := newFakeClusterWithNamespaceDelay(500 * time.Millisecond)
+		_, err := runKube(c, "", "user", "create", "bob", "--auth-type", "ldap", "--force")
+		Expect(err).ShouldNot(HaveOccurred())
+		Expect(exists(c, client.ObjectKey{Name: "cosmo-user-bob"}, &corev1.Namespace{})).Should(BeTrue())
 	})
 
 	It("does not delete the user when the input ends without an answer", func() {

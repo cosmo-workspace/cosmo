@@ -110,6 +110,33 @@ SnapShot = """
 }
 """
 
+['Dashboard server [User] [CreateUser] ✅ success create user by privileged role: create ldap user with namespace creation short delay before timeout 1']
+SnapShot = """
+{
+  \"message\": \"Successfully created\",
+  \"user\": {
+    \"name\": \"create-user-ldap-with-delay\",
+    \"display_name\": \"create-user-ldap-with-delay\",
+    \"auth_type\": \"ldap\"
+  }
+}
+"""
+
+['Dashboard server [User] [CreateUser] ✅ success create user by privileged role: create ldap user with namespace creation short delay before timeout 2']
+SnapShot = """
+{
+  \"Name\": \"create-user-ldap-with-delay\",
+  \"Namespace\": \"\",
+  \"Spec\": {
+    \"displayName\": \"create-user-ldap-with-delay\",
+    \"authType\": \"ldap\"
+  },
+  \"Status\": {
+    \"namespace\": {}
+  }
+}
+"""
+
 ['Dashboard server [User] [CreateUser] ✅ success create user by privileged role: create normal user 1']
 SnapShot = """
 {
@@ -286,6 +313,9 @@ SnapShot = """
   }
 }
 """
+
+['Dashboard server [User] [CreateUser] ❌ fail to create password timeout Entry: priv-user, user_name:"create-user-ldap-no-namespace" auth_type:"ldap" 1']
+SnapShot = 'unavailable: 503 Service Unavailable'
 
 ['Dashboard server [User] [CreateUser] ❌ fail to create password timeout Entry: priv-user, user_name:"create-user-no-namespace" 1']
 SnapShot = 'unavailable: 503 Service Unavailable'
