@@ -26,7 +26,18 @@ test("RES-01 restart the dashboard", async ({ page, userA, workspaces }) => {
         await expectWorkspacePage(page);
       }).toPass({ timeout: 60 * 1000 })
     );
-    await check.ui(() => expect(workspaceCard(page, ws.name)).toBeVisible());
+    // Right after the restart, a request can still go to the old pod, which is stopping, and the page reads the list
+    // again only after 30 seconds: reload until the workspace is listed.
+    await check.ui(() =>
+      expect(async () => {
+        try {
+          await expect(workspaceCard(page, ws.name)).toBeVisible({ timeout: 5 * 1000 });
+        } catch (e) {
+          await page.reload();
+          throw e;
+        }
+      }).toPass({ timeout: 60 * 1000 })
+    );
   });
 });
 

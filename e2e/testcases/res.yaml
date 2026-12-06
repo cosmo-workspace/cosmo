@@ -17,7 +17,7 @@ cases:
       - do: Restart the dashboard (`kubectl rollout restart deploy/cosmo-dashboard`), and reload the page until it is shown.
         expect:
           - access: User A is still signed in. The workspace page is shown within a minute, without signing in again.
-          - ui: The workspace is listed.
+          - ui: The workspace is listed within a minute (the page is reloaded until it is).
 
   - id: RES-02
     title: Restart the controller-manager
