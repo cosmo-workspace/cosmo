@@ -49,7 +49,12 @@ jobs:
         uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
-          cache-dependency-path: go.sum
+          # docker-bake.hcl in the key keeps this cache apart from the old one, which had cosmoctl (built with cgo)
+          # and no binaries of the images: this one has them too (`make images`, CGO_ENABLED=0). A cache is saved
+          # only for a new key (e.g. a change of go.sum or docker-bake.hcl), so change one of them to start a new one.
+          cache-dependency-path: |
+            go.sum
+            e2e/docker-bake.hcl
 
       - name: Setup Node
         uses: actions/setup-node@v7

@@ -244,6 +244,13 @@ ldap: tools ## Deploy an OpenLDAP server for the tests of LDAP authentication.
 
 images: tools ## Build the images from the local source and import them to the cluster.
 	$(check-own-cluster)
+	# The binaries are built here, with the build cache of Go, and docker-bake.hcl puts them in the images in place
+	# of the stages "builder" of the Dockerfiles, which build them without a cache.
+	$(MAKE) -C $(ROOT) embed-traefik-plugins
+	cd $(ROOT) && CGO_ENABLED=0 GOOS=linux go build -o $(BIN)/images/controller-manager/workspace/manager ./cmd/controller-manager
+	cd $(ROOT) && CGO_ENABLED=0 GOOS=linux go build -o $(BIN)/images/dashboard/cosmo/dashboard ./cmd/dashboard
+	# COPY keeps the mode (0700 with umask 077), and the user of the images is not root
+	chmod 755 $(BIN)/images/controller-manager/workspace/manager $(BIN)/images/dashboard/cosmo/dashboard
 	# the two images at the same time
 	cd $(ROOT) && IMAGE_TAG=$(IMAGE_TAG) docker buildx bake -f e2e/docker-bake.hcl --load
 	# `make install` restarts COSMO to use the new images (also after a failed import of a part of them).
@@ -311,7 +318,7 @@ tools: ## Download k3d, kubectl and helm (shared with hack/local-run-test).
 	$(MAKE) -C $(TOOLS_DIR) k3d kubectl helm
 
 cosmoctl: $(BIN) ## Build cosmoctl from the local source.
-	cd $(ROOT) && go build -o $(BIN)/cosmoctl ./cmd/cosmoctl
+	cd $(ROOT) && CGO_ENABLED=0 go build -o $(BIN)/cosmoctl ./cmd/cosmoctl
 
 # The OS libraries for Chromium are installed by `make deps`, not here, because
 # it needs sudo and apt. This runs again whenever package.json is changed.

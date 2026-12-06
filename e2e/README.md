@@ -34,7 +34,8 @@ make down   # delete the cluster
 
 - Run some of the tests: `make test ARGS="-g NET-"`.
 - The tests run in 4 workers. Change it with `E2E_WORKERS=2 make test`.
-- After changing the source of COSMO, `make reinstall` rebuilds the images and restarts COSMO.
+- After changing the source of COSMO, `make reinstall` rebuilds the images and restarts COSMO. The Go binaries of
+  the images are built on this machine, with the build cache of Go.
 - `make help` lists all the targets.
 
 ### Tests that need another install
