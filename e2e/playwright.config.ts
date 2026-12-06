@@ -1,5 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
-import { dashboardURL, domain } from "./lib/env";
+import { dashboardURL, domain, lbAddr } from "./lib/env";
 
 export default defineConfig({
   testDir: "./tests",
@@ -29,8 +29,8 @@ export default defineConfig({
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
     launchOptions: {
-      // the dashboard and workspaces are served on 127.0.0.1 (k3d loadbalancer)
-      args: [`--host-resolver-rules=MAP *.${domain} 127.0.0.1`],
+      // the dashboard and workspaces are served on the k3d loadbalancer (E2E_LB_ADDR, 127.0.0.1 by default)
+      args: [`--host-resolver-rules=MAP *.${domain} ${lbAddr}`],
     },
   },
   projects: [

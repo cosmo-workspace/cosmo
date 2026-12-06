@@ -11,9 +11,10 @@ rules of the tests, the users and the templates of the tests.
 ## Requirements
 
 - Linux (tested on Ubuntu 24.04) with 4 CPUs and 16 GB of memory, or more.
-- Docker, GNU make, Go (the version in [`go.mod`](../go.mod)) and Node.js 22.12 or later.
+- Docker with Buildx (`docker buildx bake`), GNU make, Go (the version in [`go.mod`](../go.mod)) and Node.js 22.12 or later.
 - The ports 80 and 443 of 127.0.0.1 are free. The dashboard and the workspaces are served there,
   on the hosts under `cosmo-e2e.test`. The browser of the tests resolves them to 127.0.0.1, so no DNS setup is needed.
+  Another address can be set with `E2E_LB_ADDR` (see [Another cluster](#another-cluster)).
 
 k3d, kubectl and helm are downloaded by the Makefile of [`hack/local-run-test`](../hack/local-run-test), at the versions
 `K3D_VERSION`, `KUBECTL_VERSION` and `HELM_VERSION` in it, and checked with their checksums.
@@ -33,13 +34,15 @@ make down   # delete the cluster
 
 - Run some of the tests: `make test ARGS="-g NET-"`.
 - The tests run in 4 workers. Change it with `E2E_WORKERS=2 make test`.
-- After changing the source of COSMO, `make reinstall` rebuilds the images and restarts COSMO.
+- After changing the source of COSMO, `make reinstall` rebuilds the images and restarts COSMO. The Go binaries of
+  the images are built on this machine, with the build cache of Go.
 - `make help` lists all the targets.
 
 ### Tests that need another install
 
-Some cases need other settings of COSMO (`install:` in the case). These targets reinstall COSMO with the settings,
-run the tests, and reinstall it back:
+Some cases need other settings of COSMO (`install:` in the case). These targets reinstall COSMO with the settings
+of each install and run the tests, one install after another, and reinstall it with the default settings once at
+the end, also after a failure (`RESTORE=` keeps the last install):
 
 | Target | Install |
 |---|---|
@@ -57,6 +60,28 @@ to run the other tests on a clean install.
 
 Do not run two runs of the tests at the same time on the cluster: each run deletes the users left by the
 previous runs (`global-setup.ts`), and some targets reinstall or restart COSMO.
+
+### Another cluster
+
+A second cluster can run beside `cosmo-e2e`, e.g. for another checkout of the repository, with another name and
+another address of the loopback (on Linux, all of 127.0.0.0/8 is the loopback, with no setup):
+
+```sh
+make up CLUSTER_NAME=cosmo-e2e2 E2E_LB_ADDR=127.0.0.2
+make test
+```
+
+Use one checkout for each cluster, and give the name and the address to the first `make up` of the checkout.
+`make cluster` (in `make up`) saves them in `bin/cluster.mk` of the checkout, with the kubeconfig, and the other
+targets use them. `make` refuses another name or address in that checkout until `make down`. In a checkout without
+`bin/cluster.mk`, `make cluster`, `make images` and `make down` (also in `make up`, `make reinstall` and
+`make test-upgrade`) refuse to use an existing cluster with the default name, e.g. `cosmo-e2e` of another checkout.
+Run `make cluster CLUSTER_NAME=cosmo-e2e` once in the checkout of `cosmo-e2e` if it was created before
+`bin/cluster.mk`.
+
+The images built from the source are tagged with the name of the cluster (`e2e` for `cosmo-e2e`), because the
+clusters share the Docker of the machine. The image of OpenLDAP keeps one tag (`e2e-openldap:e2e`): do not run
+`make up`, `make ldap` or `make test-upgrade` of the two clusters at the same time.
 
 ### CI
 

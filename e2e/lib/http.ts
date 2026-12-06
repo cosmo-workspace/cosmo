@@ -1,18 +1,19 @@
 import https from "node:https";
+import { lbAddr } from "./env";
 
-/** the status code of a GET request to the URL, sent to 127.0.0.1 (the k3d loadbalancer) */
+/** the status code of a GET request to the URL, sent to the k3d loadbalancer (E2E_LB_ADDR, 127.0.0.1 by default) */
 export function statusOf(url: string): Promise<number> {
   const u = new URL(url);
   return new Promise((resolve, reject) => {
     const req = https.request(
       {
-        host: "127.0.0.1",
+        host: lbAddr,
         port: u.port || 443,
         path: u.pathname + u.search,
         servername: u.hostname,
         headers: { Host: u.host },
         // Traefik of the test cluster serves its self-signed default certificate (no TLS is set up
-        // for the ingress). Requests go only to 127.0.0.1. CodeQL alert #18
+        // for the ingress). Requests go only to the loadbalancer of the test cluster. CodeQL alert #18
         // (js/disabling-certificate-validation) was dismissed as "used in tests" for this line.
         rejectUnauthorized: false,
       },
