@@ -140,6 +140,7 @@ const UserInfoDialog: React.FC<{
           <span>{userName}</span>
           <Box sx={{ flexGrow: 1 }} />
           <IconButton
+            aria-label="Close"
             sx={{
               color: (theme) => theme.palette.grey[500],
             }}

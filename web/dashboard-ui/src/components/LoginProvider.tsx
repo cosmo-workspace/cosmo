@@ -424,7 +424,11 @@ export function useHandleError() {
   const navigate = useNavigate();
   const { clearLoginUser } = useLogin();
 
-  const handleError = (error: any) => {
+  /**
+   * show the error, and go to the sign in page when the session expired.
+   * With quiet, show nothing for the other errors, e.g. for a refresh in the background.
+   */
+  const handleError = (error: any, options?: { quiet?: boolean }) => {
     console.log("handleError", error, "metadata", error?.metadata);
 
     if (
@@ -438,7 +442,7 @@ export function useHandleError() {
         ? "session expired"
         : errorMessage(error);
       msg && enqueueSnackbar(msg, { variant: "error" });
-    } else {
+    } else if (!options?.quiet) {
       const msg = errorMessage(error);
       msg && enqueueSnackbar(msg, { variant: "error" });
     }

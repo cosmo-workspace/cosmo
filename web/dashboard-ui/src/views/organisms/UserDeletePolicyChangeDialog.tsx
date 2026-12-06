@@ -72,7 +72,10 @@ export const UserDeletePolicyChangeDialog: React.FC<{
                     value="delete"
                     control={<Radio />}
                     label={
-                      <Tooltip title="Enable cascading delete and allow user to delete via UI">
+                      <Tooltip
+                        title="Enable cascading delete and allow user to delete via UI"
+                        describeChild
+                      >
                         <span>Delete</span>
                       </Tooltip>
                     }
@@ -81,7 +84,10 @@ export const UserDeletePolicyChangeDialog: React.FC<{
                     value="keep"
                     control={<Radio />}
                     label={
-                      <Tooltip title="Disable cascading delete and protect deletion via UI">
+                      <Tooltip
+                        title="Disable cascading delete and protect deletion via UI"
+                        describeChild
+                      >
                         <span>Keep</span>
                       </Tooltip>
                     }

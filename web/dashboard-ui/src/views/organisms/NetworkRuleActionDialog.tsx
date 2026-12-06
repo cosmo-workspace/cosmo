@@ -138,6 +138,7 @@ export const NetworkRuleUpsertDialog: React.FC<{
       <DialogTitle>
         {networkRule ? "Edit NetworkRule" : "Add New NetworkRule"}
         <IconButton
+          aria-label="Close"
           sx={{
             position: "absolute",
             right: 8,
@@ -366,6 +367,7 @@ export const NetworkRuleDeleteDialog: React.FC<{
       <DialogTitle>
         Network Rule
         <IconButton
+          aria-label="Close"
           sx={{
             position: "absolute",
             right: 8,

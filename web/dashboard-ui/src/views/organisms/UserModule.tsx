@@ -144,7 +144,7 @@ const useUser = () => {
       return prev.filterRoles.includes(role)
         ? prev
         : {
-            filterRoles: [...filterRoles, role],
+            filterRoles: [...prev.filterRoles, role],
           };
     });
   };

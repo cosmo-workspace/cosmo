@@ -79,6 +79,7 @@ export const TemplateDialog: React.FC<{
           <span>{template.name}</span>
           <Box sx={{ flexGrow: 1 }} />
           <IconButton
+            aria-label="Close"
             sx={{
               color: (theme) => theme.palette.grey[500],
             }}

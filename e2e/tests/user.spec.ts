@@ -42,8 +42,7 @@ async function createUserFromDialog(
     await input.locator("..").getByRole("button").click();
   }
   for (const addon of opts.addons ?? []) {
-    // the accessible name of the checkbox is the tooltip, so click the label
-    await dialog.getByText(addon, { exact: true }).click();
+    await dialog.getByRole("checkbox", { name: addon, exact: true }).check();
   }
   await dialog.getByRole("button", { name: "Confirm" }).click();
   await page.getByRole("dialog").filter({ hasText: "Create?" }).getByRole("button", { name: "Create" }).click();
@@ -183,8 +182,7 @@ test("USER-08 add and remove an addon", async ({ page, admin, users }) => {
   const toggleAddon = async () => {
     await clickUserRowMenu(page, user.name, "Change Addons...");
     const dialog = page.getByRole("dialog");
-    // the accessible name of the checkbox is the tooltip, so click the label
-    await dialog.getByText("e2e-addon", { exact: true }).click();
+    await dialog.getByRole("checkbox", { name: "e2e-addon", exact: true }).click();
     await dialog.getByRole("button", { name: "Update" }).click();
     await expect(dialog).toBeHidden();
   };
@@ -234,8 +232,7 @@ test("USER-10 protect a user with the delete policy", async ({ page, admin, user
   await test.step("2", async () => {
     await clickUserRowMenu(page, user.name, "Manage Delete Policy...");
     const dialog = page.getByRole("dialog");
-    // the accessible name of the radio is the tooltip, so click the label
-    await dialog.getByText("Keep", { exact: true }).click();
+    await dialog.getByRole("radio", { name: "Keep" }).check();
     await dialog.getByRole("button", { name: "Update" }).click();
     await check.ui(() => expect(dialog).toBeHidden());
     // the column of the delete policy is hidden by default

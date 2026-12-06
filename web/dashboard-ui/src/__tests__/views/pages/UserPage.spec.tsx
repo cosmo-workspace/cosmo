@@ -113,11 +113,7 @@ describe("UserPage", () => {
     });
     await step("2", async () => {
       // open the filter
-      await user.click(
-        within(screen.getByText("Filter by Roles").parentElement!).getAllByRole(
-          "button"
-        )[0]
-      );
+      await user.click(screen.getByRole("button", { name: "Filter by Roles" }));
       await user.click(screen.getByRole("button", { name: "team-a" }));
       await check.ui(() => expect(shownUsers()).toEqual(["alice", "carol"]));
     });

@@ -21,7 +21,7 @@ export const ProgressProvider: React.FC<React.PropsWithChildren<unknown>> = ({
         sx={{ zIndex: (theme) => theme.zIndex.drawer + 1000 }}
         open={count > 0}
       >
-        <CircularProgress />
+        <CircularProgress aria-label="Loading" />
       </Backdrop>
     </>
   );

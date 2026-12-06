@@ -105,6 +105,7 @@ const UserActionDialog: React.FC<UserActionDialogProps> = ({
       <DialogTitle>
         {title}
         <IconButton
+          aria-label="Close"
           sx={{
             position: "absolute",
             right: 8,
@@ -584,6 +585,7 @@ export const UserCreateDialog: React.FC<{ onClose: () => void }> = ({
                   placement="right"
                   arrow
                   enterDelay={500}
+                  describeChild
                 >
                   <div>password-secret</div>
                 </Tooltip>
@@ -594,6 +596,7 @@ export const UserCreateDialog: React.FC<{ onClose: () => void }> = ({
                   placement="right"
                   arrow
                   enterDelay={500}
+                  describeChild
                 >
                   <div>ldap</div>
                 </Tooltip>
@@ -648,6 +651,7 @@ export const UserCreateDialog: React.FC<{ onClose: () => void }> = ({
                         placement="bottom"
                         arrow
                         enterDelay={1000}
+                        describeChild
                       >
                         <Checkbox
                           defaultChecked={

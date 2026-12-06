@@ -3,66 +3,57 @@
 area: A11Y
 title: Accessibility
 description: >-
-  Checked with axe (`@axe-core/playwright`). Violations of the impact "serious" and "critical" fail the tests,
-  except the known violations listed in `tests/a11y.spec.ts` (as of the version 1.0.0-rc8). Some of them depend on
-  the data on the page (e.g. the chips of the status), so a known violation that is not found does not fail the test:
-  it is reported as an annotation of the test ("fixed"). Unlike the other known issues, a fix of one of them is not
-  noticed by a failure, so check the annotations when the dashboard is changed.
-  The tests wait until the loading indicator is hidden (#918), so they do not check it: its progress bar has no
-  accessible name (`aria-progressbar-name`), like the spinner in the status chip of a workspace.
-  The status of the cases is `known-issue`, because they allow the known violations.
+  Checked with axe (`@axe-core/playwright`). Violations of the impact "serious" and "critical" fail the tests.
+  The tests wait until the loading indicator is hidden (#918), so they do not check it while it fades out.
 
 cases:
   - id: A11Y-01
     title: Sign in page
     priority: P3
-    status: known-issue
+    status: done
     steps:
       - do: Open the sign in page, and check it with axe.
         expect:
-          - ui: No serious or critical violations, except the known ones.
-    known_issue: "Known violation: `button-name`."
+          - ui: No serious or critical violations.
 
   - id: A11Y-02
     title: Workspace page and the create workspace dialog
     priority: P3
-    status: known-issue
+    status: done
     preconditions:
       - User A has a workspace of the template `e2e-whoami`, created with `cosmoctl` just before, which may
         still be starting (the test does not wait for it).
     steps:
       - do: Sign in as user A, and check the workspace page with axe, after the card of the workspace is shown.
         expect:
-          - ui: No serious or critical violations, except the known ones.
+          - ui: No serious or critical violations.
+      - do: Open the network rules and the events of the workspace, and check the page with axe.
+        expect:
+          - ui: No serious or critical violations.
       - do: Open the create workspace dialog and its list of the templates, and check it with axe.
         expect:
-          - ui: No serious or critical violations, except the known ones.
-    known_issue: >-
-      Known violations: `button-name`, `color-contrast`, `aria-progressbar-name` and `aria-prohibited-attr` on the
-      workspace page, and `button-name` and `color-contrast` in the dialog. Also, the accessible name of a template
-      option is its description (tooltip), which axe does not find.
+          - ui: >-
+              The accessible name of the option of the template `e2e-whoami` is its name (the description of the
+              template is its tooltip).
+          - ui: No serious or critical violations.
 
   - id: A11Y-03
     title: Users page
     priority: P3
-    status: known-issue
+    status: done
     steps:
       - do: Sign in as admin, open the users page, and check it with axe.
         expect:
-          - ui: No serious or critical violations, except the known ones.
-    known_issue: "Known violations: `button-name`, `aria-required-children` (DataGrid) and `color-contrast`."
+          - ui: No serious or critical violations.
 
   - id: A11Y-04
     title: Events page and templates page
     priority: P3
-    status: known-issue
+    status: done
     steps:
       - do: Sign in as user A, open the events page, and check it with axe.
         expect:
-          - ui: No serious or critical violations, except the known ones.
+          - ui: No serious or critical violations.
       - do: Open the templates page, and check it with axe.
         expect:
-          - ui: No serious or critical violations, except the known ones.
-    known_issue: >-
-      Known violations: `button-name`, `aria-required-children` (DataGrid) and `color-contrast` on the events page,
-      and `button-name`, `aria-required-children`, `aria-input-field-name` and `aria-prohibited-attr` on the templates page.
+          - ui: No serious or critical violations.

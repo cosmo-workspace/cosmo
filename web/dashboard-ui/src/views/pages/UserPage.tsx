@@ -103,6 +103,7 @@ const UserMenu: React.FC<{ user: User }> = ({ user: us }) => {
       <Box>
         <IconButton
           color="inherit"
+          aria-label={`Menu of ${us.name}`}
           onClick={(e) => setAnchorEl(e.currentTarget)}
         >
           <MoreVert data-testid="MoreVertIcon" fontSize="small" />
@@ -294,6 +295,7 @@ export const UserDataGrid: React.FC<UserDataGridProp> = ({ users }) => {
               />
               <IconButton
                 size="small"
+                aria-label="Change Delete Policy"
                 onClick={() =>
                   userDeletePolicyChangeDispatch(true, { user: params.row })
                 }
@@ -338,6 +340,7 @@ export const UserDataGrid: React.FC<UserDataGridProp> = ({ users }) => {
               </Box>
               <IconButton
                 size="small"
+                aria-label="Change Name"
                 onClick={() =>
                   userNameChangeDispatch(true, { user: params.row })
                 }
@@ -390,6 +393,7 @@ export const UserDataGrid: React.FC<UserDataGridProp> = ({ users }) => {
           {params.hasFocus && (
             <IconButton
               size="small"
+              aria-label="Change Role"
               onClick={() =>
                 roleChangeDialogDispatch(true, { user: params.row })
               }
@@ -443,6 +447,7 @@ export const UserDataGrid: React.FC<UserDataGridProp> = ({ users }) => {
             <Stack direction="row" spacing={2} sx={{ alignItems: "center" }}>
               <IconButton
                 size="small"
+                aria-label="Change Addons"
                 onClick={() =>
                   userAddonChangeDispatch(true, { user: params.row })
                 }
@@ -565,6 +570,8 @@ const UserList: React.FC = () => {
           <IconButton
             size="small"
             color="inherit"
+            aria-label="Filter by Roles"
+            aria-expanded={showFilter}
             onClick={() => {
               setShowFilter(!showFilter);
             }}
@@ -575,19 +582,19 @@ const UserList: React.FC = () => {
             Filter by Roles
           </Typography>
           {filterRoles.length > 0 && (
-            <IconButton
-              size="small"
-              color="inherit"
-              onClick={() => {
-                removeFilterRoles();
-              }}
-            >
-              <Tooltip arrow title="Clear Role Filter" placement="top">
+            <Tooltip arrow title="Clear Role Filter" placement="top">
+              <IconButton
+                size="small"
+                color="inherit"
+                onClick={() => {
+                  removeFilterRoles();
+                }}
+              >
                 <Badge badgeContent={filterRoles.length} color="error">
                   <FilterListOff />
                 </Badge>
-              </Tooltip>
-            </IconButton>
+              </IconButton>
+            </Tooltip>
           )}
           <Collapse in={showFilter} timeout="auto" unmountOnExit>
             <Grid container>

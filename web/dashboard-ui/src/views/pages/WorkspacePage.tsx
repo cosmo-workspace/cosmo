@@ -153,14 +153,28 @@ const StatusChip: React.FC<{ ws: WorkspaceWrapper }> = ({ ws }) => {
                   size={13}
                   variant="determinate"
                   value={ws.progress}
+                  aria-label={statusLabel}
                 />
               )
             ) : (
-              <CircularProgress color="info" size={13} />
+              <CircularProgress
+                color="info"
+                size={13}
+                aria-label={statusLabel}
+              />
             )
           }
           color="info"
           label={statusLabel}
+          // the main color of info is too light for the text on the light background (WCAG AA)
+          sx={(theme) =>
+            theme.palette.mode === "light"
+              ? {
+                  color: theme.palette.info.dark,
+                  borderColor: theme.palette.info.dark,
+                }
+              : {}
+          }
         />
       );
   }
@@ -181,6 +195,7 @@ const WorkspaceMenu: React.FC<{ workspace: WorkspaceWrapper; user: User }> = ({
     <>
       <IconButton
         color="inherit"
+        aria-label={`Menu of ${workspace.name}`}
         onClick={(e) => {
           setAnchorEl(e.currentTarget);
           e.stopPropagation();
@@ -353,6 +368,7 @@ const NetworkRuleList: React.FC<{
               {
                 <IconButton
                   disabled={readonly}
+                  aria-label="Add Network Rule"
                   onClick={() => {
                     upsertDialogDispatch(true, {
                       workspace: workspace,
@@ -375,15 +391,19 @@ const NetworkRuleList: React.FC<{
                   <TableCell align="center">
                     {networkRule.public ? (
                       <Tooltip title="No authentication is required for this URL">
-                        <PublicOutlined data-testid="PublicOutlinedIcon" />
+                        <PublicOutlined
+                          data-testid="PublicOutlinedIcon"
+                          role="img"
+                          aria-hidden={false}
+                        />
                       </Tooltip>
                     ) : networkRule.allowedUsers.length == 0 ? (
                       <Tooltip title="Private URL">
-                        <LockOutlined />
+                        <LockOutlined role="img" aria-hidden={false} />
                       </Tooltip>
                     ) : (
                       <Tooltip title="Limited Access">
-                        <VerifiedUserOutlined />
+                        <VerifiedUserOutlined role="img" aria-hidden={false} />
                       </Tooltip>
                     )}
                   </TableCell>
@@ -400,6 +420,7 @@ const NetworkRuleList: React.FC<{
                         <IconButton
                           size="small"
                           sx={{ ml: 1 }}
+                          aria-label="Copy URL"
                           onClick={() => {
                             onCopy(networkRule.url);
                           }}
@@ -433,6 +454,7 @@ const NetworkRuleList: React.FC<{
                       <>
                         <IconButton
                           disabled={readonly}
+                          aria-label="Edit Network Rule"
                           onClick={() => {
                             upsertDialogDispatch(true, {
                               workspace: workspace,
@@ -454,6 +476,7 @@ const NetworkRuleList: React.FC<{
                             readonly ||
                             networkRule.url == workspace.status?.mainUrl
                           }
+                          aria-label="Delete Network Rule"
                           onClick={() => {
                             deleteDialogDispatch(true, {
                               workspace: workspace,
@@ -597,6 +620,8 @@ const WorkspaceItem: React.FC<{
               <Stack direction="row">
                 <Box sx={{ display: "flex", alignItems: "center" }}>
                   <IconButton
+                    aria-label="Network Rules"
+                    aria-expanded={networkRuleExpanded}
                     onClick={() => setNetworkRuleExpanded(!networkRuleExpanded)}
                   >
                     {networkRuleExpanded ? (
@@ -610,6 +635,8 @@ const WorkspaceItem: React.FC<{
                 {!sharedWorkspace && (
                   <Box sx={{ display: "flex", alignItems: "center" }}>
                     <IconButton
+                      aria-label="Events"
+                      aria-expanded={eventExpanded}
                       onClick={() => setEventExpanded(!eventExpanded)}
                     >
                       {eventExpanded ? (
@@ -720,9 +747,10 @@ const WorkspaceList: React.FC = () => {
           )}
           {isUpSM &&
             (expandState.beforeState === true ? (
-              <Tooltip title="Collapse all" placement="top">
+              <Tooltip title="Collapse all" placement="top" describeChild>
                 <span>
                   <IconButton
+                    aria-label="Collapse all"
                     onClick={() => changeExpandState(false)}
                     disabled={expandState.beforeState === undefined}
                   >
@@ -731,9 +759,10 @@ const WorkspaceList: React.FC = () => {
                 </span>
               </Tooltip>
             ) : (
-              <Tooltip title="Expand all" placement="top">
+              <Tooltip title="Expand all" placement="top" describeChild>
                 <span>
                   <IconButton
+                    aria-label="Expand all"
                     onClick={() => changeExpandState(true)}
                     disabled={expandState.beforeState === undefined}
                   >
