@@ -24,10 +24,8 @@ COPY third_party/ third_party/
 
 # Build
 RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o dashboard ./cmd/dashboard/main.go
-FROM node:26-alpine as ui-builder
-
-# Bun installs the packages, and Node runs the scripts
-COPY --from=oven/bun:1.4.5-alpine /usr/local/bin/bun /usr/local/bin/bun
+# Bun installs the packages and runs the scripts (bunfig.toml)
+FROM oven/bun:1.4.5-alpine as ui-builder
 
 # Create build environment
 ENV PATH web/dashboard-ui/node_modules/.bin:$PATH

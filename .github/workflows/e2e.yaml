@@ -56,11 +56,7 @@ jobs:
             go.sum
             e2e/docker-bake.hcl
 
-      - name: Setup Node
-        uses: actions/setup-node@v7
-        with:
-          node-version: 26
-
+      # Bun runs the scripts and Playwright (bunfig.toml)
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
         with:
@@ -139,11 +135,6 @@ jobs:
           persist-credentials: false
 
       # the version of the tests of the UI (test.yaml). It is enough to list the E2E tests.
-      - name: Setup Node
-        uses: actions/setup-node@v7
-        with:
-          node-version: 26
-
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
         with:
@@ -169,7 +160,7 @@ jobs:
           merge-multiple: true
 
       - name: Write the test cases
-        run: node hack/testcases.mjs html
+        run: bun hack/testcases.mjs html
 
       - name: Upload the test cases
         uses: actions/upload-artifact@v7

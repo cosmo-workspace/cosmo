@@ -1,9 +1,9 @@
-#!/usr/bin/env node
+#!/usr/bin/env bun
 // The E2E test cases in testcases/*.yaml.
 //
-//   node hack/testcases.mjs check        check the cases, and the tests against the cases
-//   node hack/testcases.mjs html [file]  write the cases as a web page (default: reports/testcases.html)
-//   node hack/testcases.mjs hashes       print the hashes of the cases, for the "source" of the translations
+//   bun hack/testcases.mjs check        check the cases, and the tests against the cases
+//   bun hack/testcases.mjs html [file]  write the cases as a web page (default: reports/testcases.html)
+//   bun hack/testcases.mjs hashes       print the hashes of the cases, for the "source" of the translations
 //
 // check:
 // - The files follow testcases/schema.json, the IDs are unique, and start with the area of the file.
@@ -159,7 +159,7 @@ function validateCase(c, area, where, common) {
 function playwrightTests() {
   let out;
   try {
-    out = execFileSync("npx", ["playwright", "test", "--list", "--reporter=json"], { cwd: dir, encoding: "utf-8", stdio: ["ignore", "pipe", "pipe"] });
+    out = execFileSync("bun", ["run", "playwright", "test", "--list", "--reporter=json"], { cwd: dir, encoding: "utf-8", stdio: ["ignore", "pipe", "pipe"] });
   } catch (e) {
     // e.g. a syntax error in a test: the errors are in the report
     out = e.stdout;
@@ -168,7 +168,7 @@ function playwrightTests() {
   try {
     json = JSON.parse(out);
   } catch {
-    errors.push("cannot list the Playwright tests (npx playwright test --list)");
+    errors.push("cannot list the Playwright tests (bun run playwright test --list)");
     return new Map();
   }
   for (const e of json.errors ?? []) errors.push(`cannot list the Playwright tests: ${e.message}`);

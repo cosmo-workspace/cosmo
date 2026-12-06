@@ -69,12 +69,7 @@ jobs:
         with:
           persist-credentials: false
 
-      # Bun installs the packages, and Node runs the scripts
-      - name: Setup Node
-        uses: actions/setup-node@v7
-        with:
-          node-version: 26
-
+      # Bun installs the packages and runs the scripts (bunfig.toml)
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
         with:
