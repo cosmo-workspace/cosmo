@@ -3,6 +3,7 @@ package dashboard
 import (
 	"context"
 	"fmt"
+	"net"
 	"net/http"
 	"sync"
 	"time"
@@ -46,6 +47,9 @@ type Server struct {
 	webauthnSessionMap sync.Map
 
 	watcher *watcher
+
+	// listener is the listener to serve on instead of Port. The tests set it to listen on a free port.
+	listener net.Listener
 }
 
 func (s *Server) setupRouter() {
@@ -109,10 +113,16 @@ func (s *Server) Start(ctx context.Context) error {
 
 	if s.Insecure {
 		s.Log.Info("WARNING: start insecure server")
+		if s.listener != nil {
+			return s.http.Serve(s.listener)
+		}
 		return s.http.ListenAndServe()
 
 	} else {
 		s.Log.Info("start server")
+		if s.listener != nil {
+			return s.http.ServeTLS(s.listener, s.TLSCertPath, s.TLSPrivateKeyPath)
+		}
 		return s.http.ListenAndServeTLS(s.TLSCertPath, s.TLSPrivateKeyPath)
 	}
 }

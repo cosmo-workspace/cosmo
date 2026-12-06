@@ -2,8 +2,10 @@ package webhooks
 
 import (
 	"context"
+	"fmt"
 	"path/filepath"
 	"testing"
+	"time"
 
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
@@ -17,7 +19,6 @@ import (
 	logf "sigs.k8s.io/controller-runtime/pkg/log"
 	"sigs.k8s.io/controller-runtime/pkg/log/zap"
 	"sigs.k8s.io/controller-runtime/pkg/metrics/server"
-	"sigs.k8s.io/controller-runtime/pkg/webhook"
 	"sigs.k8s.io/controller-runtime/pkg/webhook/admission"
 
 	cosmov1alpha1 "github.com/cosmo-workspace/cosmo/api/v1alpha1"
@@ -25,6 +26,7 @@ import (
 	//+kubebuilder:scaffold:imports
 
 	"github.com/cosmo-workspace/cosmo/pkg/clog"
+	kubeutiltest "github.com/cosmo-workspace/cosmo/pkg/kubeutil/test"
 )
 
 const (
@@ -41,6 +43,16 @@ var (
 	ctx       context.Context
 	cancel    context.CancelFunc
 )
+
+// waitSyncedToCache waits until the object is synced to the webhook's cache.
+// k8sClient is the manager's client, which reads from the same cache as the webhooks.
+// Call it after creating an object that the webhooks read in the next request (Templates, ClusterTemplates and Users),
+// or the webhooks may not find it yet.
+func waitSyncedToCache(obj client.Object) {
+	Eventually(func() error {
+		return k8sClient.Get(context.Background(), client.ObjectKeyFromObject(obj), obj)
+	}, time.Second*10).Should(Succeed())
+}
 
 const DefaultURLBase = "https://{{NETRULE_GROUP}}-{{INSTANCE}}-{{USER_NAME}}.domain"
 
@@ -78,17 +90,26 @@ var _ = BeforeSuite(func() {
 	Expect(err).NotTo(HaveOccurred())
 	Expect(cfg).NotTo(BeNil())
 
+	// the webhooks may not answer in the default timeout when the machine is busy
+	c, err := client.New(cfg, client.Options{Scheme: scheme.Scheme})
+	Expect(err).NotTo(HaveOccurred())
+	err = kubeutiltest.SetWebhookTimeout(ctx, c, kubeutiltest.MaxWebhookTimeoutSeconds)
+	Expect(err).NotTo(HaveOccurred())
+
 	mgr, err := ctrl.NewManager(cfg, ctrl.Options{
 		Scheme:  scheme.Scheme,
 		Metrics: server.Options{BindAddress: "0"},
-		WebhookServer: webhook.NewServer(webhook.Options{
-			CertDir: testEnv.WebhookInstallOptions.LocalServingCertDir,
-			Port:    testEnv.WebhookInstallOptions.LocalServingPort,
-		}),
+		// the webhook server, which moves to another port if another process has taken the port of envtest
+		WebhookServer: kubeutiltest.NewWebhookServer(c, testEnv.WebhookInstallOptions),
 	})
 	Expect(err).NotTo(HaveOccurred())
 
-	k8sClient = mgr.GetClient()
+	// the manager's client, with a timeout of the reads from the cache, which does not end when the manager stopped
+	// and retries the writes which failed because a webhook did not answer in time
+	k8sClient = kubeutiltest.WebhookRetryClient{
+		Client:  kubeutiltest.TimeoutClient{Client: mgr.GetClient(), Timeout: time.Second * 30},
+		Timeout: time.Minute * 2,
+	}
 	Expect(k8sClient).NotTo(BeNil())
 
 	(&InstanceMutationWebhookHandler{
@@ -129,7 +150,7 @@ var _ = BeforeSuite(func() {
 	}).SetupWebhookWithManager(mgr)
 
 	(&TemplateValidationWebhookHandler{
-		Client:  mgr.GetClient(),
+		Client:  k8sClient,
 		Log:     clog.NewLogger(ctrl.Log.WithName("TemplateValidationWebhook")),
 		Decoder: admission.NewDecoder(mgr.GetScheme()),
 	}).SetupWebhookWithManager(mgr)
@@ -137,8 +158,17 @@ var _ = BeforeSuite(func() {
 	go func() {
 		defer GinkgoRecover()
 		err := mgr.Start(ctx)
-		Expect(err).NotTo(HaveOccurred())
+		// The manager stops only by cancel() in AfterSuite. If it stops before, the webhooks and the cache of
+		// k8sClient no longer work: stop the tests with the error, which would be shown only when the running test ends.
+		if ctx.Err() == nil {
+			AbortSuite(fmt.Sprintf("the manager stopped: %v", err))
+		}
 	}()
+
+	// wait until the webhook server is started, or the tests fail on the first requests
+	Eventually(func() error {
+		return mgr.GetWebhookServer().StartedChecker()(nil)
+	}, time.Second*30).Should(Succeed())
 
 	Expect(err).NotTo(HaveOccurred())
 	Expect(k8sClient).NotTo(BeNil())

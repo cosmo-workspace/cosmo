@@ -109,7 +109,9 @@ describe("LoginProvider", () => {
   afterEach(() => {
     // expect(snackbarMock.enqueueSnackbar.mock.calls).toMatchSnapshot('enqueueSnackbar calls');
     expect(snackbarMock.enqueueSnackbar.mock.calls).toMatchSnapshot();
-    vi.restoreAllMocks();
+    // reset the implementations of the mocks too, e.g. the rejected logout of a test:
+    // restoreAllMocks does not reset the mocks made with vi.fn(), and beforeEach sets them again
+    vi.resetAllMocks();
     cleanup();
   });
 

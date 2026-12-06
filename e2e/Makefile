@@ -128,7 +128,20 @@ test-ui: ## Run the vitest tests of the UI, and keep the results for `make cases
 ##---------------------------------------------------------------------
 ##@ Cluster
 ##---------------------------------------------------------------------
-.PHONY: cluster ldap images install install-release template reinstall
+.PHONY: cluster pull-images ldap images install install-release template reinstall
+
+# k3d pulls the images which are not there, without retrying on a network error. CI pulls them first with this target.
+PULL_RETRIES ?= 5
+pull-images: tools ## Pull the images of k3s and k3d for the cluster, retrying on errors.
+	@k3d_version=$$(k3d version | awk '$$1 == "k3d" {sub(/^v/, "", $$3); print $$3}'); \
+	[ -n "$$k3d_version" ] || { echo "cannot get the version of k3d"; exit 1; }; \
+	for image in rancher/k3s:$(K3S_VERSION) ghcr.io/k3d-io/k3d-proxy:$$k3d_version ghcr.io/k3d-io/k3d-tools:$$k3d_version; do \
+		for i in $$(seq $(PULL_RETRIES)); do \
+			docker pull -q $$image && break; \
+			[ $$i -lt $(PULL_RETRIES) ] || exit 1; \
+			echo "failed to pull $$image, retrying"; sleep 10; \
+		done; \
+	done
 
 cluster: tools $(BIN) ## Create the k3d cluster and deploy cert-manager.
 	@k3d cluster list $(CLUSTER_NAME) >/dev/null 2>&1 && echo "cluster $(CLUSTER_NAME) already exists" || \

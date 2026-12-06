@@ -25,7 +25,7 @@ var _ = Describe("Dashboard server [auth]", func() {
 		testUtil.CreateLoginUser("normal-user", "user", nil, cosmov1alpha1.UserAuthTypePasswordSecert, "password1")
 		testUtil.CreateLoginUser("admin-user", "admin", []cosmov1alpha1.UserRole{cosmov1alpha1.PrivilegedRole}, cosmov1alpha1.UserAuthTypePasswordSecert, "password2")
 		testUtil.CreateLoginUser("ldap-user", "ldap-u", []cosmov1alpha1.UserRole{cosmov1alpha1.PrivilegedRole}, cosmov1alpha1.UserAuthTypeLDAP, "")
-		client = dashboardv1alpha1connect.NewAuthServiceClient(http.DefaultClient, "http://localhost:8888")
+		client = dashboardv1alpha1connect.NewAuthServiceClient(http.DefaultClient, serverURL)
 	})
 
 	AfterEach(func() {

@@ -3,7 +3,10 @@
 // expect(element).toHaveTextContent(/react/i)
 // learn more: https://github.com/testing-library/jest-dom
 import { createSerializer } from "@emotion/jest";
+import { cleanup } from "@testing-library/react";
 import "@testing-library/jest-dom";
+import { afterEach, expect } from "vitest";
+import { reactIdSerializer } from "./__tests__/reactIdSerializer";
 
 // https://github.com/mui-org/material-ui/issues/21701
 // expect.addSnapshotSerializer({
@@ -18,5 +21,16 @@ import "@testing-library/jest-dom";
 // });
 
 expect.addSnapshotSerializer(createSerializer());
+// added last, so that it is tried first, before the serializer of emotion
+expect.addSnapshotSerializer(reactIdSerializer);
 
 //globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+
+afterEach(() => {
+  // unmount first: a dialog leaves the attribute style on the body when it closes
+  cleanup();
+  // the next test starts with the body without attributes, which the snapshots of the body show
+  for (const name of document.body.getAttributeNames()) {
+    document.body.removeAttribute(name);
+  }
+});

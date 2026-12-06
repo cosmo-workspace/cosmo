@@ -755,7 +755,7 @@ exports[`DialogContext > open/close > 2.opend 1`] = `
       tabindex="-1"
     >
       <div
-        aria-labelledby="_r_2_"
+        aria-labelledby="_r_0_"
         aria-modal="true"
         class="MuiPaper-root MuiPaper-elevation MuiPaper-rounded MuiPaper-elevation24 MuiDialog-paper MuiDialog-paperWidthSm emotion-8"
         data-mui-focusable=""

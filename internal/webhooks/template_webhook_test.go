@@ -7,7 +7,6 @@ import (
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
-	"sigs.k8s.io/controller-runtime/pkg/client"
 
 	cosmov1alpha1 "github.com/cosmo-workspace/cosmo/api/v1alpha1"
 )
@@ -95,11 +94,3 @@ var _ = Describe("Template webhook", func() {
 		})
 	})
 })
-
-// waitSyncedToCache waits until the object is synced to the webhook's cache.
-// k8sClient is the manager's client, which reads from the same cache as the webhooks.
-func waitSyncedToCache(obj client.Object) {
-	Eventually(func() error {
-		return k8sClient.Get(context.Background(), client.ObjectKeyFromObject(obj), obj)
-	}, time.Second*10).Should(Succeed())
-}

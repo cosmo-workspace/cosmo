@@ -8,6 +8,8 @@ description: >-
   the data on the page (e.g. the chips of the status), so a known violation that is not found does not fail the test:
   it is reported as an annotation of the test ("fixed"). Unlike the other known issues, a fix of one of them is not
   noticed by a failure, so check the annotations when the dashboard is changed.
+  The tests wait until the loading indicator is hidden (#918), so they do not check it: its progress bar has no
+  accessible name (`aria-progressbar-name`), like the spinner in the status chip of a workspace.
   The status of the cases is `known-issue`, because they allow the known violations.
 
 cases:
@@ -26,7 +28,8 @@ cases:
     priority: P3
     status: known-issue
     preconditions:
-      - User A has a stopped workspace of the template `e2e-whoami`, created with `cosmoctl`.
+      - User A has a workspace of the template `e2e-whoami`, created with `cosmoctl` just before, which may
+        still be starting (the test does not wait for it).
     steps:
       - do: Sign in as user A, and check the workspace page with axe, after the card of the workspace is shown.
         expect:

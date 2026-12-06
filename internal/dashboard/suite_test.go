@@ -2,6 +2,8 @@ package dashboard
 
 import (
 	"context"
+	"fmt"
+	"net"
 	"net/http"
 	"path/filepath"
 	"testing"
@@ -22,7 +24,6 @@ import (
 	logf "sigs.k8s.io/controller-runtime/pkg/log"
 	"sigs.k8s.io/controller-runtime/pkg/log/zap"
 	"sigs.k8s.io/controller-runtime/pkg/metrics/server"
-	"sigs.k8s.io/controller-runtime/pkg/webhook"
 	"sigs.k8s.io/controller-runtime/pkg/webhook/admission"
 
 	//+kubebuilder:scaffold:imports
@@ -34,6 +35,7 @@ import (
 	"github.com/cosmo-workspace/cosmo/pkg/kosmo"
 	"github.com/cosmo-workspace/cosmo/pkg/kosmo/test"
 	"github.com/cosmo-workspace/cosmo/pkg/kubeutil"
+	kubeutiltest "github.com/cosmo-workspace/cosmo/pkg/kubeutil/test"
 	dashv1alpha1 "github.com/cosmo-workspace/cosmo/proto/gen/dashboard/v1alpha1"
 	"github.com/cosmo-workspace/cosmo/proto/gen/dashboard/v1alpha1/dashboardv1alpha1connect"
 )
@@ -51,6 +53,9 @@ var (
 	testEnv      *envtest.Environment
 	ctx          context.Context
 	cancel       context.CancelFunc
+	// serverURL is the URL of the server, which listens on a free port, so that tests running at the same time
+	// on the machine do not conflict.
+	serverURL string
 )
 
 const DefaultURLBase = "https://{{NETRULE_GROUP}}-{{INSTANCE}}-{{USER_NAME}}.domain"
@@ -90,7 +95,11 @@ var _ = BeforeSuite(func() {
 	c, err := client.New(cfg, client.Options{Scheme: clientgoscheme.Scheme})
 	Expect(err).NotTo(HaveOccurred())
 
-	k8sClient = kosmo.NewClient(c)
+	// the webhooks may not answer in the default timeout when the machine is busy
+	err = kubeutiltest.SetWebhookTimeout(ctx, c, kubeutiltest.MaxWebhookTimeoutSeconds)
+	Expect(err).NotTo(HaveOccurred())
+
+	k8sClient = kosmo.NewClient(kubeutiltest.WebhookRetryClient{Client: c, Timeout: time.Minute * 2})
 	Expect(k8sClient).NotTo(BeNil())
 
 	testUtil = test.NewTestUtil(k8sClient)
@@ -98,10 +107,8 @@ var _ = BeforeSuite(func() {
 	mgr, err := ctrl.NewManager(cfg, ctrl.Options{
 		Scheme:  clientgoscheme.Scheme,
 		Metrics: server.Options{BindAddress: "0"},
-		WebhookServer: webhook.NewServer(webhook.Options{
-			CertDir: testEnv.WebhookInstallOptions.LocalServingCertDir,
-			Port:    testEnv.WebhookInstallOptions.LocalServingPort,
-		}),
+		// the webhook server, which moves to another port if another process has taken the port of envtest
+		WebhookServer: kubeutiltest.NewWebhookServer(c, testEnv.WebhookInstallOptions),
 	})
 	Expect(err).NotTo(HaveOccurred())
 
@@ -151,7 +158,8 @@ var _ = BeforeSuite(func() {
 
 	// Setup server
 	By("bootstrapping server")
-	clientMock = kubeutil.NewClientMock(mgr.GetClient())
+	// the manager's client, with a timeout of the reads from the cache, which does not end when the manager stopped
+	clientMock = kubeutil.NewClientMock(kubeutiltest.TimeoutClient{Client: mgr.GetClient(), Timeout: time.Second * 30})
 	klient := kosmo.NewClient(&clientMock)
 	serverKlient = klient
 
@@ -163,10 +171,14 @@ var _ = BeforeSuite(func() {
 		},
 	)
 
+	listener, err := net.Listen("tcp", "localhost:0")
+	Expect(err).NotTo(HaveOccurred())
+	serverURL = fmt.Sprintf("http://localhost:%d", listener.Addr().(*net.TCPAddr).Port)
+
 	wconfig := &webauthn.Config{
 		RPDisplayName: "COSMO Dashboard",
 		RPID:          "localhost", // a domain without the port
-		RPOrigins:     []string{"http://localhost:8888"},
+		RPOrigins:     []string{serverURL},
 		AuthenticatorSelection: protocol.AuthenticatorSelection{
 			RequireResidentKey: protocol.ResidentKeyNotRequired(),
 			UserVerification:   protocol.VerificationPreferred,
@@ -182,7 +194,6 @@ var _ = BeforeSuite(func() {
 		GracefulShutdownDur: time.Second * time.Duration(4),
 		ResponseTimeout:     time.Second * time.Duration(4),
 		StaticFileDir:       filepath.Join(".", "test"),
-		Port:                8888,
 		MaxAgeSeconds:       60,
 		TLSPrivateKeyPath:   "",
 		TLSCertPath:         "",
@@ -193,6 +204,7 @@ var _ = BeforeSuite(func() {
 		CookieSessionName:   "test-server",
 		Authorizers:         auths,
 		webauthn:            wa,
+		listener:            listener,
 	})
 	err = mgr.Add(serv)
 	Expect(err).NotTo(HaveOccurred())
@@ -200,8 +212,26 @@ var _ = BeforeSuite(func() {
 	go func() {
 		defer GinkgoRecover()
 		err := mgr.Start(ctx)
-		Expect(err).NotTo(HaveOccurred())
+		// The manager stops only by cancel() in AfterSuite. If it stops before, the tests no longer work:
+		// stop them with the error, which would be shown only when the running test ends.
+		if ctx.Err() == nil {
+			AbortSuite(fmt.Sprintf("the manager stopped: %v", err))
+		}
 	}()
+
+	// wait until the webhook server is started, or the tests fail on the first requests
+	Eventually(func() error {
+		return mgr.GetWebhookServer().StartedChecker()(nil)
+	}, time.Second*30).Should(Succeed())
+
+	// wait until the dashboard server is started
+	Eventually(func() error {
+		res, err := (&http.Client{Timeout: time.Second * 5}).Get(serverURL)
+		if err != nil {
+			return err
+		}
+		return res.Body.Close()
+	}, time.Second*30).Should(Succeed())
 
 })
 
@@ -214,7 +244,7 @@ var _ = AfterSuite(func() {
 
 func test_Login(userName string, password string) string {
 	var res *connect.Response[dashv1alpha1.LoginResponse]
-	client := dashboardv1alpha1connect.NewAuthServiceClient(http.DefaultClient, "http://localhost:8888")
+	client := dashboardv1alpha1connect.NewAuthServiceClient(http.DefaultClient, serverURL)
 	Eventually(func() (err error) {
 		res, err = client.Login(ctx, connect.NewRequest(&dashv1alpha1.LoginRequest{UserName: userName, Password: password}))
 		return err

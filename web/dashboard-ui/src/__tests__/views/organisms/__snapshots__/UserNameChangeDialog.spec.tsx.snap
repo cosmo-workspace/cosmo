@@ -90,9 +90,7 @@ exports[`UserNameChangeDialog > UserNameChangeDialogContext > open/close > 1.ini
   }
 }
 
-<body
-  style=""
->
+<body>
   <div>
     <button
       class="MuiButtonBase-root MuiButton-root MuiButton-text MuiButton-sizeMedium MuiButton-colorPrimary emotion-0"
@@ -1252,7 +1250,7 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-23:focus::-ms-input-
       tabindex="-1"
     >
       <div
-        aria-labelledby="_r_10_"
+        aria-labelledby="_r_0_"
         aria-modal="true"
         class="MuiPaper-root MuiPaper-elevation MuiPaper-rounded MuiPaper-elevation24 MuiDialog-paper MuiDialog-paperWidthXs MuiDialog-paperFullWidth emotion-8"
         data-mui-focusable=""
@@ -1262,7 +1260,7 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-23:focus::-ms-input-
       >
         <h2
           class="MuiTypography-root MuiTypography-h6 MuiDialogTitle-root emotion-9"
-          id="_r_10_"
+          id="_r_0_"
         >
           Change Name
         </h2>
@@ -1279,8 +1277,8 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-23:focus::-ms-input-
                 <label
                   class="MuiFormLabel-root MuiInputLabel-root MuiInputLabel-formControl MuiInputLabel-animated MuiInputLabel-shrink MuiInputLabel-filled MuiFormLabel-colorPrimary MuiFormLabel-filled MuiInputLabel-root MuiInputLabel-formControl MuiInputLabel-animated MuiInputLabel-shrink MuiInputLabel-filled emotion-13"
                   data-shrink="true"
-                  for="_r_11_"
-                  id="_r_11_-label"
+                  for="_r_1_"
+                  id="_r_1_-label"
                 >
                   User ID
                 </label>
@@ -1321,7 +1319,7 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-23:focus::-ms-input-
                   <input
                     aria-invalid="false"
                     class="MuiInputBase-input MuiFilledInput-input Mui-readOnly MuiInputBase-readOnly emotion-17"
-                    id="_r_11_"
+                    id="_r_1_"
                     readonly=""
                     tabindex="-1"
                     type="text"
@@ -1335,8 +1333,8 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-23:focus::-ms-input-
                 <label
                   class="MuiFormLabel-root MuiInputLabel-root MuiInputLabel-formControl MuiInputLabel-animated MuiInputLabel-shrink MuiInputLabel-outlined MuiFormLabel-colorPrimary MuiFormLabel-filled MuiInputLabel-root MuiInputLabel-formControl MuiInputLabel-animated MuiInputLabel-shrink MuiInputLabel-outlined emotion-19"
                   data-shrink="true"
-                  for="_r_12_"
-                  id="_r_12_-label"
+                  for="_r_2_"
+                  id="_r_2_-label"
                 >
                   User Name
                 </label>
@@ -1378,7 +1376,7 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-23:focus::-ms-input-
                     aria-invalid="false"
                     autocomplete="off"
                     class="MuiInputBase-input MuiOutlinedInput-input emotion-23"
-                    id="_r_12_"
+                    id="_r_2_"
                     name="name"
                     type="text"
                   />

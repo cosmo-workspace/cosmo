@@ -630,8 +630,8 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-5:focus::-ms-input-p
     <label
       class="MuiFormLabel-root MuiInputLabel-root MuiInputLabel-formControl MuiInputLabel-animated MuiInputLabel-shrink MuiInputLabel-filled MuiFormLabel-colorPrimary MuiFormLabel-filled MuiInputLabel-root MuiInputLabel-formControl MuiInputLabel-animated MuiInputLabel-shrink MuiInputLabel-filled emotion-1"
       data-shrink="true"
-      for="_r_1_"
-      id="_r_1_-label"
+      for="_r_0_"
+      id="_r_0_-label"
     >
       label1
     </label>
@@ -672,7 +672,7 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-5:focus::-ms-input-p
       <input
         aria-invalid="false"
         class="MuiInputBase-input MuiFilledInput-input Mui-readOnly MuiInputBase-readOnly emotion-5"
-        id="_r_1_"
+        id="_r_0_"
         readonly=""
         tabindex="-1"
         type="text"
