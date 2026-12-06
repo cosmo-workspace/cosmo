@@ -274,9 +274,10 @@ export const WorkspaceCreateDialog: React.FC<{ onClose: () => void }> = ({
                 register("wsName", {
                   required: { value: true, message: "Required" },
                   pattern: {
-                    value: /^[a-z0-9-]*$/,
+                    // a name of Kubernetes, as the User ID of the user dialog
+                    value: /^[a-z0-9]([-a-z0-9]*[a-z0-9])?$/,
                     message:
-                      "Only lowercase alphanumeric characters and - are allowed",
+                      'Only lowercase alphanumeric characters or "-" are allowed (start and end with an alphanumeric character)',
                   },
                   maxLength: { value: 128, message: "Max 128 characters" },
                 })
@@ -284,7 +285,7 @@ export const WorkspaceCreateDialog: React.FC<{ onClose: () => void }> = ({
               error={Boolean(errors.wsName)}
               helperText={
                 (errors.wsName && errors.wsName.message) ||
-                'Lowercase Alphanumeric or in ["-", "_"]'
+                'Lowercase Alphanumeric or "-"'
               }
               slotProps={{
                 input: {

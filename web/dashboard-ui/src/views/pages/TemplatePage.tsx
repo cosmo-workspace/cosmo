@@ -134,11 +134,65 @@ type TemplateDataGridProp = {
   templates: Template[];
 };
 
+/** The description of a template, wrapped in the cell */
+const DescriptionText: React.FC<{ description: string; small?: boolean }> = ({
+  description,
+  small,
+}) => (
+  <Typography
+    variant={small ? "caption" : "body2"}
+    color={small ? "text.secondary" : undefined}
+    sx={{ whiteSpace: "normal", wordBreak: "break-word" }}
+  >
+    {description}
+  </Typography>
+);
+
+/**
+ * The columns of the name and the description of the templates.
+ * On narrow screens (not wide), the description is shown under the name.
+ */
+const nameColumns = (
+  wide: boolean,
+  name: Partial<GridColDef>
+): GridColDef[] => [
+  {
+    field: "name",
+    headerName: "Name",
+    ...name,
+    renderCell: (params: GridRenderCellParams<any, string>) =>
+      wide || !params.row.description ? (
+        params.value
+      ) : (
+        <Stack>
+          {params.value}
+          <DescriptionText description={params.row.description} small />
+        </Stack>
+      ),
+  },
+  ...(wide
+    ? [
+        {
+          field: "description",
+          headerName: "Description",
+          flex: 2,
+          minWidth: 150,
+          sortable: false,
+          renderCell: (params: GridRenderCellParams<any, string>) => (
+            <DescriptionText description={params.value || ""} />
+          ),
+        },
+      ]
+    : []),
+];
+
 const WorkspaceTemplateDataGrid: React.FC<TemplateDataGridProp> = ({
   templates,
 }) => {
   const theme = useTheme();
   const isUpSM = useMediaQuery(theme.breakpoints.up("sm"), { noSsr: true });
+  // the column of the description needs the width of md
+  const isUpMD = useMediaQuery(theme.breakpoints.up("md"), { noSsr: true });
 
   const columns: GridColDef[] = [
     {
@@ -154,11 +208,7 @@ const WorkspaceTemplateDataGrid: React.FC<TemplateDataGridProp> = ({
         </Tooltip>
       ),
     },
-    {
-      field: "name",
-      headerName: "Name",
-      flex: 2,
-    },
+    ...nameColumns(isUpMD, { flex: 2 }),
     {
       field: "userroles",
       headerName: "Available UserRoles",
@@ -218,6 +268,8 @@ const WorkspaceTemplateDataGrid: React.FC<TemplateDataGridProp> = ({
 const UserAddonDataGrid: React.FC<TemplateDataGridProp> = ({ templates }) => {
   const theme = useTheme();
   const isUpSM = useMediaQuery(theme.breakpoints.up("sm"), { noSsr: true });
+  // the column of the description needs the width of md
+  const isUpMD = useMediaQuery(theme.breakpoints.up("md"), { noSsr: true });
 
   const columns: GridColDef[] = [
     {
@@ -242,12 +294,7 @@ const UserAddonDataGrid: React.FC<TemplateDataGridProp> = ({ templates }) => {
           </Tooltip>
         ),
     },
-    {
-      field: "name",
-      headerName: "Name",
-      flex: 1.3,
-      minWidth: 100,
-    },
+    ...nameColumns(isUpMD, { flex: 1.3, minWidth: 100 }),
     {
       field: "isClusterScope",
       headerName: "Scope",

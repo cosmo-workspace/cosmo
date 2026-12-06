@@ -32,7 +32,7 @@ func UpdateVarsCmd(cmd *cobra.Command, cliOpt *cli.RootOptions) *cobra.Command {
 	o := &UpdateVarsOption{RootOptions: cliOpt}
 	cmd.RunE = cli.ConnectErrorHandler(o)
 	cmd.Args = cobra.MaximumNArgs(1)
-	cmd.Flags().StringVarP(&o.UserName, "user", "u", "", "user name (defualt: login user)")
+	cmd.Flags().StringVarP(&o.UserName, "user", "u", "", "user name (default: login user)")
 	cmd.Flags().StringSliceVar(&o.TemplateVars, "set", []string{}, "template vars. the format is VarName=VarValue (example: --set VAR1=VAL1 --set VAR2=VAL2)")
 	cmd.Flags().BoolVar(&o.Force, "force", false, "not ask confirmation")
 

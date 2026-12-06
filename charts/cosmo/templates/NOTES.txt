@@ -1,6 +1,6 @@
 COSMO is installed!
 
-* Your Environment Infomation
+* Your Environment Information
   +-----------------------+------------------------------------------------------------
   | DOMAIN                | *.{{ .Values.domain }}
   | DASHBOARD_URL         | {{ include "cosmo.dashboard.signinUrl" . }}

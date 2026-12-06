@@ -255,7 +255,7 @@ func OutputWideTable(out io.Writer, users []*dashv1alpha1.User) {
 	}
 
 	cli.OutputTable(out,
-		[]string{"NAME", "DISPLAYNAME", "ROLES", "AUTHTYPE", "NAMESPACE", "PHASE", "DELETEPOLOCY", "ADDONS"},
+		[]string{"NAME", "DISPLAYNAME", "ROLES", "AUTHTYPE", "NAMESPACE", "PHASE", "DELETEPOLICY", "ADDONS"},
 		data)
 }
 

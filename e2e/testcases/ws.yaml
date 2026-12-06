@@ -101,16 +101,17 @@ cases:
       - The "Create Workspace" dialog is opened. The calls to the server are replaced with mocks.
     steps:
       - do: Select the template `template1`.
-      - do: Enter each of the names `Ws1`, `ws_1`, `ws.1`, `ws 1` and `ws!`, and click "Create".
+        expect:
+          - ui: The helper text of the name is `Lowercase Alphanumeric or "-"`.
+      - do: Enter each of the names `Ws1`, `ws_1`, `ws.1`, `ws 1`, `ws!`, `-ws` and `ws-`, and click "Create".
         expect:
           - ui: >-
-              The error "Only lowercase alphanumeric characters and - are allowed" is shown,
-              and the workspace is not created (the server is not called, and the dialog stays open).
+              The error 'Only lowercase alphanumeric characters or "-" are allowed (start and end with an
+              alphanumeric character)' is shown, and the workspace is not created (the server is not called, and the
+              dialog stays open).
       - do: Enter the name `ws-1`, and click "Create".
         expect:
           - ui: The workspace `ws-1` is created with the template `template1`.
-    notes: >-
-      The helper text of the field says that `_` is allowed, but `ws_1` is rejected.
 
   - id: WS-08
     title: Create a workspace with a variable

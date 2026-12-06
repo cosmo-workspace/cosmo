@@ -19,7 +19,7 @@ import React, { useState } from "react";
 import { UseFormRegisterReturn } from "react-hook-form";
 import { DialogContext } from "../../components/ContextProvider";
 import { Event } from "../../proto/gen/dashboard/v1alpha1/event_pb";
-import { timestampDate } from "@bufbuild/protobuf/wkt";
+import { formatDate } from "./EventModule";
 
 const registerMui = ({ ref, ...rest }: UseFormRegisterReturn) => ({
   inputRef: ref,
@@ -98,10 +98,7 @@ export const EventDetailDialog: React.FC<{
               variant="standard"
               fullWidth
               label="FirstTimestamp"
-              value={
-                event.eventTime &&
-                timestampDate(event.eventTime).toLocaleString()
-              }
+              value={formatDate(event.eventTime)}
             />
             <ClipboardTextField
               variant="standard"
@@ -119,10 +116,7 @@ export const EventDetailDialog: React.FC<{
               variant="standard"
               fullWidth
               label="LastTimestamp"
-              value={
-                event.series?.lastObservedTime &&
-                timestampDate(event.series.lastObservedTime).toLocaleString()
-              }
+              value={formatDate(event.series?.lastObservedTime)}
             />
             <ClipboardTextField
               variant="standard"

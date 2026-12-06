@@ -15,8 +15,8 @@ cases:
       - do: Sign in as user A, and open the templates page.
         expect:
           - ui: >-
-              `e2e-whoami` is listed with the available roles "all".
-              The columns are the name, the available roles and the dependencies (no description).
+              `e2e-whoami` is listed with its description "whoami workspace for E2E tests" and the available roles
+              "all". The columns are the name, the description, the available roles and the dependencies.
           - ui: "`e2e-restricted`, which is only for the role `team-developer`, is not listed."
 
   - id: TPL-02
@@ -26,7 +26,7 @@ cases:
     steps:
       - do: Sign in as admin, open the templates page, and select the type "UserAddon".
         expect:
-          - ui: "`e2e-addon` is listed."
+          - ui: '`e2e-addon` is listed with its description "user addon for E2E tests".'
 
   - id: TPL-03
     title: Template only for a role
@@ -62,3 +62,19 @@ cases:
       - do: Sign in as user A, open the templates page, and click `e2e-whoami`.
         expect:
           - ui: 'A dialog with the tab "Live Template" is shown, and it has the manifest of the template (`name: e2e-whoami`).'
+
+  - id: TPL-06
+    title: Descriptions of the templates
+    priority: P3
+    status: vitest
+    preconditions:
+      - The templates page of the UI, with 2 workspace templates, `tmpl1` with a description and `tmpl2` with none.
+    steps:
+      - do: Show the page on a wide screen.
+        expect:
+          - ui: >-
+              The column "Description" is after the name, and has the description of `tmpl1`, and nothing for
+              `tmpl2`.
+      - do: Show the page on a narrow screen.
+        expect:
+          - ui: There is no column "Description", and the description of `tmpl1` is shown under its name.

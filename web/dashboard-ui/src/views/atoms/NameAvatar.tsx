@@ -18,7 +18,7 @@ export const NameAvatar: React.FC<
   const rgb = hexToRgb(bgColor) || { r: 0, g: 0, b: 0 };
   const lum = luminance(rgb.r, rgb.g, rgb.b);
 
-  const StyledAvator = props?.onClick
+  const StyledAvatar = props?.onClick
     ? styled(Avatar)({
         backgroundColor: bgColor,
         transition: "background-color 0.1s ease-in-out",
@@ -31,7 +31,7 @@ export const NameAvatar: React.FC<
       });
 
   return name ? (
-    <StyledAvator {...props}>
+    <StyledAvatar {...props}>
       <Typography
         sx={{
           color: (theme) => (lum > 0.5 ? "#000" : "#fff"),
@@ -41,7 +41,7 @@ export const NameAvatar: React.FC<
       >
         {name.substring(0, 1).toUpperCase()}
       </Typography>
-    </StyledAvator>
+    </StyledAvatar>
   ) : (
     <Avatar {...props}>
       <AccountCircle data-testid="AccountCircleIcon" />

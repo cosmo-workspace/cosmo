@@ -28,7 +28,7 @@ func UpdateDeletePolicyCmd(cmd *cobra.Command, cliOpt *cli.RootOptions) *cobra.C
 	o := &UpdateDeletePolicyOption{RootOptions: cliOpt}
 	cmd.RunE = cli.ConnectErrorHandler(o)
 	cmd.Args = cobra.MaximumNArgs(2)
-	cmd.Flags().StringVarP(&o.UserName, "user", "u", "", "user name (defualt: login user)")
+	cmd.Flags().StringVarP(&o.UserName, "user", "u", "", "user name (default: login user)")
 	return cmd
 }
 
@@ -71,7 +71,7 @@ func (o *UpdateDeletePolicyOption) RunE(cmd *cobra.Command, args []string) error
 	defer cancel()
 	ctx = clog.IntoContext(ctx, o.Logr)
 
-	o.Logr.Info("updating delete polocy", "workspace", o.WorkspaceName, "userName", o.UserName, "deletepolicy", o.DeletePolicy)
+	o.Logr.Info("updating delete policy", "workspace", o.WorkspaceName, "userName", o.UserName, "deletepolicy", o.DeletePolicy)
 
 	var (
 		ws  *dashv1alpha1.Workspace

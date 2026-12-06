@@ -66,7 +66,7 @@ func (o *UpdateDeletePolicyOption) RunE(cmd *cobra.Command, args []string) error
 	defer cancel()
 	ctx = clog.IntoContext(ctx, o.Logr)
 
-	o.Logr.Info("updating user delete polocy", "userName", o.UserName, "deletepolicy", o.DeletePolicy)
+	o.Logr.Info("updating user delete policy", "userName", o.UserName, "deletepolicy", o.DeletePolicy)
 
 	var (
 		user *dashv1alpha1.User

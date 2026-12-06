@@ -14,7 +14,7 @@ func UpdateCmd(cmd *cobra.Command, o *cli.RootOptions) *cobra.Command {
 	cmd.AddCommand(UpdateDeletePolicyCmd(&cobra.Command{
 		Use:     "deletepolicy WORKSPACE_NAME [delete|keep]",
 		Aliases: []string{"delete-policy"},
-		Short:   "Update delete polocy",
+		Short:   "Update delete policy",
 	}, o))
 	return cmd
 }

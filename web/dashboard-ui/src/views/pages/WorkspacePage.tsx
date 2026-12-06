@@ -81,7 +81,7 @@ import {
   WorkspaceStartDialogContext,
   WorkspaceStopDialogContext,
 } from "../organisms/WorkspaceActionDialog";
-import { WorkspaceDeletePolicyChangeDialogContext } from "../organisms/WorkspaceDeletePolicyChangeDialo";
+import { WorkspaceDeletePolicyChangeDialogContext } from "../organisms/WorkspaceDeletePolicyChangeDialog";
 import { WorkspaceInfoDialogContext } from "../organisms/WorkspaceInfoDialog";
 import {
   WorkspaceContext,
