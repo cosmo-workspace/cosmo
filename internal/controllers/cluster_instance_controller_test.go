@@ -363,13 +363,17 @@ parameters:
 
 			By("checking if pvc is removed")
 
+			// envtest runs no controller to remove the finalizer kubernetes.io/pvc-protection, so a deleted PVC
+			// stays with its deletionTimestamp
 			var pvc corev1.PersistentVolumeClaim
-			Eventually(func() error {
+			Eventually(func() bool {
 				key := client.ObjectKey{
-					Name: instance.InstanceResourceName(inst.Name, pvSufix),
+					Name:      instance.InstanceResourceName(inst.Name, pvSufix),
+					Namespace: "default",
 				}
-				return k8sClient.Get(ctx, key, &pvc)
-			}, time.Second*60).Should(HaveOccurred())
+				err := k8sClient.Get(ctx, key, &pvc)
+				return apierrs.IsNotFound(err) || (err == nil && pvc.DeletionTimestamp != nil)
+			}, time.Second*60).Should(BeTrue())
 
 			// fetch current clusterinstance
 			var updatedInst cosmov1alpha1.ClusterInstance

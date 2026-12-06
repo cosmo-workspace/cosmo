@@ -30,6 +30,8 @@ var _ = Describe("Dashboard server [Workspace]", func() {
 		userSession = test_CreateLoginUserSession("normal-user", "user", nil, "password")
 		adminSession = test_CreateLoginUserSession("admin-user", "admin", []cosmov1alpha1.UserRole{cosmov1alpha1.PrivilegedRole}, "password")
 		testUtil.CreateTemplate(cosmov1alpha1.TemplateLabelEnumTypeWorkspace, "template1")
+		// the dashboard reads the templates from its cache
+		waitTemplatesSynced()
 		client = dashboardv1alpha1connect.NewWorkspaceServiceClient(http.DefaultClient, serverURL)
 	})
 
@@ -38,6 +40,7 @@ var _ = Describe("Dashboard server [Workspace]", func() {
 		testUtil.DeleteWorkspaceAll()
 		testUtil.DeleteCosmoUserAll()
 		testUtil.DeleteTemplateAll()
+		waitTemplatesSynced()
 	})
 
 	//==================================================================================

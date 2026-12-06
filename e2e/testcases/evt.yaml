@@ -75,11 +75,14 @@ cases:
     status: done
     preconditions: [workspace-a]
     steps:
-      - do: Sign in as user A, and open the events page.
+      - do: >-
+          Sign in as user A, open the events page, and refresh the list until the events are linked (an event listed
+          for the first time is not linked yet).
         expect:
           - ui: >-
-              The events of the Deployment, the ReplicaSet and the Pod of the workspace (`<workspace>-workspace`,
-              `<workspace>-workspace-*`) show the name of the workspace in the column "Workspace".
+              Within a minute, the events of the Deployment, the ReplicaSet and the Pod of the workspace
+              (`<workspace>-workspace`, `<workspace>-workspace-*`) show the name of the workspace in the column
+              "Workspace".
           - cluster: >-
               Those events in `cosmo-user-<user A>` have the annotation `cosmo-workspace.github.io/instance` with the
               name of the workspace, which the dashboard sets from the label of the object of the event.

@@ -4,13 +4,13 @@ import { expect, test } from "../fixtures";
 import { check } from "../lib/check";
 import {
   Workspace,
-  getUser,
   stopWorkspace,
   upsertNetworkRule,
   userNamespace,
   workspacePhase,
   waitRunning,
   waitStopped,
+  waitSharedWith,
   waitURL,
   workspaceDeletePolicy,
   workspaceExists,
@@ -199,10 +199,6 @@ async function setTabVisibility(page: Page, state: "hidden" | "visible") {
   }, state);
 }
 
-/** the workspaces shared with the user, in the status of the User */
-const sharedWorkspaces = (userName: string): { name: string; namespace: string }[] =>
-  getUser(userName)?.status?.sharedWorkspaces ?? [];
-
 // the dashboard refreshes the list every 30 seconds while the tab is visible
 const refreshInterval = 30 * 1000;
 
@@ -210,10 +206,7 @@ test("WS-10 workspaces stopped outside of the dashboard", async ({ page, userA, 
   const own = await workspaces.create(userB, "ws10b");
   const shared = await workspaces.create(userA, "ws10a");
   upsertNetworkRule(shared, 8080, { hostPrefix: "main", shareWith: [userB.name] });
-  // the dashboard lists the shared workspaces from the status of the user, which the controller-manager updates
-  await expect
-    .poll(() => sharedWorkspaces(userB.name), { timeout: 60 * 1000 })
-    .toContainEqual(expect.objectContaining({ name: shared.name, namespace: userNamespace(shared.owner) }));
+  await waitSharedWith(userB.name, shared);
   // the clock of the page runs as usual, and the steps move it forward instead of waiting for the refresh
   await page.clock.install();
 

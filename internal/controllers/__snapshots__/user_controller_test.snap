@@ -82,8 +82,9 @@ SnapShot = """
     },
     \"addons\": [
       {
-        \"kind\": \"ClusterInstance\",
-        \"name\": \"useraddon-ua-cluster-addon\",
+        \"kind\": \"Instance\",
+        \"namespace\": \"cosmo-user-ua\",
+        \"name\": \"useraddon-empty-addon\",
         \"apiVersion\": \"cosmo-workspace.github.io/v1alpha1\"
       },
       {

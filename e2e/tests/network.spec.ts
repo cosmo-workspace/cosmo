@@ -1,7 +1,15 @@
 import { Page } from "@playwright/test";
 import { expect, test } from "../fixtures";
 import { check } from "../lib/check";
-import { upsertNetworkRule, userNamespace, waitRunning, waitStopped, waitURL, workspaceURLs } from "../lib/cosmoctl";
+import {
+  upsertNetworkRule,
+  userNamespace,
+  waitRunning,
+  waitSharedWith,
+  waitStopped,
+  waitURL,
+  workspaceURLs,
+} from "../lib/cosmoctl";
 import { kubectl } from "../lib/kube";
 import { statusOf, waitRouted } from "../lib/http";
 import {
@@ -55,7 +63,10 @@ async function expectRuleListed(page: Page, wsName: string, hostPrefix: string):
   await expect(page.getByRole("dialog")).toBeHidden();
   const table = await expandNetworkRules(page, wsName);
   const link = table.getByRole("link", { name: new RegExp(`^https://${hostPrefix}-`) });
-  await expect(link).toBeVisible();
+  // The URL is shown after the controller-manager writes it to the status of the workspace: the dashboard reads the
+  // workspace again every 6 seconds until all the rules have URLs, for 2 minutes. The default wait (10 seconds) is
+  // short when the controller-manager is busy.
+  await expect(link).toBeVisible({ timeout: 60 * 1000 });
   return (await link.getAttribute("href"))!;
 }
 
@@ -177,6 +188,7 @@ test("NET-07 share a network rule with another user", async ({ page, userA, user
     sharedURL = await check.ui(() => expectRuleListed(page, ws.name, "port8081"));
   });
   await test.step("2", async () => {
+    await waitSharedWith(userB.name, ws);
     await signIn(pageB, userB);
     await check.ui(async () => {
       await expect(card.getByText(`shared by ${userA.name}`)).toBeVisible();
@@ -203,6 +215,7 @@ test("NET-08 user shared the main rule can start and stop", async ({ page, userA
   const ws = await workspaces.create(userA, "net08");
   upsertNetworkRule(ws, 8080, { hostPrefix: "main", shareWith: [userB.name] });
   const mainURL = await waitURL(ws, /^https:\/\/main-/);
+  await waitSharedWith(userB.name, ws);
   const card = workspaceCard(page, ws.name);
 
   await test.step("1", async () => {
@@ -232,6 +245,7 @@ test("NET-08 user shared the main rule can start and stop", async ({ page, userA
 test("NET-09 shared user cannot delete the workspace", async ({ page, userA, userB, workspaces }) => {
   const ws = await workspaces.create(userA, "net09");
   upsertNetworkRule(ws, 8080, { hostPrefix: "main", shareWith: [userB.name] });
+  await waitSharedWith(userB.name, ws);
 
   await test.step("1", async () => {
     await signIn(page, userB);

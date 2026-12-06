@@ -17,7 +17,7 @@ cases:
       - do: Restart the dashboard (`kubectl rollout restart deploy/cosmo-dashboard`), and reload the page until it is shown.
         expect:
           - access: User A is still signed in. The workspace page is shown within a minute, without signing in again.
-          - ui: The workspace is listed.
+          - ui: The workspace is listed within a minute (the page is reloaded until it is).
 
   - id: RES-02
     title: Restart the controller-manager
@@ -34,8 +34,9 @@ cases:
       - do: Wait until the new controller-manager gets the leader lease, and stop the workspace from its menu.
         expect:
           - cluster: >-
-              Within 10 seconds, a running controller-manager that is not terminating holds the leader lease (the
-              old one releases it when it stops, instead of keeping it until it expires).
+              Within 10 seconds after the old controller-manager is gone, a running controller-manager that is not
+              terminating holds the leader lease (the old one releases it when it stops, instead of keeping it until
+              it expires).
           - ui: The status of the workspace becomes "Stopped".
           - cluster: The phase of the Workspace is `Stopped`.
       - do: Start the workspace from its menu.

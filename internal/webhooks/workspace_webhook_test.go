@@ -593,22 +593,22 @@ spec:
 				return k8sClient.Create(ctx, w, client.DryRunAll)
 			}, time.Second*10).Should(MatchError(ContainSubstring("is only for roles")))
 
-			// the workspace can still be stopped, and updated while stopped
-			Expect(k8sClient.Get(ctx, client.ObjectKeyFromObject(&ws), &ws)).Should(Succeed())
+			// the workspace can still be stopped, and updated while stopped. ws has the workspace from Create: a Get
+			// from the cache of the manager may not have it yet
 			ws.Spec.Replicas = ptr.To(int64(0))
 			Expect(k8sClient.Update(ctx, &ws)).Should(Succeed())
 			ws.Spec.Network = []cosmov1alpha1.NetworkRule{{PortNumber: 8080, CustomHostPrefix: "added"}}
 			Expect(k8sClient.Update(ctx, &ws)).Should(Succeed())
 
-			// starting it is denied
+			// starting it is denied. A denied update leaves ws as it is, with the resourceVersion of the last update:
+			// a Get from the cache of the manager may return an older one, and the next update fails with a conflict
 			ws.Spec.Replicas = ptr.To(int64(1))
 			Expect(k8sClient.Update(ctx, &ws)).Should(MatchError(ContainSubstring("is only for roles")))
-			Expect(k8sClient.Get(ctx, client.ObjectKeyFromObject(&ws), &ws)).Should(Succeed())
 			ws.Spec.Replicas = nil // defaulted to 1
 			Expect(k8sClient.Update(ctx, &ws)).Should(MatchError(ContainSubstring("is only for roles")))
 
 			// changing the template to one of the roles is denied
-			Expect(k8sClient.Get(ctx, client.ObjectKeyFromObject(&ws), &ws)).Should(Succeed())
+			ws.Spec.Replicas = ptr.To(int64(0))
 			otherTmpl := roleTmpl.DeepCopy()
 			otherTmpl.SetName("role-removed-tmpl-2")
 			otherTmpl.SetResourceVersion("")

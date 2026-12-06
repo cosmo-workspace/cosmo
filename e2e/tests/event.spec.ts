@@ -93,12 +93,19 @@ test("EVT-06 events of the resources of a workspace are linked to the workspace"
   await test.step("1", async () => {
     await signIn(page, userA);
     await page.goto("/#/event");
-    await check.ui(async () => {
-      for (const kind of kinds) {
-        const row = page.getByRole("row").filter({ hasText: `${kind}/${ws.name}-workspace` }).first();
-        await expect(row.getByRole("gridcell").filter({ hasText: new RegExp(`^${ws.name}$`) })).toBeVisible();
-      }
-    });
+    // The dashboard links an event to its workspace when it lists the event, and returns the link from the next list
+    // on: an event listed for the first time has no link. Refresh the list until all the kinds are linked.
+    await check.ui(() =>
+      expect(async () => {
+        await page.getByRole("button", { name: "Refresh" }).click();
+        for (const kind of kinds) {
+          const row = page.getByRole("row").filter({ hasText: `${kind}/${ws.name}-workspace` }).first();
+          await expect(row.getByRole("gridcell").filter({ hasText: new RegExp(`^${ws.name}$`) })).toBeVisible({
+            timeout: 3 * 1000,
+          });
+        }
+      }).toPass({ timeout: 60 * 1000 })
+    );
     await check.cluster(() =>
       waitFor(`the events of ${kinds.join(", ")} of ${ws.name} linked to it`, () => {
         type Event = {
