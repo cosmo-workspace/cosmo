@@ -43,13 +43,13 @@ make down   # delete the cluster
 
 ### Tests that need another install
 
-Some cases need other settings of COSMO (`install:` in the case). These targets reinstall COSMO with the settings
-of each install and run the tests, one install after another, and reinstall it with the default settings once at
-the end, also after a failure (`RESTORE=` keeps the last install):
+Some cases need other settings of COSMO (`install:` in the case). These targets, except `make test-upgrade`,
+reinstall COSMO with the settings of each install and run the tests, one install after another, and reinstall it
+with the default settings once at the end, also after a failure (`RESTORE=` keeps the last install):
 
 | Target | Install |
 |---|---|
-| `make test-installs` | all of the below |
+| `make test-installs` | all of the below, except the upgrade |
 | `make test-ldap-bind` | LDAP in the bind mode |
 | `make test-ldaps`, `make test-ldaps-port` | LDAPS, without and with a port number in the URL |
 | `make test-starttls` | LDAP with StartTLS |
@@ -93,11 +93,21 @@ clusters share the Docker of the machine. The image of OpenLDAP keeps one tag (`
 Run it on another branch by hand from the Actions tab (`workflow_dispatch`).
 On pushes to main and by hand, it also runs `make test` on the minimum Kubernetes version of the chart (k3s 1.33).
 Run it locally with `make down up K3S_VERSION=v1.33.13-k3s2`, and back to the latest version with `make down up`.
-The artifact `e2e-testcases` is the page of the test cases (see below) with the results of all of them
-(the E2E tests and the vitest tests),
-and `e2e-report-<target>` has the report, the screenshots and the traces of the failed tests.
-The results on the minimum version are in `e2e-k8s-min-results-<target>` and `e2e-k8s-min-report-<target>`,
-not in the page of the test cases.
+The artifacts of a run:
+
+- `e2e-testcases`: the page of the test cases (see below) with the results of all of them (the E2E tests and the
+  vitest tests).
+- `e2e-results-<target>`: the results of the tests of the target, uploaded also when the job fails (none when it
+  fails before the tests). The job `cases` writes the page of the test cases from them.
+- `e2e-report-<target>`, when the job fails: the report, the screenshots and the traces of the failed tests.
+- `e2e-dump-<target>`, when the job fails: the state of the cluster, which `make dump` writes to `reports/dump/`
+  (the lists of the resources, the events, and the pods and the logs of the components that COSMO does not
+  configure; no secrets), and the output of `make up` (`make-up.log`, not for `test-upgrade`). The log of the job
+  has the ends of most of these files too (the nodes, the pods, the events, helm and cert-manager), in case the
+  upload fails.
+
+On the minimum version, they are `e2e-k8s-min-results-<target>`, `e2e-k8s-min-report-<target>` and
+`e2e-k8s-min-dump-<target>`, and the results are not in the page of the test cases.
 
 ## Test cases
 
@@ -137,3 +147,7 @@ not by the E2E tests. They run with the other tests of the UI.
 - **`make deps` hangs.** It runs `apt-get` through `bun run playwright install-deps`, which needs the apt mirrors.
 - **The browser fails with "Host system is missing dependencies".** Run `make deps`.
 - **A failed test.** `test-results/` has the screenshot and the trace of it: `bun run playwright show-trace <trace.zip>`.
+- **A job of the CI failed, e.g. `make up` with "context deadline exceeded" of helm.** Read the state of the
+  cluster in the artifact `e2e-dump-<target>` (see [CI](#ci)), or at the end of the step "Write the state of the
+  cluster" in the log of the job. Locally, `make dump` writes the state to `reports/dump/`. helm waits for the pods
+  for `HELM_TIMEOUT` (5 minutes by default), e.g. `make up HELM_TIMEOUT=10m` on a slow machine.
