@@ -27,6 +27,7 @@ type UpdateDeletePolicyOption struct {
 func UpdateDeletePolicyCmd(cmd *cobra.Command, cliOpt *cli.RootOptions) *cobra.Command {
 	o := &UpdateDeletePolicyOption{RootOptions: cliOpt}
 	cmd.RunE = cli.ConnectErrorHandler(o)
+	cmd.Args = cobra.MaximumNArgs(2)
 	return cmd
 }
 

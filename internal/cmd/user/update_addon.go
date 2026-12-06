@@ -30,7 +30,8 @@ type UpdateAddonOption struct {
 func UpdateAddonCmd(cmd *cobra.Command, cliOpt *cli.RootOptions) *cobra.Command {
 	o := &UpdateAddonOption{RootOptions: cliOpt}
 	cmd.RunE = cli.ConnectErrorHandler(o)
-	cmd.Flags().StringArrayVar(&o.Addons, "addon", nil, "user addons\nformat is '--addon TEMPLATE_NAME1,KEY=VAL,KEY=VAL --addon TEMPLATE_NAME2,KEY=VAL ...' ")
+	cmd.Args = cobra.MaximumNArgs(1)
+	cmd.Flags().StringArrayVar(&o.Addons, "addon", nil, "user addons\nformat is '--addon TEMPLATE_NAME1:KEY=VAL,KEY=VAL --addon TEMPLATE_NAME2:KEY=VAL ...' ")
 	cmd.MarkFlagsOneRequired("addon")
 	cmd.Flags().BoolVar(&o.Force, "force", false, "not ask confirmation")
 	return cmd
@@ -97,7 +98,7 @@ func (o *UpdateAddonOption) RunE(cmd *cobra.Command, args []string) error {
 	if !o.Force {
 	AskLoop:
 		for {
-			input, err := cli.AskInput("Confirm? [y/n] ", false)
+			input, err := cli.AskInput(cmd.InOrStdin(), cmd.OutOrStdout(), "Confirm? [y/n] ", false)
 			if err != nil {
 				return err
 			}
@@ -105,7 +106,7 @@ func (o *UpdateAddonOption) RunE(cmd *cobra.Command, args []string) error {
 			case "y":
 				break AskLoop
 			case "n":
-				fmt.Println("canceled")
+				fmt.Fprintln(cmd.OutOrStdout(), "canceled")
 				return nil
 			}
 		}

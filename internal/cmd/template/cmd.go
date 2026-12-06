@@ -20,7 +20,7 @@ Manipulate COSMO Workspace Template resource.
 `,
 	}
 	generateCmd := &cobra.Command{
-		Use:     "generate [< Input via Stdin or pipe]",
+		Use:     "generate",
 		Short:   "Generate Template",
 		Aliases: []string{"gen"},
 	}
@@ -34,13 +34,13 @@ For create generated Workspace Template, just do kubectl apply
 		Example: `
   * Pipe from kustomize build and apply to your cluster in a single line 
 	
-      kustomize build ./kubernetes/ | cosmoctl gen tmpl --name TEMPLATE_NAME | kubectl apply -f -
+      kustomize build ./kubernetes/ | cosmoctl template generate workspace --name TEMPLATE_NAME | kubectl apply -f -
 
   * Input merged config file (kustomize build ... or helm template ... etc.) and save it to file
 
-      cosmoctl gen tmpl --name TEMPLATE_NAME -o cosmo-template.yaml < merged.yaml
+      cosmoctl template generate workspace --name TEMPLATE_NAME -o cosmo-template.yaml < merged.yaml
 `,
-		Aliases: []string{"workspace", "ws", "workspace-template"},
+		Aliases: []string{"ws", "workspace-template"},
 	}, o))
 	generateCmd.AddCommand(generateUserAddonCmd(&cobra.Command{
 		Use:   "useraddon [< Input via Stdin or pipe]",
@@ -52,13 +52,13 @@ For create generated UserAddon Template, just do kubectl apply
 		Example: `
   * Pipe from kustomize build and apply to your cluster in a single line 
 	
-      kustomize build ./kubernetes/ | cosmoctl gen addon --name TEMPLATE_NAME | kubectl apply -f -
+      kustomize build ./kubernetes/ | cosmoctl template generate useraddon --name TEMPLATE_NAME | kubectl apply -f -
 
   * Input merged config file (kustomize build ... or helm template ... etc.) and save it to file
 
-      cosmoctl gen addon --name TEMPLATE_NAME -o cosmo-template.yaml < merged.yaml
+      cosmoctl template generate useraddon --name TEMPLATE_NAME -o cosmo-useraddon.yaml < merged.yaml
 `,
-		Aliases: []string{"addon", "useraddon", "user-addon"},
+		Aliases: []string{"addon", "user-addon"},
 	}, o))
 
 	templateCmd.AddCommand(validateCmd(&cobra.Command{
@@ -88,7 +88,7 @@ For create generated UserAddon Template, just do kubectl apply
 	getCmd.AddCommand(workspace.GetTemplatesCmd(&cobra.Command{
 		Use:     "workspace [TEMPLATE_NAME...]",
 		Short:   "Get workspace templates in cluster",
-		Aliases: []string{"workspaces", "workspace", "ws"},
+		Aliases: []string{"workspaces", "ws"},
 	}, o))
 	getCmd.AddCommand(user.GetAddonsCmd(&cobra.Command{
 		Use:     "useraddons [ADDON_NAME...]",

@@ -24,6 +24,7 @@ type resetPasswordOption struct {
 func resetPasswordCmd(cmd *cobra.Command, cliOpt *cli.RootOptions) *cobra.Command {
 	o := &resetPasswordOption{changePasswordOption: &changePasswordOption{RootOptions: cliOpt}}
 	cmd.RunE = cli.ConnectErrorHandler(o)
+	cmd.Args = cobra.MaximumNArgs(1)
 	cmd.Flags().BoolVar(&o.Force, "force", false, "not ask confirmation")
 	cmd.Flags().BoolVar(&o.Silent, "silent", false, "only output new password")
 	return cmd
@@ -72,7 +73,7 @@ func (o *resetPasswordOption) RunE(cmd *cobra.Command, args []string) error {
 	if !o.Force {
 	AskLoop:
 		for {
-			input, err := cli.AskInput("Confirm? [y/n] ", false)
+			input, err := cli.AskInput(cmd.InOrStdin(), cmd.OutOrStdout(), "Confirm? [y/n] ", false)
 			if err != nil {
 				return err
 			}
@@ -80,7 +81,7 @@ func (o *resetPasswordOption) RunE(cmd *cobra.Command, args []string) error {
 			case "y":
 				break AskLoop
 			case "n":
-				fmt.Println("canceled")
+				fmt.Fprintln(cmd.OutOrStdout(), "canceled")
 				return nil
 			}
 		}

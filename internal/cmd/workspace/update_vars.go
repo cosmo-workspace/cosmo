@@ -31,6 +31,7 @@ type UpdateVarsOption struct {
 func UpdateVarsCmd(cmd *cobra.Command, cliOpt *cli.RootOptions) *cobra.Command {
 	o := &UpdateVarsOption{RootOptions: cliOpt}
 	cmd.RunE = cli.ConnectErrorHandler(o)
+	cmd.Args = cobra.MaximumNArgs(1)
 	cmd.Flags().StringVarP(&o.UserName, "user", "u", "", "user name (defualt: login user)")
 	cmd.Flags().StringSliceVar(&o.TemplateVars, "set", []string{}, "template vars. the format is VarName=VarValue (example: --set VAR1=VAL1 --set VAR2=VAL2)")
 	cmd.Flags().BoolVar(&o.Force, "force", false, "not ask confirmation")
@@ -105,7 +106,7 @@ func (o *UpdateVarsOption) RunE(cmd *cobra.Command, args []string) error {
 	if !o.Force {
 	AskLoop:
 		for {
-			input, err := cli.AskInput("Confirm? [y/n] ", false)
+			input, err := cli.AskInput(cmd.InOrStdin(), cmd.OutOrStdout(), "Confirm? [y/n] ", false)
 			if err != nil {
 				return err
 			}
@@ -113,7 +114,7 @@ func (o *UpdateVarsOption) RunE(cmd *cobra.Command, args []string) error {
 			case "y":
 				break AskLoop
 			case "n":
-				fmt.Println("canceled")
+				fmt.Fprintln(cmd.OutOrStdout(), "canceled")
 				return nil
 			}
 		}
@@ -158,7 +159,7 @@ func (o *UpdateVarsOption) UpdateWorkspaceWithKubeClient(ctx context.Context) (*
 	}
 	c := o.KosmoClient
 	o.Logr.DebugAll().Info("UpdateWorkspace", "userName", o.UserName, "workspaceName", o.WorkspaceName, "opts", opts)
-	ws, err := c.UpdateWorkspace(ctx, o.UserName, o.WorkspaceName, opts)
+	ws, err := c.UpdateWorkspace(ctx, o.WorkspaceName, o.UserName, opts)
 	if err != nil {
 		return nil, err
 	}
@@ -183,7 +184,7 @@ func (o *UpdateVarsOption) GetWorkspaceWithDashClient(ctx context.Context) (*das
 
 func (o *UpdateVarsOption) GetWorkspaceWithKubeClient(ctx context.Context) (*dashv1alpha1.Workspace, error) {
 	c := o.KosmoClient
-	ws, err := c.GetWorkspace(ctx, o.UserName, o.WorkspaceName)
+	ws, err := c.GetWorkspaceByUserName(ctx, o.WorkspaceName, o.UserName)
 	if err != nil {
 		return nil, err
 	}

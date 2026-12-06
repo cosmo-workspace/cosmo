@@ -11,7 +11,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/mattn/go-isatty"
 	"github.com/sethvargo/go-password/password"
 	"github.com/spf13/cobra"
 
@@ -44,6 +43,7 @@ type validateOption struct {
 func validateCmd(cmd *cobra.Command, cliOpt *cli.RootOptions) *cobra.Command {
 	o := &validateOption{RootOptions: cliOpt}
 	cmd.RunE = cli.ConnectErrorHandler(o)
+	cmd.Args = cobra.NoArgs
 
 	cmd.Flags().StringVarP(&o.File, "file", "f", "", "input COSMO Template file yaml path. when specified '-', input from Stdin")
 	cmd.Flags().StringVar(&o.RawVars, "vars", "", "template vars. the format is VarName:VarValue. also it can be set multiple vars by conma separated list. (example: VAR1:VAL1,VAR2:VAL2)")
@@ -63,6 +63,8 @@ func (o *validateOption) Validate(cmd *cobra.Command, args []string) error {
 }
 
 func (o *validateOption) Complete(cmd *cobra.Command, args []string) error {
+	// the dry-run uses the Kubernetes API, with or without -k
+	o.UseKubeAPI = true
 	if err := o.RootOptions.Complete(cmd, args); err != nil {
 		return err
 	}
@@ -71,7 +73,7 @@ func (o *validateOption) Complete(cmd *cobra.Command, args []string) error {
 	var input []byte
 	var err error
 	if o.File == "-" {
-		if isatty.IsTerminal(os.Stdin.Fd()) {
+		if cli.IsTerminal(cmd.InOrStdin()) {
 			return fmt.Errorf("no input via stdin")
 		}
 		// input data from stdin
@@ -109,16 +111,18 @@ func (o *validateOption) Complete(cmd *cobra.Command, args []string) error {
 			if len(varAndVal) != 2 {
 				return fmt.Errorf("vars format error: vars %s must be 'VAR:VAL'", v)
 			}
-			vars[varAndVal[0]] = varAndVal[1]
+			vars[template.FixupTemplateVarKey(varAndVal[0])] = varAndVal[1]
 		}
 	}
 
+	// a var is the same with or without the braces, as in the webhook
 	for _, rqvar := range tmpl.Spec.RequiredVars {
-		if _, exist := vars[rqvar.Var]; !exist {
+		key := template.FixupTemplateVarKey(rqvar.Var)
+		if _, exist := vars[key]; !exist {
 			if rqvar.Default == "" {
-				return fmt.Errorf("required vars not given. set --var %s:<TEST_VAR>", rqvar.Var)
+				return fmt.Errorf("required vars not given. set --vars %s:<TEST_VAR>", rqvar.Var)
 			} else {
-				vars[rqvar.Var] = rqvar.Default
+				vars[key] = rqvar.Default
 			}
 		}
 	}

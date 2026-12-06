@@ -39,12 +39,12 @@ Once you create User, Kubernetes Namespace is created and bound to the User.
 	userCmd.AddCommand(GetAddonsCmd(&cobra.Command{
 		Use:     "get-addons [ADDON_NAME...]",
 		Short:   "Get addons",
-		Aliases: []string{"get-addon", "get-addons", "addons", "addon"},
+		Aliases: []string{"get-addon", "addons", "addon"},
 	}, o))
 	userCmd.AddCommand(GetEventsCmd(&cobra.Command{
 		Use:     "get-events [USER_NAME]",
 		Short:   "Get events for user",
-		Aliases: []string{"get-events", "get-event", "events", "event"},
+		Aliases: []string{"get-event", "events", "event"},
 	}, o))
 	userCmd.AddCommand(DeleteCmd(&cobra.Command{
 		Use:     "delete USER_NAME...",

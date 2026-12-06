@@ -30,6 +30,7 @@ type UpdateRoleOption struct {
 func UpdateRoleCmd(cmd *cobra.Command, cliOpt *cli.RootOptions) *cobra.Command {
 	o := &UpdateRoleOption{RootOptions: cliOpt}
 	cmd.RunE = cli.ConnectErrorHandler(o)
+	cmd.Args = cobra.MaximumNArgs(1)
 	cmd.Flags().StringSliceVar(&o.Roles, "role", nil, "user roles")
 	cmd.MarkFlagsOneRequired("role")
 	cmd.Flags().BoolVar(&o.PrivilegedRole, "privileged", false, "add cosmo-admin role (privileged)")
@@ -93,7 +94,7 @@ func (o *UpdateRoleOption) RunE(cmd *cobra.Command, args []string) error {
 	if !o.Force {
 	AskLoop:
 		for {
-			input, err := cli.AskInput("Confirm? [y/n] ", false)
+			input, err := cli.AskInput(cmd.InOrStdin(), cmd.OutOrStdout(), "Confirm? [y/n] ", false)
 			if err != nil {
 				return err
 			}
@@ -101,7 +102,7 @@ func (o *UpdateRoleOption) RunE(cmd *cobra.Command, args []string) error {
 			case "y":
 				break AskLoop
 			case "n":
-				fmt.Println("canceled")
+				fmt.Fprintln(cmd.OutOrStdout(), "canceled")
 				return nil
 			}
 		}

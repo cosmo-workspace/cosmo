@@ -29,6 +29,7 @@ type changePasswordOption struct {
 func changePasswordCmd(cmd *cobra.Command, cliOpt *cli.RootOptions) *cobra.Command {
 	o := &changePasswordOption{RootOptions: cliOpt}
 	cmd.RunE = cli.ConnectErrorHandler(o)
+	cmd.Args = cobra.MaximumNArgs(1)
 	cmd.Flags().BoolVar(&o.PasswordStdin, "password-stdin", false, "input new password from stdin pipe")
 	return cmd
 }
@@ -63,20 +64,20 @@ func (o *changePasswordOption) Complete(cmd *cobra.Command, args []string) error
 		if !o.UseKubeAPI {
 			return errors.New("--password-stdin is only supported with -k")
 		}
-		input, err := cli.ReadFromPipedStdin()
+		input, err := cli.ReadFromPipedStdin(cmd.InOrStdin())
 		if err != nil {
 			return fmt.Errorf("failed to read from stdin pipe: %w", err)
 		}
 		o.newPassword = input
 
 	} else {
-		input, err := cli.AskInput("Current password: ", true)
+		input, err := cli.AskInput(cmd.InOrStdin(), cmd.OutOrStdout(), "Current password: ", true)
 		if err != nil {
 			return err
 		}
 		o.currentPassword = input
 
-		input, err = cli.AskInput("New password    : ", true)
+		input, err = cli.AskInput(cmd.InOrStdin(), cmd.OutOrStdout(), "New password    : ", true)
 		if err != nil {
 			return err
 		}

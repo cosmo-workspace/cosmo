@@ -448,18 +448,18 @@ func TestS2D_UserAddons(t *testing.T) {
 			want: []*dashv1alpha1.UserAddon{{Template: "testaddon", Vars: map[string]string{"key1": "val1", "key2": "val2"}}},
 		},
 		{
-			name: "OK",
+			name: "NG",
 			args: args{
 				addons: []string{"testaddon=key1=val1"},
 			},
-			want: []*dashv1alpha1.UserAddon{{Template: "testaddon=key1=val1"}},
+			wantErr: true,
 		},
 		{
-			name: "OK",
+			name: "NG",
 			args: args{
 				addons: []string{"testaddon,key1=val1"},
 			},
-			want: []*dashv1alpha1.UserAddon{{Template: "testaddon,key1=val1"}},
+			wantErr: true,
 		},
 		{
 			name: "NG",
@@ -502,6 +502,48 @@ func TestS2D_UserAddons(t *testing.T) {
 				addons: []string{"testaddon:key"},
 			},
 			wantErr: true,
+		},
+		{
+			name: "NG",
+			args: args{
+				addons: []string{"testaddon key1=val1"},
+			},
+			wantErr: true,
+		},
+		{
+			name: "NG",
+			args: args{
+				addons: []string{"TestAddon"},
+			},
+			wantErr: true,
+		},
+		{
+			name: "NG",
+			args: args{
+				addons: []string{"test/addon"},
+			},
+			wantErr: true,
+		},
+		{
+			name: "NG",
+			args: args{
+				addons: []string{"testaddon::key1=val1"},
+			},
+			wantErr: true,
+		},
+		{
+			name: "Value with equals signs",
+			args: args{
+				addons: []string{"test.addon-1:key1=a=b"},
+			},
+			want: []*dashv1alpha1.UserAddon{{Template: "test.addon-1", Vars: map[string]string{"key1": "a=b"}}},
+		},
+		{
+			name: "Value with colons",
+			args: args{
+				addons: []string{"testaddon:url=http://example.com:8080/,key2=a b"},
+			},
+			want: []*dashv1alpha1.UserAddon{{Template: "testaddon", Vars: map[string]string{"url": "http://example.com:8080/", "key2": "a b"}}},
 		},
 		{
 			name: "Duplicate key",

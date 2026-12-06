@@ -29,6 +29,7 @@ type UpdateDisplayNameOption struct {
 func UpdateDisplayNameCmd(cmd *cobra.Command, cliOpt *cli.RootOptions) *cobra.Command {
 	o := &UpdateDisplayNameOption{RootOptions: cliOpt}
 	cmd.RunE = cli.ConnectErrorHandler(o)
+	cmd.Args = cobra.MaximumNArgs(2)
 	cmd.Flags().BoolVar(&o.Force, "force", false, "not ask confirmation")
 	return cmd
 }
@@ -86,7 +87,7 @@ func (o *UpdateDisplayNameOption) RunE(cmd *cobra.Command, args []string) error 
 	if !o.Force {
 	AskLoop:
 		for {
-			input, err := cli.AskInput("Confirm? [y/n] ", false)
+			input, err := cli.AskInput(cmd.InOrStdin(), cmd.OutOrStdout(), "Confirm? [y/n] ", false)
 			if err != nil {
 				return err
 			}
@@ -94,7 +95,7 @@ func (o *UpdateDisplayNameOption) RunE(cmd *cobra.Command, args []string) error 
 			case "y":
 				break AskLoop
 			case "n":
-				fmt.Println("canceled")
+				fmt.Fprintln(cmd.OutOrStdout(), "canceled")
 				return nil
 			}
 		}
@@ -135,7 +136,7 @@ func (o *UpdateDisplayNameOption) UpdateUserDisplayNameWithKubeClient(ctx contex
 	c := o.KosmoClient
 
 	opts := kosmo.UpdateUserOpts{
-		DisplayName: ptr.To(o.UserName),
+		DisplayName: ptr.To(o.DisplayName),
 	}
 
 	o.Logr.DebugAll().Info("UpdateUser", "opts", opts)

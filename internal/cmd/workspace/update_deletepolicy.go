@@ -27,6 +27,7 @@ type UpdateDeletePolicyOption struct {
 func UpdateDeletePolicyCmd(cmd *cobra.Command, cliOpt *cli.RootOptions) *cobra.Command {
 	o := &UpdateDeletePolicyOption{RootOptions: cliOpt}
 	cmd.RunE = cli.ConnectErrorHandler(o)
+	cmd.Args = cobra.MaximumNArgs(2)
 	cmd.Flags().StringVarP(&o.UserName, "user", "u", "", "user name (defualt: login user)")
 	return cmd
 }
@@ -113,7 +114,7 @@ func (o *UpdateDeletePolicyOption) UpdateWorkspaceWithKubeClient(ctx context.Con
 	}
 	c := o.KosmoClient
 	o.Logr.DebugAll().Info("UpdateWorkspace", "userName", o.UserName, "workspaceName", o.WorkspaceName, "opts", opts)
-	ws, err := c.UpdateWorkspace(ctx, o.UserName, o.WorkspaceName, opts)
+	ws, err := c.UpdateWorkspace(ctx, o.WorkspaceName, o.UserName, opts)
 	if err != nil {
 		return nil, err
 	}

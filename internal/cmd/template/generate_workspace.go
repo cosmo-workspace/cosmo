@@ -32,14 +32,15 @@ type generateWorkspaceOption struct {
 func generateWorkspaceCmd(cmd *cobra.Command, cliOpt *cli.RootOptions) *cobra.Command {
 	o := &generateWorkspaceOption{RootOptions: cliOpt}
 	cmd.RunE = cli.ConnectErrorHandler(o)
+	cmd.Args = cobra.NoArgs
 
 	cmd.Flags().StringVarP(&o.Name, "name", "n", "", "template name (use directory name if not specified)")
 	cmd.Flags().StringVarP(&o.OutputFile, "output", "o", "", "write output into file (default: Stdout)")
 	cmd.Flags().StringSliceVar(&o.RequiredVars, "var", []string{}, "indicate template custom vars. format --var=VAR1 --var=VAR2:default-value")
 	cmd.Flags().StringVar(&o.Desc, "desc", "", "template description")
 	cmd.Flags().BoolVar(&o.NoHeader, "no-header", false, "no output headers")
-	cmd.Flags().StringSliceVar(&o.UserRoles, "userroles", []string{}, "user roles only to show this template (e.g. 'teama-*', 'teamb-admin', etc.)")
-	cmd.Flags().StringSliceVar(&o.RequiredUserAddons, "required-useraddons", []string{}, "add dependency to use this useraddon")
+	cmd.Flags().StringSliceVar(&o.UserRoles, "userroles", []string{}, "user roles allowed to use this template; a user needs only one of them, and each can be a glob pattern (e.g. 'teama-*', 'teamb-admin')")
+	cmd.Flags().StringSliceVar(&o.RequiredUserAddons, "required-useraddons", []string{}, "useraddons required to use this template; a user needs all of them")
 
 	cmd.Flags().StringVar(&o.wsConfig.DeploymentName, "deployment", "", "Deployment name for Workspace (auto detected if not specified)")
 	cmd.Flags().StringVar(&o.wsConfig.ServiceName, "service", "", "Service name for Workspace (auto detected if not specified)")
@@ -74,6 +75,10 @@ func (o *generateWorkspaceOption) Complete(cmd *cobra.Command, args []string) er
 		}
 		o.OutputFile = outFile
 	}
+
+	// the error is printed once by cosmoctl, without the usage, as the other commands do
+	cmd.SilenceErrors = true
+	cmd.SilenceUsage = true
 	return nil
 }
 
@@ -85,7 +90,7 @@ func (o *generateWorkspaceOption) RunE(cmd *cobra.Command, args []string) error 
 		return fmt.Errorf("invalid options: %w", err)
 	}
 
-	input, err := cli.ReadFromPipedStdin()
+	input, err := cli.ReadFromPipedStdin(cmd.InOrStdin())
 	if err != nil {
 		return err
 	}
