@@ -30,6 +30,17 @@ exports[`LoginProvider > login > ✅ ok 2`] = `
 
 exports[`LoginProvider > login > ✅ ok 3`] = `[]`;
 
+exports[`LoginProvider > login > ❌ error of the server 1`] = `
+[
+  [
+    "incorrect user or password",
+    {
+      "variant": "error",
+    },
+  ],
+]
+`;
+
 exports[`LoginProvider > login > ❌ getUser error 1`] = `[Error: [mock] getUser error]`;
 
 exports[`LoginProvider > login > ❌ getUser error 2`] = `undefined`;

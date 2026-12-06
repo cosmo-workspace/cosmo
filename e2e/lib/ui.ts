@@ -164,7 +164,7 @@ export async function toggleRole(page: Page, userName: string, role: string) {
     await chip.click();
   } else {
     await dialog.getByText("Add Custom Role").locator("..").getByRole("button").click();
-    const input = dialog.getByLabel("Custom Role");
+    const input = dialog.getByLabel("Custom Role", { exact: true });
     await input.fill(role);
     await input.locator("..").getByRole("button").click();
   }

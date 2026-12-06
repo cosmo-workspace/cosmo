@@ -28,7 +28,10 @@ test("AUTH-02 sign in with a wrong password", async ({ page, userA }) => {
   await test.step("1", async () => {
     await page.goto("/#/signin");
     await submitSignIn(page, userA.name, `wrong-${userA.password}`);
-    await check.ui(() => expectNotification(page, signInError));
+    // only the message, without the code of the error such as "[permission_denied] forbidden: "
+    await check.ui(() =>
+      expect(page.locator("#notistack-snackbar").filter({ hasText: signInError }).first()).toHaveText(signInError),
+    );
     await check.access(() => expectSignInPage(page));
   });
 });
@@ -94,19 +97,17 @@ test("AUTH-15 sign in does not redirect to another domain", async ({ page, userA
     requested = true;
     return route.fulfill({ body: "evil" });
   });
-  const errors: string[] = [];
-  page.on("pageerror", (e) => errors.push(e.message));
 
   await test.step("1", async () => {
     await page.goto(`/#/signin?redirect_to=${encodeURIComponent(evil)}`);
     const login = page.waitForResponse(/Login$/);
     await submitSignIn(page, userA.name, userA.password);
     await check.access(async () => expect((await login).ok()).toBe(true));
-    // the sign in succeeds, but the page refuses the redirect and stays on the
-    // sign in page (current behavior: no message is shown to the user)
+    // the sign in succeeds, and the page ignores the redirect URL with a message
+    // the notification first, which disappears after a while
     await check.ui(async () => {
-      await expect.poll(() => errors).toContain("invalid redirect URL");
-      await expectSignInPage(page);
+      await expectNotification(page, "The redirect URL is not allowed");
+      await expectWorkspacePage(page);
     });
     await check.access(() => expect(requested).toBe(false));
   });

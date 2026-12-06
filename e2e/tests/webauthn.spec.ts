@@ -1,4 +1,4 @@
-import { Page } from "@playwright/test";
+import { Locator, Page } from "@playwright/test";
 import { Account } from "../lib/cosmoctl";
 import { expect, test } from "../fixtures";
 import { check } from "../lib/check";
@@ -32,6 +32,15 @@ async function registerCredential(page: Page) {
   await dialog.getByRole("button", { name: "Register" }).click();
   await expectNotification(page, "Successfully registered new credential");
   return dialog;
+}
+
+/** remove a credential with its delete button, and confirm it in the confirmation of the dashboard */
+async function removeCredential(page: Page, deleteButton: Locator) {
+  await deleteButton.click();
+  const confirmation = page.getByRole("dialog", { name: /Remove Credential/ });
+  await confirmation.getByRole("checkbox", { name: "Confirm the removal" }).check();
+  await confirmation.getByRole("button", { name: "Remove" }).click();
+  await expect(confirmation).toHaveCount(0);
 }
 
 /** open the sign in page, which checks the credential in localStorage when it is loaded */
@@ -103,9 +112,7 @@ test("WA-03 remove a WebAuthn credential", async ({ page, users }) => {
     expect(credId).toBeTruthy();
   });
   await test.step("2", async () => {
-    // removing asks for confirmation with window.confirm()
-    page.once("dialog", (d) => d.accept());
-    await dialog.getByRole("button", { name: "delete" }).click();
+    await removeCredential(page, dialog.getByRole("button", { name: "delete" }));
     await check.ui(() => expect(dialog.getByText("No credentials")).toBeVisible());
   });
   await test.step("3", async () => {
@@ -141,13 +148,11 @@ test("WA-04 register two credentials", async ({ page, users, newContext }) => {
     await check.ui(() => expect(deleteButtons).toHaveCount(2));
   });
   await test.step("3", async () => {
-    page2.once("dialog", (d) => d.accept());
-    await deleteButtons.first().click();
+    await removeCredential(page2, deleteButtons.first());
     await check.ui(() => expect(deleteButtons).toHaveCount(1));
   });
   await test.step("4", async () => {
-    page2.once("dialog", (d) => d.accept());
-    await deleteButtons.first().click();
+    await removeCredential(page2, deleteButtons.first());
     await check.ui(() => expect(dialog.getByText("No credentials")).toBeVisible());
   });
 });

@@ -18,9 +18,9 @@ import { check, step } from "../../testcase";
 //--------------------------------------------------
 vi.mock("../../../views/organisms/UserModule");
 
-const renderCreateDialog = () => {
+const renderCreateDialog = (existingRoles: string[] = []) => {
   const userModuleMock = {
-    existingRoles: [],
+    existingRoles,
     createUser: vi.fn().mockResolvedValue(undefined),
     getUsers: vi.fn(),
   };
@@ -97,6 +97,52 @@ describe("UserCreateDialog", () => {
       await confirm("tom-1");
       await check.ui(async () =>
         expect(await screen.findByText("Create?")).toBeInTheDocument()
+      );
+    });
+  });
+
+  it("USER-19 add custom roles with Enter in the dialog to create a user", async () => {
+    const user = userEvent.setup();
+    const { userModuleMock } = renderCreateDialog(["team-a"]);
+    const customRole = () => screen.getByLabelText("Custom Role");
+    /** whether the chip of the role is selected */
+    const isSelected = (role: string) =>
+      screen
+        .getByRole("button", { name: role })
+        .classList.contains("MuiChip-filled");
+
+    await step("1", async () => {
+      // with a valid user ID, a submitted form would open the confirmation
+      await user.type(screen.getByLabelText("User ID"), "tom-1");
+      await user.click(screen.getByRole("button", { name: "Add Custom Role" }));
+      await user.type(customRole(), "team-b{Enter}");
+      await check.ui(() => {
+        expect(isSelected("team-b")).toBe(true);
+        expect(customRole()).toHaveValue("");
+        expect(screen.queryByText("Create?")).not.toBeInTheDocument();
+      });
+    });
+    await step("2", async () => {
+      await user.type(customRole(), "team-a{Enter}");
+      await check.ui(() => {
+        expect(isSelected("team-a")).toBe(true);
+        expect(screen.getAllByRole("button", { name: "team-a" })).toHaveLength(
+          1
+        );
+        expect(screen.queryByText("Create?")).not.toBeInTheDocument();
+      });
+    });
+    await step("3", async () => {
+      await user.click(screen.getByRole("button", { name: "Confirm" }));
+      await user.click(await screen.findByRole("button", { name: "Create" }));
+      await check.ui(() =>
+        expect(userModuleMock.createUser).toHaveBeenCalledWith(
+          "tom-1",
+          expect.anything(),
+          expect.anything(),
+          ["team-a", "team-b"],
+          expect.anything()
+        )
       );
     });
   });

@@ -92,6 +92,10 @@ func ErrResponse(log *clog.Logger, err error) error {
 	return err
 }
 
+// NewForbidden returns a Forbidden error with the message of err, which the UI shows to the users as it is.
+// apierrs.NewForbidden adds "forbidden: " to the start of the message.
 func NewForbidden(err error) error {
-	return apierrs.NewForbidden(schema.GroupResource{}, "", err)
+	e := apierrs.NewForbidden(schema.GroupResource{}, "", err)
+	e.ErrStatus.Message = err.Error()
+	return e
 }

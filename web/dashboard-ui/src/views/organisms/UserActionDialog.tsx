@@ -1,5 +1,4 @@
 import {
-  Add,
   Close,
   ExpandLess,
   ExpandMore,
@@ -41,13 +40,16 @@ import {
 import React, { useEffect, useState } from "react";
 import { UseFormRegisterReturn, useFieldArray, useForm } from "react-hook-form";
 import { DialogContext } from "../../components/ContextProvider";
+import { useWorkspaceService } from "../../services/DashboardServices";
 import { Template } from "../../proto/gen/dashboard/v1alpha1/template_pb";
 import {
+  DeletePolicy,
   User,
   UserAddon,
   UserAddonSchema,
   UserSchema,
 } from "../../proto/gen/dashboard/v1alpha1/user_pb";
+import { CustomRoleField } from "../atoms/CustomRoleField";
 import { NameAvatar } from "../atoms/NameAvatar";
 import { FormSelectableChip } from "../atoms/SelectableChips";
 import { TextFieldLabel } from "../atoms/TextFieldLabel";
@@ -256,6 +258,22 @@ export const UserDeleteDialog: React.FC<{
   console.log("UserDeleteDialog");
   const hooks = useUserModule();
   const [lock, setLock] = useState(false);
+  // the workspaces with the delete policy keep, which are deleted with the user too
+  const [keepWorkspaces, setKeepWorkspaces] = useState<string[]>([]);
+  const workspaceService = useWorkspaceService();
+  useEffect(() => {
+    workspaceService
+      .getWorkspaces({ userName: user.name })
+      .then((resp) =>
+        setKeepWorkspaces(
+          resp.items
+            .filter((ws) => ws.deletePolicy === DeletePolicy.keep)
+            .map((ws) => ws.name)
+        )
+      )
+      // the message says it without the names
+      .catch(() => {});
+  }, [user.name]);
 
   return (
     <UserActionDialog
@@ -285,6 +303,10 @@ export const UserDeleteDialog: React.FC<{
           }
         >
           This action is NOT recoverable. Are you sure to delete it?
+          <br />
+          The workspaces of the user are deleted too, even the ones with the
+          delete policy keep
+          {keepWorkspaces.length > 0 && `: ${keepWorkspaces.join(", ")}`}.
         </Alert>
       }
     />
@@ -349,7 +371,6 @@ type Inputs = {
   name: string;
   authType: string;
   roles: { name: string; enabled: boolean }[];
-  customRole: string;
   addons: {
     template: Template;
     enable: boolean;
@@ -370,7 +391,6 @@ export const UserCreateDialog: React.FC<{ onClose: () => void }> = ({
     watch,
     control,
     formState: { errors },
-    getValues,
     setValue,
     setError,
   } = useForm<Inputs>({
@@ -379,7 +399,6 @@ export const UserCreateDialog: React.FC<{ onClose: () => void }> = ({
         name: v,
         enabled: false,
       })),
-      customRole: "",
     },
   });
 
@@ -412,8 +431,6 @@ export const UserCreateDialog: React.FC<{ onClose: () => void }> = ({
       },
     },
   });
-
-  const [openCustomInput, setOpenCustomInput] = useState<boolean>(false);
 
   return (
     <Dialog open={true} fullWidth>
@@ -605,58 +622,11 @@ export const UserCreateDialog: React.FC<{ onClose: () => void }> = ({
             <FormHelperText error={Boolean(errors.roles?.root?.message)}>
               {errors.roles?.root?.message}
             </FormHelperText>
-            <Box sx={{ display: "flex", alignItems: "center" }}>
-              <Typography color="text.secondary" variant="caption">
-                Add Custom Role
-              </Typography>
-              <IconButton
-                size="small"
-                onClick={() => setOpenCustomInput(!openCustomInput)}
-              >
-                {openCustomInput ? <ExpandLess /> : <Add />}
-              </IconButton>
-            </Box>
-            {openCustomInput && (
-              <TextField
-                label="Custom Role"
-                {...register(`customRole`)}
-                slotProps={{
-                  input: {
-                    endAdornment: (
-                      <IconButton
-                        size="small"
-                        onClick={() => {
-                          if (!getValues(`customRole`)) return;
-                          if (
-                            rolesFields
-                              .map((v) => v.name)
-                              .includes(getValues(`customRole`))
-                          ) {
-                            setError(`customRole`, {
-                              message: "Role already exists",
-                            });
-                            return;
-                          }
-                          appendRoles({
-                            name: getValues(`customRole`),
-                            enabled: true,
-                          });
-                          setValue(`customRole`, "");
-                          setError(`customRole`, {});
-                        }}
-                      >
-                        <Add />
-                      </IconButton>
-                    ),
-                  },
-                }}
-              />
-            )}
-            {Boolean(errors.customRole?.message) && (
-              <FormHelperText error={Boolean(errors.customRole?.message)}>
-                {errors.customRole?.message}
-              </FormHelperText>
-            )}
+            <CustomRoleField
+              roles={rolesFields.map((v) => v.name)}
+              onAdd={(role) => appendRoles({ name: role, enabled: true })}
+              onSelect={(index) => setValue(`roles.${index}.enabled`, true)}
+            />
             <Divider />
             <Stack spacing={1}>
               {Boolean(templ.templates.length) && (

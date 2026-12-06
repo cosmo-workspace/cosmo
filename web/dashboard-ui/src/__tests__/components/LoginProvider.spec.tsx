@@ -1,3 +1,4 @@
+import { Code, ConnectError } from "@connectrpc/connect";
 import { create } from "@bufbuild/protobuf";
 import { cleanup, renderHook, waitFor } from "@testing-library/react";
 import { useSnackbar } from "notistack";
@@ -241,6 +242,23 @@ describe("LoginProvider", () => {
         expect(result.current).not.toBeNull();
       });
       expect(result.current.loginUser).toMatchSnapshot();
+    });
+
+    it("❌ error of the server", async () => {
+      authMock.login.mockRejectedValue(
+        new ConnectError("incorrect user or password", Code.PermissionDenied)
+      );
+      const { result } = await renderUseLogin();
+      await act(async () => {
+        await expect(
+          result.current.login("user1", "password1")
+        ).rejects.toThrow("incorrect user or password");
+      });
+      // only the message, without the code such as "[permission_denied]"
+      expect(snackbarMock.enqueueSnackbar).toHaveBeenCalledWith(
+        "incorrect user or password",
+        { variant: "error" }
+      );
     });
 
     it("❌ getUser error", async () => {

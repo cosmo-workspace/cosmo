@@ -51,7 +51,7 @@ cases:
       - The browser has a virtual authenticator.
     steps:
       - do: Sign in with the password, and register a credential.
-      - do: Remove the credential, and accept the confirmation of the browser.
+      - do: Remove the credential, and confirm it in the confirmation "Remove Credential".
         expect:
           - ui: '"No credentials" is shown.'
       - do: Close the dialog, and sign out.
@@ -81,3 +81,24 @@ cases:
       - do: Remove the other.
         expect:
           - ui: '"No credentials" is shown.'
+
+  - id: WA-05
+    title: Cancel the removal of a WebAuthn credential
+    priority: P3
+    status: vitest
+    preconditions:
+      - >-
+        The dialog of the credentials of the user `tom`, who has the credential "my laptop", is opened. The calls to
+        the server are replaced with mocks.
+    steps:
+      - do: Click the delete button of the credential.
+        expect:
+          - ui: >-
+              The confirmation "Remove Credential" is opened with the name "my laptop", and its button "Remove" is
+              disabled until its checkbox is checked.
+      - do: Close the confirmation.
+        expect:
+          - ui: The confirmation is closed, and the credential is not removed.
+      - do: Click the delete button again, check the checkbox, and click "Remove".
+        expect:
+          - ui: The credential is removed.
