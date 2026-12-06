@@ -17,10 +17,11 @@ type Builder interface {
 
 func BuildObjects(tmplSpec cosmov1alpha1.TemplateSpec, inst cosmov1alpha1.InstanceObject, domain string) (objects []unstructured.Unstructured, err error) {
 	if tmplSpec.RawYaml != "" {
-		objects, err = NewRawYAMLBuilder(tmplSpec.RawYaml).
-			ReplaceDefaultVars(inst, domain).
-			ReplaceCustomVars(inst).
-			Build()
+		builder := NewRawYAMLBuilder(tmplSpec.RawYaml).ReplaceDefaultVars(inst, domain)
+		if err := builder.CheckCustomVars(inst, tmplSpec.RequiredVars); err != nil {
+			return nil, err
+		}
+		objects, err = builder.ReplaceCustomVars(inst).Build()
 		if err != nil {
 			return nil, err
 		}

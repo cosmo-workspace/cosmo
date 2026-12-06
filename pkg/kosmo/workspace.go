@@ -117,6 +117,10 @@ func (c *Client) CreateWorkspace(ctx context.Context, username, wsName, tmplName
 		},
 		Vars: vars,
 	}
+	if err := c.validateWorkspaceVars(ctx, ws); err != nil {
+		return nil, err
+	}
+
 	log.Debug().Info("creating workspace", "ws", ws, "dryrun", opts)
 
 	if err := c.Create(ctx, ws, opts...); err != nil {
@@ -127,6 +131,19 @@ func (c *Client) CreateWorkspace(ctx context.Context, username, wsName, tmplName
 	ws.Status.Config = cfg
 
 	return ws, nil
+}
+
+// validateWorkspaceVars returns a BadRequest error when the vars of the Workspace are invalid. The same check is done
+// in the webhook.
+func (c *Client) validateWorkspaceVars(ctx context.Context, ws *cosmov1alpha1.Workspace) error {
+	var tmpl cosmov1alpha1.Template
+	if err := c.Get(ctx, types.NamespacedName{Name: ws.Spec.Template.Name}, &tmpl); err != nil {
+		return fmt.Errorf("failed to get template: %w", err)
+	}
+	if err := workspace.ValidateVars(ws, &tmpl); err != nil {
+		return apierrs.NewBadRequest(fmt.Sprintf("vars check failed: %v", err))
+	}
+	return nil
 }
 
 func (c *Client) DeleteWorkspace(ctx context.Context, name, username string, opts ...client.DeleteOption) (*cosmov1alpha1.Workspace, error) {
@@ -169,6 +186,11 @@ func (c *Client) UpdateWorkspace(ctx context.Context, name, username string, opt
 	}
 	if opts.Vars != nil {
 		ws.Spec.Vars = opts.Vars
+		if !equality.Semantic.DeepEqual(before.Spec.Vars, ws.Spec.Vars) {
+			if err := c.validateWorkspaceVars(ctx, ws); err != nil {
+				return nil, err
+			}
+		}
 	}
 	if opts.DeletePolicy != nil {
 		kubeutil.SetAnnotation(ws, cosmov1alpha1.ResourceAnnKeyDeletePolicy, *opts.DeletePolicy)

@@ -370,3 +370,56 @@ func TestPatchUserAddonInstanceAsDesired(t *testing.T) {
 		})
 	}
 }
+
+func TestPatchUserAddonInstanceAsDesired_reservedVars(t *testing.T) {
+	addon := cosmov1alpha1.UserAddon{
+		Template: cosmov1alpha1.UserAddonTemplateRef{Name: "tmpl", ClusterScoped: true},
+		Vars: map[string]string{
+			"USER":          "bob",
+			"{{USER_NAME}}": "bob",
+			"NAMESPACE":     "cosmo-user-bob",
+			"VAR1":          "VAL1",
+		},
+	}
+	user := cosmov1alpha1.User{ObjectMeta: metav1.ObjectMeta{Name: "tom"}}
+	inst := EmptyInstanceObject(addon, user.Name)
+	if err := PatchUserAddonInstanceAsDesired(inst, addon, user, nil); err != nil {
+		t.Fatal(err)
+	}
+	want := map[string]string{
+		"{{USER}}":      "tom",
+		"{{USER_NAME}}": "tom",
+		"{{NAMESPACE}}": "cosmo-user-tom",
+		"VAR1":          "VAL1",
+	}
+	if !equality.Semantic.DeepEqual(inst.GetSpec().Vars, want) {
+		t.Errorf("vars = %v, want %v", inst.GetSpec().Vars, want)
+	}
+}
+
+func TestVarsChanged(t *testing.T) {
+	addon := func(name string, clusterScoped bool, vars map[string]string) cosmov1alpha1.UserAddon {
+		return cosmov1alpha1.UserAddon{
+			Template: cosmov1alpha1.UserAddonTemplateRef{Name: name, ClusterScoped: clusterScoped},
+			Vars:     vars,
+		}
+	}
+	old := []cosmov1alpha1.UserAddon{addon("a", false, map[string]string{"X": "1"})}
+	tests := []struct {
+		name  string
+		addon cosmov1alpha1.UserAddon
+		want  bool
+	}{
+		{name: "same", addon: addon("a", false, map[string]string{"X": "1"}), want: false},
+		{name: "vars changed", addon: addon("a", false, map[string]string{"X": "2"}), want: true},
+		{name: "new addon", addon: addon("b", false, map[string]string{"X": "1"}), want: true},
+		{name: "scope changed", addon: addon("a", true, map[string]string{"X": "1"}), want: true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := VarsChanged(tt.addon, old); got != tt.want {
+				t.Errorf("VarsChanged() = %v, want %v", got, tt.want)
+			}
+		})
+	}
+}

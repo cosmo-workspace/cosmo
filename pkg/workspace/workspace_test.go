@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/gkampitakis/go-snaps/snaps"
+	"k8s.io/apimachinery/pkg/api/equality"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
 	utilruntime "k8s.io/apimachinery/pkg/util/runtime"
@@ -207,5 +208,40 @@ func TestSvcPorts(t *testing.T) {
 			got := svcPorts(tt.args.netRules)
 			snaps.MatchJSON(t, got)
 		})
+	}
+}
+
+func TestPatchWorkspaceInstanceAsDesired_reservedVars(t *testing.T) {
+	ws := cosmov1alpha1.Workspace{
+		ObjectMeta: metav1.ObjectMeta{Name: "ws1", Namespace: "cosmo-user-alice"},
+		Spec: cosmov1alpha1.WorkspaceSpec{
+			Template: cosmov1alpha1.TemplateRef{Name: "tmpl1"},
+			Vars: map[string]string{
+				"USER":                      "bob",
+				"{{WORKSPACE}}":             "other",
+				"WORKSPACE_DEPLOYMENT_NAME": "other-deploy",
+				"VAR1":                      "VAL1",
+			},
+		},
+		Status: cosmov1alpha1.WorkspaceStatus{
+			Config: cosmov1alpha1.Config{DeploymentName: "ws-deploy", ServiceName: "ws-svc"},
+		},
+	}
+	inst := &cosmov1alpha1.Instance{ObjectMeta: metav1.ObjectMeta{Name: "ws1", Namespace: "cosmo-user-alice"}}
+	if err := PatchWorkspaceInstanceAsDesired(inst, &ws, nil); err != nil {
+		t.Fatal(err)
+	}
+	want := map[string]string{
+		"{{USER}}":                      "alice",
+		"{{WORKSPACE}}":                 "ws1",
+		"{{WORKSPACE_DEPLOYMENT_NAME}}": "ws-deploy",
+		"{{WORKSPACE_SERVICE_NAME}}":    "ws-svc",
+		"VAR1":                          "VAL1",
+	}
+	if !equality.Semantic.DeepEqual(inst.Spec.Vars, want) {
+		t.Errorf("vars = %v, want %v", inst.Spec.Vars, want)
+	}
+	if ws.Spec.Vars["USER"] != "bob" {
+		t.Errorf("the vars of the Workspace are changed: %v", ws.Spec.Vars)
 	}
 }

@@ -10,6 +10,7 @@ import (
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 	"google.golang.org/protobuf/types/known/timestamppb"
+	"k8s.io/apimachinery/pkg/types"
 	"k8s.io/utils/ptr"
 
 	cosmov1alpha1 "github.com/cosmo-workspace/cosmo/api/v1alpha1"
@@ -83,12 +84,33 @@ var _ = Describe("Dashboard server [Workspace]", func() {
 			Entry("invalid workspace name", "admin-user", &dashv1alpha1.CreateWorkspaceRequest{UserName: "admin-user", WsName: "XXXX", Template: "template1"}),
 			Entry("invalid template", "admin-user", &dashv1alpha1.CreateWorkspaceRequest{UserName: "admin-user", WsName: "ws1", Template: "XXX"}),
 			Entry("workspace already exists", "admin-user", &dashv1alpha1.CreateWorkspaceRequest{UserName: "admin-user", WsName: "existing-ws", Template: "template1"}),
+			Entry("var set by COSMO", "admin-user", &dashv1alpha1.CreateWorkspaceRequest{UserName: "admin-user", WsName: "ws1", Template: "template1", Vars: map[string]string{"USER": "bob"}}),
 		)
 
 		DescribeTable("❌ fail with authorization by role:",
 			run_test,
 			Entry("normal user cannot create admin user's workspace", "normal-user", &dashv1alpha1.CreateWorkspaceRequest{UserName: "admin-user", WsName: "ws1", Template: "template1"}),
 		)
+
+		It("❌ fail with a var which changes the structure of the template", func() {
+			ctx := context.Background()
+			tmpl := cosmov1alpha1.Template{}
+			Expect(k8sClient.Get(ctx, types.NamespacedName{Name: "template1"}, &tmpl)).Should(Succeed())
+			tmpl.Spec.RawYaml += "  type: {{HOGE}}\n"
+			Expect(k8sClient.Update(ctx, &tmpl)).Should(Succeed())
+
+			// the dashboard gets the template from the cache
+			Eventually(func(g Gomega) {
+				got := cosmov1alpha1.Template{}
+				g.Expect(serverKlient.Get(ctx, types.NamespacedName{Name: "template1"}, &got)).Should(Succeed())
+				g.Expect(got.Spec.RawYaml).Should(ContainSubstring("{{HOGE}}"))
+			}, time.Second*10, time.Millisecond*100).Should(Succeed())
+
+			req := &dashv1alpha1.CreateWorkspaceRequest{UserName: "admin-user", WsName: "ws1", Template: "template1", Vars: map[string]string{"HOGE": "[a, b]"}}
+			res, err := client.CreateWorkspace(ctx, NewRequestWithSession(req, getSession("admin-user")))
+			Expect(err).Should(MatchError(ContainSubstring("invalid_argument: vars check failed: the value of a var must be a part of a scalar value of the template: var {{HOGE}}")))
+			Expect(res).Should(BeNil())
+		})
 	})
 
 	//==================================================================================
@@ -273,6 +295,7 @@ var _ = Describe("Dashboard server [Workspace]", func() {
 			Entry("invalid user name", "admin-user", &dashv1alpha1.UpdateWorkspaceRequest{UserName: "xxxxx", WsName: "ws1", Replicas: ptr.To(int64(0))}),
 			Entry("invalid workspace name", "admin-user", &dashv1alpha1.UpdateWorkspaceRequest{UserName: "normal-user", WsName: "xxx", Replicas: ptr.To(int64(1))}),
 			Entry("no change", "admin-user", &dashv1alpha1.UpdateWorkspaceRequest{UserName: "admin-user", WsName: "ws1", Replicas: ptr.To(int64(1))}),
+			Entry("var set by COSMO", "admin-user", &dashv1alpha1.UpdateWorkspaceRequest{UserName: "admin-user", WsName: "ws1", Vars: map[string]string{"{{WORKSPACE}}": "other"}}),
 		)
 
 		DescribeTable("❌ fail with authorization by role:",

@@ -204,3 +204,82 @@ func Test_filterTemplates(t *testing.T) {
 		})
 	}
 }
+
+func Test_findAddonTemplate(t *testing.T) {
+	tmpl := &cosmov1alpha1.Template{ObjectMeta: metav1.ObjectMeta{Name: "addon"}}
+	ctmpl := &cosmov1alpha1.ClusterTemplate{ObjectMeta: metav1.ObjectMeta{Name: "addon"}}
+	other := &cosmov1alpha1.ClusterTemplate{ObjectMeta: metav1.ObjectMeta{Name: "other"}}
+	tests := []struct {
+		name  string
+		tmpls []cosmov1alpha1.TemplateObject
+		ref   cosmov1alpha1.UserAddonTemplateRef
+		want  cosmov1alpha1.TemplateObject
+	}{
+		{name: "a Template before a ClusterTemplate", tmpls: []cosmov1alpha1.TemplateObject{tmpl, ctmpl}, ref: cosmov1alpha1.UserAddonTemplateRef{Name: "addon"}, want: tmpl},
+		{name: "clusterScoped", tmpls: []cosmov1alpha1.TemplateObject{tmpl, ctmpl}, ref: cosmov1alpha1.UserAddonTemplateRef{Name: "addon", ClusterScoped: true}, want: ctmpl},
+		{name: "only a ClusterTemplate", tmpls: []cosmov1alpha1.TemplateObject{other, ctmpl}, ref: cosmov1alpha1.UserAddonTemplateRef{Name: "addon"}, want: ctmpl},
+		{name: "clusterScoped but only a Template", tmpls: []cosmov1alpha1.TemplateObject{tmpl}, ref: cosmov1alpha1.UserAddonTemplateRef{Name: "addon", ClusterScoped: true}, want: nil},
+		{name: "not found", tmpls: []cosmov1alpha1.TemplateObject{other}, ref: cosmov1alpha1.UserAddonTemplateRef{Name: "addon"}, want: nil},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := findAddonTemplate(tt.tmpls, cosmov1alpha1.UserAddon{Template: tt.ref})
+			if got != tt.want {
+				t.Errorf("findAddonTemplate() = %v, want %v", got, tt.want)
+			}
+		})
+	}
+}
+
+func Test_changedAddons(t *testing.T) {
+	tmpl := &cosmov1alpha1.Template{ObjectMeta: metav1.ObjectMeta{Name: "addon"}}
+	ctmpl := &cosmov1alpha1.ClusterTemplate{ObjectMeta: metav1.ObjectMeta{Name: "caddon"}}
+	// a ClusterTemplate of the same name as the Template
+	ctmplSameName := &cosmov1alpha1.ClusterTemplate{ObjectMeta: metav1.ObjectMeta{Name: "addon"}}
+	tmpls := []cosmov1alpha1.TemplateObject{tmpl, ctmpl, ctmplSameName}
+	ref := func(name string, clusterScoped bool) cosmov1alpha1.UserAddonTemplateRef {
+		return cosmov1alpha1.UserAddonTemplateRef{Name: name, ClusterScoped: clusterScoped}
+	}
+	vars := map[string]string{"X": "1"}
+	// the addons of the stored user, with the scope set by the webhook
+	stored := []cosmov1alpha1.UserAddon{{Template: ref("addon", false), Vars: vars}, {Template: ref("caddon", true), Vars: vars}}
+
+	tests := []struct {
+		name   string
+		addons []cosmov1alpha1.UserAddon
+		want   []addonWithTemplate
+	}{
+		{
+			name:   "unchanged addons of a request without the scope (e.g. from cosmoctl)",
+			addons: []cosmov1alpha1.UserAddon{{Template: ref("addon", false), Vars: vars}, {Template: ref("caddon", false), Vars: vars}},
+			want:   nil,
+		},
+		{
+			name:   "changed vars of a ClusterTemplate addon without the scope",
+			addons: []cosmov1alpha1.UserAddon{{Template: ref("caddon", false), Vars: map[string]string{"X": "2"}}},
+			want:   []addonWithTemplate{{addon: cosmov1alpha1.UserAddon{Template: ref("caddon", true), Vars: map[string]string{"X": "2"}}, tmpl: ctmpl}},
+		},
+		{
+			name:   "changed vars of an addon without the scope, with a Template and a ClusterTemplate of the name",
+			addons: []cosmov1alpha1.UserAddon{{Template: ref("addon", false), Vars: map[string]string{"X": "2"}}},
+			want:   []addonWithTemplate{{addon: cosmov1alpha1.UserAddon{Template: ref("addon", false), Vars: map[string]string{"X": "2"}}, tmpl: tmpl}},
+		},
+		{
+			name:   "the scope changes with the same vars",
+			addons: []cosmov1alpha1.UserAddon{{Template: ref("addon", true), Vars: vars}},
+			want:   []addonWithTemplate{{addon: cosmov1alpha1.UserAddon{Template: ref("addon", true), Vars: vars}, tmpl: ctmplSameName}},
+		},
+		{
+			name:   "an addon without its template",
+			addons: []cosmov1alpha1.UserAddon{{Template: ref("none", false), Vars: vars}},
+			want:   nil,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := changedAddons(tmpls, tt.addons, stored); !reflect.DeepEqual(got, tt.want) {
+				t.Errorf("changedAddons() = %v, want %v", got, tt.want)
+			}
+		})
+	}
+}
