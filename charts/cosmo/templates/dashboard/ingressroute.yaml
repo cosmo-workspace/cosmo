@@ -1,5 +1,4 @@
 {{- if .Values.dashboard.ingressRoute.enabled -}}
-{{- $fullName := include "cosmo.fullname" . -}}
 apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
 metadata:

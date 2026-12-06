@@ -64,3 +64,29 @@ Dashboad URL
 {{- define "cosmo.dashboard.signinUrl" -}}
 {{ if not .Values.dashboard.tls.enabled -}}http{{- else -}}https{{ end }}://{{ .Values.dashboard.ingressRoute.host }}.{{ .Values.domain }}/#/signin
 {{- end }}
+{{/*
+Name of the Deployment of the Traefik subchart (the same as "traefik.fullname" of the subchart)
+*/}}
+{{- define "cosmo.traefik.fullname" -}}
+{{- if .Values.traefik.fullnameOverride -}}
+{{- .Values.traefik.fullnameOverride | trunc 63 | trimSuffix "-" -}}
+{{- else -}}
+{{- $name := default "traefik" .Values.traefik.nameOverride -}}
+{{- if contains $name .Release.Name -}}
+{{- .Release.Name | trunc 63 | trimSuffix "-" -}}
+{{- else -}}
+{{- printf "%s-%s" .Release.Name $name | trunc 63 | trimSuffix "-" -}}
+{{- end -}}
+{{- end -}}
+{{- end }}
+
+{{/*
+Namespace of the Traefik subchart (the same as "traefik.namespace" of the subchart)
+*/}}
+{{- define "cosmo.traefik.namespace" -}}
+{{- if .Values.traefik.namespaceOverride -}}
+{{- .Values.traefik.namespaceOverride | trunc 63 | trimSuffix "-" -}}
+{{- else -}}
+{{- .Release.Namespace -}}
+{{- end -}}
+{{- end }}

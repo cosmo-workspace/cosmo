@@ -1,0 +1,10 @@
+# chartsnap: snapshot_version=v3
+---
+apiVersion: helm-chartsnap.jlandowner.dev/v1alpha1
+kind: Unknown
+metadata:
+  name: helm-output
+raw: |
+  Error: execution error at (cosmo/templates/controller-manager/manager.yaml:2:4): traefik.namespaceOverride must be the namespace of the release (cosmo-system) or empty: Traefik gets the plugins from the controller-manager and the Middlewares are created in the namespace of the release. It is other.
+
+  Use --debug flag to render out invalid YAML

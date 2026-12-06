@@ -4,11 +4,12 @@ import (
 	_ "embed"
 	"flag"
 	"fmt"
-	"net/http"
 	"os"
+	"time"
 
 	"github.com/spf13/cobra"
 	"k8s.io/apimachinery/pkg/runtime"
+	"k8s.io/apimachinery/pkg/types"
 	utilruntime "k8s.io/apimachinery/pkg/util/runtime"
 	clientgoscheme "k8s.io/client-go/kubernetes/scheme"
 	_ "k8s.io/client-go/plugin/pkg/client/auth"
@@ -24,6 +25,7 @@ import (
 	traefikv1 "github.com/cosmo-workspace/cosmo/third_party/traefik/v1alpha1"
 
 	"github.com/cosmo-workspace/cosmo/internal/controllers"
+	"github.com/cosmo-workspace/cosmo/internal/traefikplugins"
 	"github.com/cosmo-workspace/cosmo/internal/webhooks"
 	"github.com/cosmo-workspace/cosmo/pkg/clog"
 	"github.com/cosmo-workspace/cosmo/pkg/workspace"
@@ -67,6 +69,7 @@ type option struct {
 	CertDir                  string
 	WorkspaceURLBaseProtocol string
 	TraefikIngressRouteCfg   workspace.TraefikIngressRouteConfig
+	TraefikDeployment        types.NamespacedName
 }
 
 func init() {
@@ -224,12 +227,23 @@ MIT 2023 cosmo-workspace/cosmo
 			}).SetupWebhookWithManager(mgr)
 
 			// Serving traefik plugin
-			mgr.GetWebhookServer().Register(
-				"/traefik-plugins.tar.gz",
-				http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-					w.Write(traefikPluginFileContent)
-				}),
-			)
+			traefikplugins.Register(mgr.GetWebhookServer(), traefikPluginFileContent)
+
+			// restart Traefik when the plugins change
+			if o.TraefikDeployment.Name != "" {
+				if err := mgr.Add(&traefikplugins.Annotator{
+					Client:        mgr.GetClient(),
+					Reader:        mgr.GetAPIReader(),
+					Log:           ctrl.Log.WithName("traefik-plugins"),
+					Deployment:    o.TraefikDeployment,
+					Checksum:      traefikplugins.Checksum(traefikPluginFileContent),
+					RetryInterval: 10 * time.Second,
+					MaxRetries:    30,
+				}); err != nil {
+					setupLog.Error(err, "unable to set up restarting Traefik")
+					os.Exit(1)
+				}
+			}
 
 			ctx := ctrl.SetupSignalHandler()
 
@@ -275,6 +289,8 @@ MIT 2023 cosmo-workspace/cosmo
 	rootCmd.PersistentFlags().StringVar(&o.TraefikIngressRouteCfg.AuthenMiddleware.Name, "traefik-authen-middleware", "cosmo-auth", "Traefik authen middleware")
 	rootCmd.PersistentFlags().StringVar(&o.TraefikIngressRouteCfg.AuthenMiddleware.Namespace, "traefik-authen-middleware-namespace", "cosmo-system", "Traefik authen middleware namespace")
 	rootCmd.PersistentFlags().StringVar(&o.TraefikIngressRouteCfg.UserNameHeaderMiddleware.Name, "traefik-username-header-middleware", "cosmo-username-headers", "Traefik username header middleware")
+	rootCmd.PersistentFlags().StringVar(&o.TraefikDeployment.Name, "traefik-deployment", "", "Deployment of Traefik, which is restarted when the Traefik plugins served by the controller-manager change. Empty not to restart Traefik")
+	rootCmd.PersistentFlags().StringVar(&o.TraefikDeployment.Namespace, "traefik-deployment-namespace", "cosmo-system", "Namespace of the Deployment of Traefik")
 	rootCmd.PersistentFlags().StringVar(&o.TraefikIngressRouteCfg.StripHeadersMiddleware.Name, "traefik-strip-headers-middleware", "cosmo-auth-strip-headers", "Traefik middleware to remove the username headers sent by clients. It is in the namespace of the authen middleware")
 
 	if err := rootCmd.Execute(); err != nil {
