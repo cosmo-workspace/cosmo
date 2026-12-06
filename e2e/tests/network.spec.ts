@@ -1,7 +1,8 @@
 import { Page } from "@playwright/test";
 import { expect, test } from "../fixtures";
 import { check } from "../lib/check";
-import { upsertNetworkRule, waitRunning, waitStopped, waitURL, workspaceURLs } from "../lib/cosmoctl";
+import { upsertNetworkRule, userNamespace, waitRunning, waitStopped, waitURL, workspaceURLs } from "../lib/cosmoctl";
+import { kubectl } from "../lib/kube";
 import { statusOf, waitRouted } from "../lib/http";
 import {
   clickWorkspaceMenu,
@@ -397,4 +398,26 @@ test("NET-17 sharing headers sent by the browser", async ({ page, userA, userB, 
       await expect(pageA.locator("body")).not.toContainText(sharingHeaderShown);
     });
   });
+});
+
+test("NET-18 a rule with a path on the host of another rule", async ({ page, userA, workspaces }) => {
+  const ws = await workspaces.create(userA, "net18");
+  const mainURL = await waitURL(ws, /^https:\/\/main-/);
+  upsertNetworkRule(ws, 8081, { hostPrefix: "main", path: "/api" });
+  const apiURL = await waitURL(ws, /^https:\/\/main-.*\/api$/);
+
+  await test.step("1", () => signIn(page, userA));
+  await test.step("2", async () => {
+    await check.cluster(() => {
+      const ir = JSON.parse(
+        kubectl(["get", "ingressroutes.traefik.io", "-n", userNamespace(ws.owner), ws.name, "-o", "json"])
+      );
+      const routes: { match: string; priority?: number }[] = ir.spec.routes;
+      expect(routes.find((r) => r.match.includes("PathPrefix(`/api`)"))).toBeDefined();
+      expect(routes.map((r) => r.priority)).toEqual(routes.map(() => undefined));
+    });
+    // `/api/`, not `/api`: whoami answers `/api` itself with JSON
+    await check.access(() => expectWhoami(page, `${apiURL}/`, { name: "sub", user: userA.name }));
+  });
+  await test.step("3", () => check.access(() => expectWhoami(page, mainURL, { name: "main", user: userA.name })));
 });

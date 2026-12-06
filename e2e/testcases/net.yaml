@@ -271,3 +271,27 @@ cases:
           - access: >-
               The URL reaches the workspace (whoami "main"), with the name of user A in the request headers, and
               without the header `X-Cosmo-UserName-<user B>` (removed before the workspace).
+
+  - id: NET-18
+    title: Open a network rule with an HTTP path on the host of another rule
+    priority: P2
+    status: done
+    preconditions:
+      - workspace-a
+      - >-
+        A rule for port 8081 with the host prefix `main` (the host of the main rule, whose path is `/`) and the HTTP
+        path `/api` is added with `cosmoctl`.
+    steps:
+      - do: Sign in as user A.
+      - do: User A opens the path `/api/` of the main URL.
+        expect:
+          - cluster: >-
+              The routes of the IngressRoute of the workspace have no fixed priority, so Traefik orders them by the
+              length of their rules (the route of `/api` before the one of `/`).
+          - access: The URL reaches port 8081 of the workspace (whoami "sub").
+      - do: User A opens the main URL.
+        expect:
+          - access: The URL reaches port 8080 of the workspace (whoami "main").
+    notes: >-
+      With the same priority for all the routes (#852), Traefik chose the route of a request to `/api/` at random at
+      each of its starts, and sent it to port 8080 now and then.
