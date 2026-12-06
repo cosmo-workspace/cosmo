@@ -51,7 +51,6 @@ data:
   COOKIE_DOMAIN: "ZXhhbXBsZS5jb20="
   SIGNIN_URL: "aHR0cHM6Ly9kYXNoYm9hcmQuZXhhbXBsZS5jb20vIy9zaWduaW4="
   # fetch current secret and get values
-  # currentData=map[]
   COOKIE_HASHKEY: hash_key
   COOKIE_BLOCKKEY: block_key
   COOKIE_SESSION_NAME: sess_name

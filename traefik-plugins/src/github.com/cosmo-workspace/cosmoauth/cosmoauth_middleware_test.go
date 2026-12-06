@@ -4,6 +4,8 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
+	"reflect"
+	"sort"
 	"strings"
 	"testing"
 	"time"
@@ -233,13 +235,25 @@ func TestCosmoAuth_WorkspaceRoute(t *testing.T) {
 	}
 
 	tests := []struct {
-		name       string
-		user       string
-		header     map[string]string
-		wantStatus int
+		name string
+		user string
+		// method of the request, GET if empty
+		method string
+		// path of the request, "/" if empty
+		path   string
+		header map[string]string
+		// the workspace is not shared with the user "shared"
+		notShared bool
+		// the user name header middleware of the owner does not set the header X-Cosmo-UserName
+		noOwnerHeader bool
+		wantStatus    int
+		// the headers X-Cosmo-UserName and X-Cosmo-UserName-* passed to the workspace
+		wantUserNameHeaders []string
 	}{
-		{name: "✅ owner", user: "owner", wantStatus: http.StatusOK},
-		{name: "✅ allowed user", user: "shared", wantStatus: http.StatusOK},
+		{name: "✅ owner", user: "owner", wantStatus: http.StatusOK,
+			wantUserNameHeaders: []string{"X-Cosmo-Username", "X-Cosmo-Username-Owner", "X-Cosmo-Username-Shared"}},
+		{name: "✅ allowed user", user: "shared", wantStatus: http.StatusOK,
+			wantUserNameHeaders: []string{"X-Cosmo-Username", "X-Cosmo-Username-Owner", "X-Cosmo-Username-Shared"}},
 		{name: "❌ other user", user: "other", wantStatus: http.StatusForbidden},
 		{
 			name:       "❌ other user with the header of the user",
@@ -259,26 +273,92 @@ func TestCosmoAuth_WorkspaceRoute(t *testing.T) {
 			header:     map[string]string{"X-Cosmo-UserName": "other"},
 			wantStatus: http.StatusForbidden,
 		},
+		{
+			name:          "❌ owner when the header X-Cosmo-UserName is not set",
+			user:          "owner",
+			notShared:     true,
+			noOwnerHeader: true,
+			wantStatus:    http.StatusForbidden,
+		},
+		{
+			name:          "❌ other user when the header X-Cosmo-UserName is not set",
+			user:          "other",
+			notShared:     true,
+			noOwnerHeader: true,
+			wantStatus:    http.StatusForbidden,
+		},
+		{
+			name:       "✅ /manifest.json without session and without the user name headers",
+			path:       "/manifest.json",
+			wantStatus: http.StatusOK,
+		},
+		{
+			name:       "✅ HEAD /manifest.json without session",
+			method:     http.MethodHead,
+			path:       "/manifest.json",
+			wantStatus: http.StatusOK,
+		},
+		{
+			name:       "❌ POST /manifest.json without session",
+			method:     http.MethodPost,
+			path:       "/manifest.json",
+			wantStatus: http.StatusFound,
+		},
+		{
+			name:       "❌ other paths which end with /manifest.json without session",
+			path:       "/dir/manifest.json",
+			wantStatus: http.StatusFound,
+		},
+		{
+			name:       "❌ /manifest.json in other case without session",
+			path:       "/Manifest.json",
+			wantStatus: http.StatusFound,
+		},
+		{
+			name:       "❌ other user to other paths which end with /manifest.json",
+			user:       "other",
+			path:       "/dir/manifest.json",
+			wantStatus: http.StatusForbidden,
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			reached := false
+			var got http.Header
 			workspace := http.HandlerFunc(func(rw http.ResponseWriter, req *http.Request) {
 				reached = true
+				got = req.Header.Clone()
 			})
 			auth, err := cosmoauth.New(context.Background(), workspace, cfg, "cosmo-auth")
 			if err != nil {
 				t.Fatal(err)
 			}
-			strip, err := cosmoauth.New(context.Background(),
-				userNameHeaders("shared", userNameHeaders("owner", auth)),
+			owner := userNameHeaders("owner", auth)
+			if tt.noOwnerHeader {
+				owner = auth
+			}
+			chain := userNameHeaders("shared", owner)
+			if tt.notShared {
+				chain = owner
+			}
+			strip, err := cosmoauth.New(context.Background(), chain,
 				&cosmoauth.Config{StripUserNameHeaders: true}, "cosmo-auth-strip-headers")
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			req := httptest.NewRequest(http.MethodGet, "http://localhost", nil)
-			req.Header.Set("Cookie", sessionCookie(tt.user))
+			path := tt.path
+			if path == "" {
+				path = "/"
+			}
+			method := tt.method
+			if method == "" {
+				method = http.MethodGet
+			}
+			req := httptest.NewRequest(method, "http://localhost"+path, nil)
+			if tt.user != "" {
+				req.Header.Set("Cookie", sessionCookie(tt.user))
+			}
 			for key, value := range tt.header {
 				req.Header.Set(key, value)
 			}
@@ -291,6 +371,59 @@ func TestCosmoAuth_WorkspaceRoute(t *testing.T) {
 			if reached != (tt.wantStatus == http.StatusOK) {
 				t.Errorf("reached the workspace = %v, want %v", reached, tt.wantStatus == http.StatusOK)
 			}
+			if reached {
+				// only the user name headers set by the middlewares, and no other headers of cosmo-auth
+				gotUserNameHeaders := []string{}
+				for key := range got {
+					if strings.HasPrefix(strings.ToLower(key), "x-cosmo-") {
+						gotUserNameHeaders = append(gotUserNameHeaders, key)
+					}
+				}
+				sort.Strings(gotUserNameHeaders)
+				want := tt.wantUserNameHeaders
+				if want == nil {
+					want = []string{}
+				}
+				if !reflect.DeepEqual(gotUserNameHeaders, want) {
+					t.Errorf("headers passed to the workspace = %v, want %v", gotUserNameHeaders, want)
+				}
+			}
 		})
+	}
+}
+
+// TestCosmoAuth_DashboardRoute uses the authentication middleware without the other middlewares,
+// as the route of the dashboard (charts/cosmo/templates/dashboard/ingressroute.yaml).
+func TestCosmoAuth_DashboardRoute(t *testing.T) {
+	cfg := &cosmoauth.Config{
+		CookieSessionName: "sessionName",
+		CookieDomain:      "domain.com",
+		CookieHashKey:     "12345678901234567890123456789012",
+		CookieBlockKey:    "abcdefghijklmnopqrstuABCDEFGHIJK",
+		SignInUrl:         "https://xxxx.domain.com",
+	}
+	store := sessions.NewCookieStore([]byte(cfg.CookieHashKey), []byte(cfg.CookieBlockKey))
+	tmp := httptest.NewRequest(http.MethodGet, "http://localhost", nil)
+	ses, _ := store.New(tmp, cfg.CookieSessionName)
+	ses = session.Set(ses, session.Info{UserName: "user1"})
+	saved := httptest.NewRecorder()
+	if err := ses.Save(tmp, saved); err != nil {
+		t.Fatal(err)
+	}
+
+	reached := false
+	auth, err := cosmoauth.New(context.Background(), http.HandlerFunc(func(rw http.ResponseWriter, req *http.Request) {
+		reached = true
+	}), cfg, "cosmo-auth")
+	if err != nil {
+		t.Fatal(err)
+	}
+	req := httptest.NewRequest(http.MethodPost, "http://localhost/dashboard.v1alpha1.UserService/GetUser", nil)
+	req.Header.Set("Cookie", saved.Header().Get("Set-Cookie"))
+	res := httptest.NewRecorder()
+	auth.ServeHTTP(res, req)
+
+	if res.Code != http.StatusOK || !reached {
+		t.Errorf("status = %d, reached = %v, want %d and reached (no user name header is required)", res.Code, reached, http.StatusOK)
 	}
 }

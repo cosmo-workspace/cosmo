@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"net/http"
 	"os"
-	"reflect"
 
 	"github.com/spf13/cobra"
 	"k8s.io/apimachinery/pkg/runtime"
@@ -298,17 +297,9 @@ func metricsServerOptions(addr string, secure bool) server.Options {
 	return opts
 }
 
+// printOptions logs the options. The fields with the tag `log:"secret"` are redacted.
 func printOptions() {
-	rv := reflect.ValueOf(*o)
-	rt := rv.Type()
-	options := make([]interface{}, rt.NumField()*2)
-
-	for i := 0; i < rt.NumField(); i++ {
-		options[i*2] = rt.Field(i).Name
-		options[i*2+1] = rv.Field(i).Interface()
-	}
-
-	setupLog.Info("options", options...)
+	setupLog.Info("options", clog.OptionsKeysAndValues(o)...)
 }
 
 func printVersion(cmd *cobra.Command) {

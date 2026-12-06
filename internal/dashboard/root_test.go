@@ -6,9 +6,11 @@ package dashboard
 import (
 	"bytes"
 	"io"
+	"strings"
 	"testing"
 
 	"github.com/gkampitakis/go-snaps/snaps"
+	"github.com/go-logr/logr/funcr"
 	_ "k8s.io/client-go/plugin/pkg/client/auth/gcp"
 )
 
@@ -87,5 +89,31 @@ func Test_options_newLdapAuthorizer_ServerName(t *testing.T) {
 				t.Errorf("ServerName = %q, want %q", got, tt.want)
 			}
 		})
+	}
+}
+
+func Test_printOptions_redactsSecrets(t *testing.T) {
+	var out strings.Builder
+	orig := setupLog
+	setupLog = funcr.New(func(prefix, args string) { out.WriteString(args) }, funcr.Options{})
+	t.Cleanup(func() { setupLog = orig })
+
+	printOptions(&options{
+		CookieHashKey:          "test-hash-key-value",
+		CookieBlockKey:         "test-block-key-value",
+		LdapSearchBindPassword: "test-ldap-password-value",
+		LdapSearchBindDN:       "cn=search",
+	})
+
+	got := out.String()
+	for _, v := range []string{"test-hash-key-value", "test-block-key-value", "test-ldap-password-value"} {
+		if strings.Contains(got, v) {
+			t.Errorf("printOptions() logs a secret value: %s", v)
+		}
+	}
+	for _, v := range []string{`"CookieHashKey"="(redacted)"`, `"LdapSearchBindPassword"="(redacted)"`, `"LdapSearchBindDN"="cn=search"`} {
+		if !strings.Contains(got, v) {
+			t.Errorf("printOptions() = %s, want %s", got, v)
+		}
 	}
 }
