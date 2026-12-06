@@ -472,12 +472,21 @@ spec:
 				return k8sClient.Update(ctx, &user)
 			}, time.Second*30).Should(Succeed())
 
+			// the status has two addons also before the update (the cluster addon and the namespaced addon): wait
+			// until it has the new addon instead of the cluster addon
 			var updatedUser cosmov1alpha1.User
-			Eventually(func() int {
+			Eventually(func() []string {
 				err := k8sClient.Get(ctx, client.ObjectKey{Name: "ua"}, &updatedUser)
 				Expect(err).ShouldNot(HaveOccurred())
-				return len(updatedUser.Status.Addons)
-			}, time.Second*30).Should(Equal(2))
+				names := []string{}
+				for _, a := range updatedUser.Status.Addons {
+					names = append(names, a.Name)
+				}
+				return names
+			}, time.Second*30).Should(ConsistOf(
+				useraddon.InstanceName(namespacedUserAddon.Name, ""),
+				useraddon.InstanceName(emptyUserAddon.Name, ""),
+			))
 			Expect(UserSnapshot(&updatedUser)).Should(MatchSnapShot())
 
 			Eventually(func() bool {
