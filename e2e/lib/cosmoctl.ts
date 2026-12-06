@@ -187,6 +187,18 @@ export function waitURL(ws: Workspace, pattern: RegExp): Promise<string> {
 }
 
 /**
+ * wait until the workspace is in the shared workspaces of the user. The controller-manager writes them to the status
+ * of the User after the URLs of the workspace, and the dashboard lists the shared workspaces from it: a user who signs
+ * in before it sees the workspace only at the next refresh of the list (30 seconds).
+ */
+export function waitSharedWith(userName: string, ws: Workspace): Promise<true> {
+  return waitFor(`workspace ${ws.name} shared with ${userName}`, () => {
+    const shared: { name: string; namespace: string }[] = getUser(userName)?.status?.sharedWorkspaces ?? [];
+    return shared.some((r) => r.name === ws.name && r.namespace === userNamespace(ws.owner)) || undefined;
+  });
+}
+
+/**
  * whether the service account of the dashboard can do the verb on the resource in the namespace, or in all the
  * namespaces without it (kubectl auth can-i)
  */
