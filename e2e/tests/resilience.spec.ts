@@ -54,8 +54,8 @@ test("RES-02 restart the controller-manager", async ({ page, userA, workspaces }
     await check.access(() => expectWhoami(page, url, { name: "main" }));
   });
   await test.step("3", async () => {
-    // the old controller-manager releases the leader lease when it stops, so the new one gets it at once
-    // instead of after the lease expires (15 seconds)
+    // the old controller-manager releases the leader lease when it stops, so the new one gets it at once (it tries
+    // every 2 to 4 seconds) instead of after the lease expires (15 seconds). The old pod is gone (restartDeployment).
     await check.cluster(() => waitLeader(10));
     await page.goto("/");
     await clickWorkspaceMenu(page, ws.name, "Stop workspace...");
