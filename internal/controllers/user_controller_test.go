@@ -397,10 +397,10 @@ spec:
 
 			By("check password secret is not created")
 
-			Eventually(func() error {
+			Consistently(func() bool {
 				_, err := password.GetDefaultPassword(ctx, k8sClient, user.Name)
-				return err
-			}, time.Second*5).ShouldNot(Succeed())
+				return apierrors.IsNotFound(err)
+			}, time.Second*2).Should(BeTrue())
 
 			By("check addon instance is created")
 
@@ -532,7 +532,7 @@ spec:
 			Eventually(func() bool {
 				var i cosmov1alpha1.Instance
 				err := k8sClient.Get(ctx, client.ObjectKey{
-					Name:      useraddon.InstanceName(namespacedUserAddon.Name, user.GetName()),
+					Name:      useraddon.InstanceName(namespacedUserAddon.Name, ""),
 					Namespace: user.Status.Namespace.GetName()}, &i)
 				return apierrors.IsNotFound(err)
 			}, time.Second*30).Should(BeTrue())

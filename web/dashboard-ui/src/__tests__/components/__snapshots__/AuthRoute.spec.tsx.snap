@@ -10,10 +10,8 @@ exports[`AuthRoute > normal login =>/workspace 1`] = `
 
 exports[`AuthRoute > normal login admin => /user 1`] = `
 <DocumentFragment>
-  <div
-    class="MuiBox-root emotion-0"
-  >
-    404
+  <div>
+    user
   </div>
 </DocumentFragment>
 `;
@@ -34,6 +32,14 @@ exports[`AuthRoute > normal login another page => 404 1`] = `
     class="MuiBox-root emotion-0"
   >
     404
+  </div>
+</DocumentFragment>
+`;
+
+exports[`AuthRoute > normal login group admin => /user 1`] = `
+<DocumentFragment>
+  <div>
+    user
   </div>
 </DocumentFragment>
 `;

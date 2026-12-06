@@ -13,6 +13,7 @@ import {
 } from "vitest";
 import { AuthRoute } from "../../components/AuthRoute";
 import { useLogin } from "../../components/LoginProvider";
+import { PrivilegedRole } from "../../views/organisms/UserModule";
 
 //--------------------------------------------------
 // mock definition
@@ -95,7 +96,15 @@ describe("AuthRoute", () => {
 
   it("normal login admin => /user", async () => {
     useLoginMock.mockReturnValue({
-      loginUser: { userName: "user1", roles: ["CosmoAdmin"] },
+      loginUser: { userName: "user1", roles: [PrivilegedRole] },
+    } as ReturnType<typeof useLogin>);
+    const { asFragment } = routerTester("/user");
+    expect(asFragment()).toMatchSnapshot();
+  });
+
+  it("normal login group admin => /user", async () => {
+    useLoginMock.mockReturnValue({
+      loginUser: { userName: "user1", roles: ["team-admin"] },
     } as ReturnType<typeof useLogin>);
     const { asFragment } = routerTester("/user");
     expect(asFragment()).toMatchSnapshot();
