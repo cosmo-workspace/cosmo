@@ -11,6 +11,7 @@ import (
 	"k8s.io/apimachinery/pkg/api/equality"
 	apierrs "k8s.io/apimachinery/pkg/api/errors"
 	"k8s.io/apimachinery/pkg/types"
+	"k8s.io/utils/ptr"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
 	cosmov1alpha1 "github.com/cosmo-workspace/cosmo/api/v1alpha1"
@@ -226,6 +227,9 @@ func (c *Client) AddNetworkRule(ctx context.Context, name, username string, r co
 	before := ws.DeepCopy()
 
 	r.Default()
+	if r.TargetPortNumber == nil {
+		r.TargetPortNumber = targetPortNumberOf(ws.Spec.Network, r.PortNumber)
+	}
 
 	// upsert
 	if index < 0 || index >= len(ws.Spec.Network) {
@@ -248,6 +252,18 @@ func (c *Client) AddNetworkRule(ctx context.Context, name, username string, r co
 		return nil, fmt.Errorf("failed to upsert network rule: %w", err)
 	}
 	return r.DeepCopy(), nil
+}
+
+// targetPortNumberOf returns the target port of the rules with the port, e.g. of the main rule from the Template.
+// The rules with the same port must have the same target port, and the dashboard does not set the target port of
+// a rule: a rule added or changed by the dashboard uses the target port of the others with the port.
+func targetPortNumberOf(rules []cosmov1alpha1.NetworkRule, port int32) *int32 {
+	for _, r := range rules {
+		if r.PortNumber == port && r.TargetPortNumber != nil {
+			return ptr.To(*r.TargetPortNumber)
+		}
+	}
+	return nil
 }
 
 func (c *Client) DeleteNetworkRule(ctx context.Context, name, username string, index int) (*cosmov1alpha1.NetworkRule, error) {

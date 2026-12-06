@@ -45,6 +45,11 @@ func (r *WorkspaceStatusReconciler) Reconcile(ctx context.Context, req ctrl.Requ
 	log.DebugAll().DumpObject(r.Scheme, &ws, "before workspace")
 
 	// set workspace phase
+	// spec.replicas is 1 when it is not set, as the mutating webhook sets it
+	var replicas int64 = 1
+	if ws.Spec.Replicas != nil {
+		replicas = *ws.Spec.Replicas
+	}
 	requeue := false
 	pods, err := listWorkspacePods(ctx, r.Client, ws)
 	if err != nil {
@@ -53,7 +58,7 @@ func (r *WorkspaceStatusReconciler) Reconcile(ctx context.Context, req ctrl.Requ
 
 	} else {
 		if len(pods) > 0 {
-			if *ws.Spec.Replicas == 0 {
+			if replicas == 0 {
 				ws.Status.Phase = "Stopping"
 				requeue = true
 			} else {
@@ -68,7 +73,7 @@ func (r *WorkspaceStatusReconciler) Reconcile(ctx context.Context, req ctrl.Requ
 			}
 
 		} else {
-			if *ws.Spec.Replicas > 0 {
+			if replicas > 0 {
 				ws.Status.Phase = "Starting"
 				requeue = true
 			} else {
@@ -124,7 +129,8 @@ func (r *WorkspaceStatusReconciler) findWorkspaceByService(ctx context.Context, 
 
 func findWorkspace[T client.Object](ctx context.Context, obj T, c client.Client) []reconcile.Request {
 	var ws cosmov1alpha1.Workspace
-	if err := c.Get(ctx, types.NamespacedName{Name: obj.GetLabels()[cosmov1alpha1.LabelKeyInstanceName]}, &ws); err == nil {
+	// the Workspace is in the same namespace as its Pods and Services
+	if err := c.Get(ctx, types.NamespacedName{Name: obj.GetLabels()[cosmov1alpha1.LabelKeyInstanceName], Namespace: obj.GetNamespace()}, &ws); err == nil {
 		// request is Pod with "cosmo-workspace.github.io/instance" label
 		return []reconcile.Request{{NamespacedName: types.NamespacedName{Name: ws.Name, Namespace: ws.Namespace}}}
 	}

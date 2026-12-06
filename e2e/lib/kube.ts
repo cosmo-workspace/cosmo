@@ -56,7 +56,7 @@ export function restartDeployment(name: string) {
   kubectl(["rollout", "status", "deploy", "-n", "cosmo-system", name, "--timeout=180s"]);
 }
 
-/** wait until a running controller-manager holds the leader lease (hack/wait-leader.sh) */
-export function waitLeader() {
-  run("bash", [path.join(__dirname, "..", "hack", "wait-leader.sh")]);
+/** wait until a running controller-manager holds the leader lease, for at most timeoutSec (hack/wait-leader.sh) */
+export function waitLeader(timeoutSec = 120) {
+  run("bash", [path.join(__dirname, "..", "hack", "wait-leader.sh"), String(timeoutSec)]);
 }

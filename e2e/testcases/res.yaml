@@ -31,8 +31,11 @@ cases:
       - do: Restart the controller-manager (`kubectl rollout restart deploy/cosmo-controller-manager`).
         expect:
           - access: The workspace keeps responding on the main URL.
-      - do: After the new controller-manager gets the leader lease, stop the workspace from its menu.
+      - do: Wait until the new controller-manager gets the leader lease, and stop the workspace from its menu.
         expect:
+          - cluster: >-
+              Within 10 seconds, a running controller-manager that is not terminating holds the leader lease (the
+              old one releases it when it stops, instead of keeping it until it expires).
           - ui: The status of the workspace becomes "Stopped".
           - cluster: The phase of the Workspace is `Stopped`.
       - do: Start the workspace from its menu.

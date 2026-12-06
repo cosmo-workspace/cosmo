@@ -110,6 +110,11 @@ MIT 2023 cosmo-workspace/cosmo
 				HealthProbeBindAddress: o.ProbeAddr,
 				LeaderElection:         o.EnableLeaderElection,
 				LeaderElectionID:       "04c57811.cosmo-workspace",
+				// release the lease when the manager stops, after all its runnables (the controllers, the webhooks
+				// and the servers) have stopped, so that the new pod of a rollout becomes the leader at once instead
+				// of after the lease expires. This needs the program to exit right after the manager stops, as it
+				// does below.
+				LeaderElectionReleaseOnCancel: true,
 				WebhookServer: webhook.NewServer(webhook.Options{
 					Port:    o.Port,
 					CertDir: o.CertDir,
