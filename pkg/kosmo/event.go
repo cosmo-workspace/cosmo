@@ -26,8 +26,11 @@ func (c *Client) ListEvents(ctx context.Context, namespace string) ([]eventsv1.E
 		log.Error(err, "failed to list Event", "namespace", namespace)
 		return nil, apierrs.NewInternalError(fmt.Errorf("failed to list Event: %w", err))
 	}
-	for _, v := range events.Items {
-		err := c.UpdateEventAnnotations(ctx, v.DeepCopy())
+	// annotate the events in the list itself, so that the list has the annotations also of the events which were
+	// not annotated before, e.g. the events of Kubernetes
+	for i := range events.Items {
+		v := &events.Items[i]
+		err := c.UpdateEventAnnotations(ctx, v)
 		if err != nil {
 			log.Debug().Info("failed to cache instance name on event annotation", "error", err, "namespace", namespace, "event", v.Name)
 		}
