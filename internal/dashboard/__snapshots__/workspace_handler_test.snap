@@ -179,7 +179,7 @@ SnapShot = 'invalid_argument: invalid CreateWorkspaceRequest.WsName: value lengt
 SnapShot = 'not_found: failed to get workspace config in template: Template.cosmo-workspace.github.io "XXX" not found'
 
 ['Dashboard server [Workspace] [CreateWorkspace] ❌ fail with invalid request: invalid username 1']
-SnapShot = 'not_found: failed to get user: User.cosmo-workspace.github.io "xxxxx" not found'
+SnapShot = 'not_found: failed to get user: users.cosmo-workspace.github.io "xxxxx" not found'
 
 ['Dashboard server [Workspace] [CreateWorkspace] ❌ fail with invalid request: invalid workspace name 1']
 SnapShot = """
@@ -294,10 +294,10 @@ SnapShot = 'internal: index out of range'
 SnapShot = 'internal: index out of range'
 
 ['Dashboard server [Workspace] [DeleteNetworkRule] ❌ fail with invalid request: Entry: admin-user, user_name:"admin-user" ws_name:"xxx" index:1 1']
-SnapShot = 'not_found: failed to get workspace: Workspace.cosmo-workspace.github.io "xxx" not found'
+SnapShot = 'not_found: failed to get workspace: workspaces.cosmo-workspace.github.io "xxx" not found'
 
 ['Dashboard server [Workspace] [DeleteNetworkRule] ❌ fail with invalid request: Entry: admin-user, user_name:"xxxxx" ws_name:"ws1" index:1 1']
-SnapShot = 'not_found: failed to get user: User.cosmo-workspace.github.io "xxxxx" not found'
+SnapShot = 'not_found: failed to get user: users.cosmo-workspace.github.io "xxxxx" not found'
 
 ["Dashboard server [Workspace] [DeleteWorkspace] ✅ success in normal context: admin user can delete normal user's workspace 1"]
 SnapShot = """
@@ -362,10 +362,10 @@ SnapShot = 'internal: failed to delete workspace: mock delete workspace error'
 SnapShot = 'permission_denied: forbidden: not admin'
 
 ['Dashboard server [Workspace] [DeleteWorkspace] ❌ fail with invalid request: invalid user name 1']
-SnapShot = 'not_found: failed to get user: User.cosmo-workspace.github.io "xxxxx" not found'
+SnapShot = 'not_found: failed to get user: users.cosmo-workspace.github.io "xxxxx" not found'
 
 ['Dashboard server [Workspace] [DeleteWorkspace] ❌ fail with invalid request: invalid workspace name 1']
-SnapShot = 'not_found: failed to get workspace: Workspace.cosmo-workspace.github.io "xxx" not found'
+SnapShot = 'not_found: failed to get workspace: workspaces.cosmo-workspace.github.io "xxx" not found'
 
 ["Dashboard server [Workspace] [GetWorkspace] ✅ success in normal context: admin user can get normal user's workspace 1"]
 SnapShot = """
@@ -462,10 +462,10 @@ SnapShot = 'internal: failed to get user: mock get workspace error'
 SnapShot = 'permission_denied: forbidden: not admin'
 
 ['Dashboard server [Workspace] [GetWorkspace] ❌ fail with invalid request: invalid user name 1']
-SnapShot = 'not_found: failed to get user: User.cosmo-workspace.github.io "xxxxx" not found'
+SnapShot = 'not_found: failed to get user: users.cosmo-workspace.github.io "xxxxx" not found'
 
 ['Dashboard server [Workspace] [GetWorkspace] ❌ fail with invalid request: invalid workspace name 1']
-SnapShot = 'not_found: failed to get workspace: Workspace.cosmo-workspace.github.io "xxx" not found'
+SnapShot = 'not_found: failed to get workspace: workspaces.cosmo-workspace.github.io "xxx" not found'
 
 ["Dashboard server [Workspace] [GetWorkspaces] ✅ success in normal context: admin user can get normal user's workspaces 1"]
 SnapShot = """
@@ -544,7 +544,7 @@ SnapShot = """
 SnapShot = 'permission_denied: forbidden: not admin'
 
 ['Dashboard server [Workspace] [GetWorkspaces] ❌ fail with invalid request: invalid user name 1']
-SnapShot = 'not_found: failed to get user: User.cosmo-workspace.github.io "xxxxx" not found'
+SnapShot = 'not_found: failed to get user: users.cosmo-workspace.github.io "xxxxx" not found'
 
 ['Dashboard server [Workspace] [GetWorkspaces] ❌ fail with unexpected error: unexpected err 1']
 SnapShot = 'internal: failed to list workspaces: mock get list error'
@@ -683,10 +683,10 @@ SnapShot = 'internal: failed to update workspace: mock update workspace error'
 SnapShot = 'permission_denied: forbidden: not admin'
 
 ['Dashboard server [Workspace] [UpdateWorkspace] ❌ fail with invalid request: invalid user name 1']
-SnapShot = 'not_found: failed to get user: User.cosmo-workspace.github.io "xxxxx" not found'
+SnapShot = 'not_found: failed to get user: users.cosmo-workspace.github.io "xxxxx" not found'
 
 ['Dashboard server [Workspace] [UpdateWorkspace] ❌ fail with invalid request: invalid workspace name 1']
-SnapShot = 'not_found: failed to get workspace: Workspace.cosmo-workspace.github.io "xxx" not found'
+SnapShot = 'not_found: failed to get workspace: workspaces.cosmo-workspace.github.io "xxx" not found'
 
 ['Dashboard server [Workspace] [UpdateWorkspace] ❌ fail with invalid request: no change 1']
 SnapShot = 'invalid_argument: no change'
@@ -930,7 +930,7 @@ SnapShot = 'permission_denied: failed to upsert network rule: admission webhook 
 SnapShot = 'permission_denied: failed to upsert network rule: admission webhook "vworkspace.kb.io" denied the request: network rules check failed: duplicate network rules: {"protocol":"http","portNumber":9999,"customHostPrefix":"nw1","httpPath":"/","public":false}'
 
 ['Dashboard server [Workspace] [UpsertNetworkRule] ❌ fail with invalid request: invalid user name 1']
-SnapShot = 'not_found: failed to get user: User.cosmo-workspace.github.io "xxxxx" not found'
+SnapShot = 'not_found: failed to get user: users.cosmo-workspace.github.io "xxxxx" not found'
 
 ['Dashboard server [Workspace] [UpsertNetworkRule] ❌ fail with invalid request: invalid workspace name 1']
-SnapShot = 'not_found: failed to get workspace: Workspace.cosmo-workspace.github.io "xxx" not found'
+SnapShot = 'not_found: failed to get workspace: workspaces.cosmo-workspace.github.io "xxx" not found'

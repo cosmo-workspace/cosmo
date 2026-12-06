@@ -107,6 +107,7 @@ var _ = BeforeSuite(func() {
 	mgr, err := ctrl.NewManager(cfg, ctrl.Options{
 		Scheme:  clientgoscheme.Scheme,
 		Metrics: server.Options{BindAddress: "0"},
+		Client:  ClientOptions(),
 		// the webhook server, which moves to another port if another process has taken the port of envtest
 		WebhookServer: kubeutiltest.NewWebhookServer(c, testEnv.WebhookInstallOptions),
 	})
@@ -264,21 +265,6 @@ func NewRequestWithSession[T any](message *T, session string) *connect.Request[T
 		req.Header().Add("Cookie", session)
 	}
 	return req
-}
-
-// waitWorkspaceSynced waits until the workspace in the server's cache is the same version as in the API server,
-// because the server reads from the manager's cache and the test writes with the direct client.
-func waitWorkspaceSynced(userName, wsName string) {
-	ctx := context.Background()
-	want, err := k8sClient.GetWorkspaceByUserName(ctx, wsName, userName)
-	Expect(err).NotTo(HaveOccurred())
-	Eventually(func() (string, error) {
-		got, err := serverKlient.GetWorkspaceByUserName(ctx, wsName, userName)
-		if err != nil {
-			return "", err
-		}
-		return got.ResourceVersion, nil
-	}, time.Second*10).Should(Equal(want.ResourceVersion))
 }
 
 // waitTemplatesSynced waits until the cache of the server has the same templates and
