@@ -20,12 +20,15 @@ func init() {
 // +kubebuilder:storageversion
 // +kubebuilder:printcolumn:name="Template",type=string,JSONPath=`.spec.template.name`
 // +kubebuilder:printcolumn:name="Phase",type=string,JSONPath=`.status.phase`
-// Workspace is the Schema for the workspaces API
+// Workspace is a web IDE environment of a user, in the namespace of the user. It is created from a Template with
+// the label `cosmo-workspace.github.io/type: workspace`.
 type Workspace struct {
 	metav1.TypeMeta   `json:",inline"`
 	metav1.ObjectMeta `json:"metadata,omitempty"`
 
-	Spec   WorkspaceSpec   `json:"spec,omitempty"`
+	// Spec is the desired state of the Workspace.
+	Spec WorkspaceSpec `json:"spec,omitempty"`
+	// Status is the observed state of the Workspace.
 	Status WorkspaceStatus `json:"status,omitempty"`
 }
 
@@ -37,27 +40,43 @@ type WorkspaceList struct {
 	Items           []Workspace `json:"items"`
 }
 
-// WorkspaceSpec defines the desired state of Workspace
+// WorkspaceSpec is the desired state of a Workspace.
 type WorkspaceSpec struct {
+	// Template is the Template to create the workspace from. It must have the label
+	// `cosmo-workspace.github.io/type: workspace`.
 	// +kubebuilder:validation:Required
-	Template TemplateRef       `json:"template"`
-	Replicas *int64            `json:"replicas,omitempty"`
-	Vars     map[string]string `json:"vars,omitempty"`
-	Network  []NetworkRule     `json:"network,omitempty"`
+	Template TemplateRef `json:"template"`
+	// Replicas is the number of the replicas of the Deployment of the workspace. 0 stops the workspace.
+	// Defaults to 1.
+	Replicas *int64 `json:"replicas,omitempty"`
+	// Vars are the values of the variables of the template, from the variable (e.g. {{IMAGE_TAG}}, or IMAGE_TAG
+	// without the braces) to the value.
+	Vars map[string]string `json:"vars,omitempty"`
+	// Network are the rules to open the ports of the workspace. A rule is added for each port of the Service of the
+	// template.
+	Network []NetworkRule `json:"network,omitempty"`
 }
 
-// WorkspaceStatus has status of Workspace
+// WorkspaceStatus is the observed state of a Workspace.
 type WorkspaceStatus struct {
-	Instance ObjectRef         `json:"instance,omitempty"`
-	Phase    string            `json:"phase,omitempty"`
-	URLs     map[string]string `json:"urls,omitempty"`
-	Config   Config            `json:"config,omitempty"`
+	// Instance is the Instance that creates the resources of the workspace.
+	Instance ObjectRef `json:"instance,omitempty"`
+	// Phase is the state of the workspace: `Starting`, `Stopping`, `Stopped`, the status of the Pod
+	// (e.g. `Running` or `CrashLoopBackOff`), or `NotRunning` when the Pods cannot be listed.
+	Phase string `json:"phase,omitempty"`
+	// URLs are the URLs of the network rules.
+	URLs map[string]string `json:"urls,omitempty"`
+	// Config is the resources of the web IDE in the template, from the annotations of the template.
+	Config Config `json:"config,omitempty"`
 }
 
-// Config defines workspace-dependent configuration
+// Config is the resources of the web IDE in a template of a workspace.
 type Config struct {
-	DeploymentName      string `json:"deploymentName,omitempty"`
-	ServiceName         string `json:"serviceName,omitempty"`
+	// DeploymentName is the name of the Deployment of the web IDE in the template.
+	DeploymentName string `json:"deploymentName,omitempty"`
+	// ServiceName is the name of the Service of the web IDE in the template.
+	ServiceName string `json:"serviceName,omitempty"`
+	// ServiceMainPortName is the name of the port of the Service for the main URL of the web IDE.
 	ServiceMainPortName string `json:"mainServicePortName,omitempty"`
 }
 
@@ -77,15 +96,23 @@ const (
 	WorkspaceTemplateVarServiceName    = "{{WORKSPACE_SERVICE_NAME}}"
 )
 
-// NetworkRule is an abstract network configuration rule for workspace
+// NetworkRule opens a port of a workspace with a URL.
 type NetworkRule struct {
-	Protocol         string   `json:"protocol"`
-	PortNumber       int32    `json:"portNumber"`
-	CustomHostPrefix string   `json:"customHostPrefix,omitempty"`
-	HTTPPath         string   `json:"httpPath,omitempty"`
-	TargetPortNumber *int32   `json:"targetPortNumber,omitempty"`
-	Public           bool     `json:"public"`
-	AllowedUsers     []string `json:"allowedUsers,omitempty"`
+	// Protocol is the protocol of the rule. Only `http` is handled. Defaults to `http`.
+	Protocol string `json:"protocol"`
+	// PortNumber is the port number of the Service of the workspace.
+	PortNumber int32 `json:"portNumber"`
+	// CustomHostPrefix replaces {{NETRULE}} in the host name of the URL (by default, the prefix of the host name).
+	// When it is empty, `port<portNumber>` is used.
+	CustomHostPrefix string `json:"customHostPrefix,omitempty"`
+	// HTTPPath is the path of the URL. Defaults to `/`.
+	HTTPPath string `json:"httpPath,omitempty"`
+	// TargetPortNumber is the port number of the container. When it is not set, portNumber is used.
+	TargetPortNumber *int32 `json:"targetPortNumber,omitempty"`
+	// Public opens the URL without authentication.
+	Public bool `json:"public"`
+	// AllowedUsers are the users who can open the URL besides the owner of the workspace.
+	AllowedUsers []string `json:"allowedUsers,omitempty"`
 }
 
 func HTTPUniqueKey(host, httpPath string) string {

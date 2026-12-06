@@ -26,7 +26,9 @@ spec:
     name: v1alpha1
     schema:
       openAPIV3Schema:
-        description: Workspace is the Schema for the workspaces API
+        description: |-
+          Workspace is a web IDE environment of a user, in the namespace of the user. It is created from a Template with
+          the label `cosmo-workspace.github.io/type: workspace`.
         properties:
           apiVersion:
             description: |-
@@ -46,29 +48,44 @@ spec:
           metadata:
             type: object
           spec:
-            description: WorkspaceSpec defines the desired state of Workspace
+            description: Spec is the desired state of the Workspace.
             properties:
               network:
+                description: |-
+                  Network are the rules to open the ports of the workspace. A rule is added for each port of the Service of the
+                  template.
                 items:
-                  description: NetworkRule is an abstract network configuration rule
-                    for workspace
+                  description: NetworkRule opens a port of a workspace with a URL.
                   properties:
                     allowedUsers:
+                      description: AllowedUsers are the users who can open the URL
+                        besides the owner of the workspace.
                       items:
                         type: string
                       type: array
                     customHostPrefix:
+                      description: |-
+                        CustomHostPrefix replaces {{NETRULE}} in the host name of the URL (by default, the prefix of the host name).
+                        When it is empty, `port<portNumber>` is used.
                       type: string
                     httpPath:
+                      description: HTTPPath is the path of the URL. Defaults to `/`.
                       type: string
                     portNumber:
+                      description: PortNumber is the port number of the Service of
+                        the workspace.
                       format: int32
                       type: integer
                     protocol:
+                      description: Protocol is the protocol of the rule. Only `http`
+                        is handled. Defaults to `http`.
                       type: string
                     public:
+                      description: Public opens the URL without authentication.
                       type: boolean
                     targetPortNumber:
+                      description: TargetPortNumber is the port number of the container.
+                        When it is not set, portNumber is used.
                       format: int32
                       type: integer
                   required:
@@ -78,12 +95,18 @@ spec:
                   type: object
                 type: array
               replicas:
+                description: |-
+                  Replicas is the number of the replicas of the Deployment of the workspace. 0 stops the workspace.
+                  Defaults to 1.
                 format: int64
                 type: integer
               template:
-                description: TemplateRef defines template to use in Instance creation
+                description: |-
+                  Template is the Template to create the workspace from. It must have the label
+                  `cosmo-workspace.github.io/type: workspace`.
                 properties:
                   name:
+                    description: Name is the name of the template.
                     type: string
                 required:
                 - name
@@ -91,31 +114,43 @@ spec:
               vars:
                 additionalProperties:
                   type: string
+                description: |-
+                  Vars are the values of the variables of the template, from the variable (e.g. {{IMAGE_TAG}}, or IMAGE_TAG
+                  without the braces) to the value.
                 type: object
             required:
             - template
             type: object
           status:
-            description: WorkspaceStatus has status of Workspace
+            description: Status is the observed state of the Workspace.
             properties:
               config:
-                description: Config defines workspace-dependent configuration
+                description: Config is the resources of the web IDE in the template,
+                  from the annotations of the template.
                 properties:
                   deploymentName:
+                    description: DeploymentName is the name of the Deployment of the
+                      web IDE in the template.
                     type: string
                   mainServicePortName:
+                    description: ServiceMainPortName is the name of the port of the
+                      Service for the main URL of the web IDE.
                     type: string
                   serviceName:
+                    description: ServiceName is the name of the Service of the web
+                      IDE in the template.
                     type: string
                 type: object
               instance:
-                description: ObjectRef is a reference of resource which is created
-                  by the Instance
+                description: Instance is the Instance that creates the resources of
+                  the workspace.
                 properties:
                   apiVersion:
                     description: API version of the referent.
                     type: string
                   creationTimestamp:
+                    description: CreationTimestamp is the time when the resource was
+                      created.
                     format: date-time
                     type: string
                   fieldPath:
@@ -156,10 +191,14 @@ spec:
                 type: object
                 x-kubernetes-map-type: atomic
               phase:
+                description: |-
+                  Phase is the state of the workspace: `Starting`, `Stopping`, `Stopped`, the status of the Pod
+                  (e.g. `Running` or `CrashLoopBackOff`), or `NotRunning` when the Pods cannot be listed.
                 type: string
               urls:
                 additionalProperties:
                   type: string
+                description: URLs are the URLs of the network rules.
                 type: object
             type: object
         type: object

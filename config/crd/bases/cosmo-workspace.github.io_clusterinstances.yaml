@@ -26,7 +26,9 @@ spec:
     name: v1alpha1
     schema:
       openAPIV3Schema:
-        description: ClusterInstance is the Schema for the instances API
+        description: |-
+          ClusterInstance creates the resources of a ClusterTemplate, which can be cluster-scoped or in any namespace, and
+          keeps them up to date with the ClusterTemplate.
         properties:
           apiVersion:
             description: |-
@@ -46,25 +48,33 @@ spec:
           metadata:
             type: object
           spec:
-            description: InstanceSpec defines the desired state of Instance
+            description: Spec is the desired state of the ClusterInstance.
             properties:
               override:
-                description: OverrideSpec defines overrides to transform built objects
+                description: Override changes the resources created from the template.
                 properties:
                   patchesJson6902:
+                    description: PatchesJson6902 are JSON patches (RFC 6902) to apply
+                      to the resources.
                     items:
-                      description: Json6902 defines JSONPatch specs.
+                      description: Json6902 is a JSON patch (RFC 6902) to a resource.
                       properties:
                         patch:
+                          description: |-
+                            Patch is the JSON array of the operations,
+                            e.g. [{"op": "replace", "path": "/spec/type", "value": "LoadBalancer"}].
                           type: string
                         target:
-                          description: ObjectRef is a reference of resource which
-                            is created by the Instance
+                          description: |-
+                            Target is the resource to patch, chosen by its apiVersion, kind and name. The name can be the one in the
+                            template, without the name of the instance as the prefix.
                           properties:
                             apiVersion:
                               description: API version of the referent.
                               type: string
                             creationTimestamp:
+                              description: CreationTimestamp is the time when the
+                                resource was created.
                               format: date-time
                               type: string
                             fieldPath:
@@ -110,9 +120,12 @@ spec:
                     type: array
                 type: object
               template:
-                description: TemplateRef defines template to use in Instance creation
+                description: |-
+                  Template is the template to create the resources from: a Template for an Instance, a ClusterTemplate for a
+                  ClusterInstance.
                 properties:
                   name:
+                    description: Name is the name of the template.
                     type: string
                 required:
                 - name
@@ -120,22 +133,30 @@ spec:
               vars:
                 additionalProperties:
                   type: string
+                description: |-
+                  Vars are the values of the variables of the template, from the variable (e.g. {{IMAGE_TAG}}, or IMAGE_TAG
+                  without the braces) to the value.
                 type: object
             required:
             - template
             type: object
           status:
-            description: InstanceStatus has status of Instance
+            description: Status is the observed state of the ClusterInstance.
             properties:
               lastApplied:
+                description: |-
+                  LastApplied are the resources applied in the last update. When an update has no errors, a resource that is
+                  no longer in the template is deleted, unless the resource or the instance has the annotation
+                  `cosmo-workspace.github.io/delete-policy: keep`.
                 items:
-                  description: ObjectRef is a reference of resource which is created
-                    by the Instance
+                  description: ObjectRef is a reference to a resource.
                   properties:
                     apiVersion:
                       description: API version of the referent.
                       type: string
                     creationTimestamp:
+                      description: CreationTimestamp is the time when the resource
+                        was created.
                       format: date-time
                       type: string
                     fieldPath:
@@ -177,12 +198,21 @@ spec:
                   x-kubernetes-map-type: atomic
                 type: array
               lastAppliedObjectsCount:
+                description: LastAppliedObjectsCount is the number of the resources
+                  in lastApplied.
                 type: integer
               templateName:
+                description: TemplateName is the name of the template of the last
+                  update of the resources.
                 type: string
               templateObjectsCount:
+                description: TemplateObjectsCount is the number of the resources in
+                  the template.
                 type: integer
               templateResourceVersion:
+                description: |-
+                  TemplateResourceVersion is the resourceVersion of the template. It is updated when the template changes,
+                  which makes the instance update the resources.
                 type: string
             type: object
         type: object

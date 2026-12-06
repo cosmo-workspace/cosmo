@@ -1,0 +1,11 @@
+testSpec:
+  desc: fail with the values of kube-rbac-proxy, which is removed (e.g. a copy of the old values.yaml)
+
+domain: example.com
+
+controllerManager:
+  metrics:
+    port: 8080
+    kubeRbacProxy:
+      enabled: true
+      port: 8443

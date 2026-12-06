@@ -23,7 +23,9 @@ spec:
     name: v1alpha1
     schema:
       openAPIV3Schema:
-        description: Template is the Schema for the Templates API
+        description: |-
+          Template is a template of namespaced resources. An Instance, a Workspace or a namespaced UserAddon creates
+          the resources from it.
         properties:
           apiVersion:
             description: |-
@@ -43,19 +45,32 @@ spec:
           metadata:
             type: object
           spec:
-            description: TemplateSpec defines the desired state of Template
+            description: Spec is the content of the template.
             properties:
               description:
+                description: Description is the description of the template, shown
+                  in the dashboard.
                 type: string
               rawYaml:
+                description: |-
+                  RawYaml is the manifests of the resources, as YAML documents separated by `---`.
+                  The variables in it, such as {{INSTANCE}} and the ones in RequiredVars, are replaced with their values
+                  before the resources are created.
                 type: string
               requiredVars:
+                description: RequiredVars are the variables in rawYaml whose values
+                  an Instance gives in its spec.vars.
                 items:
-                  description: RequiredVarSpec defines a required var spec for template
+                  description: RequiredVarSpec is a variable in a template whose value
+                    an Instance gives.
                   properties:
                     default:
+                      description: Default is the value used when the Instance does
+                        not give one. Without a default, the Instance must give it.
                       type: string
                     var:
+                      description: Var is the variable as written in the template,
+                        e.g. {{IMAGE_TAG}} (or IMAGE_TAG without the braces).
                       type: string
                   required:
                   - var

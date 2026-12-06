@@ -1,0 +1,9 @@
+# The configuration of crd-ref-docs, which writes docs/reference/crds.md (`make docs`).
+processor:
+  ignoreTypes:
+    - "List$"
+  ignoreFields:
+    - "TypeMeta$"
+render:
+  # the version of k8s.io/api in go.mod, for the links to the Kubernetes API reference (make docs checks it)
+  kubernetesVersion: "1.37"

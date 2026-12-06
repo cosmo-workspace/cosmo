@@ -12,6 +12,9 @@ COSMO is targeting to run on any Kubernetes distribution.
 
 COSMO uses Traefik Ingress Controller and Host-header routing for each Workspaces.
 
+The chart installs Traefik for COSMO. If the cluster has another Traefik, e.g. the Traefik of k3s, disable it or use
+it for COSMO: see [admin/traefik.md](admin/traefik.md).
+
 Configure a wildcard-host domain record like `*.YOUR_DOMAIN.com` in your name server targeting to your Load Balancer for Traefik Proxy.
 
 For example in Amazon EKS using AWS Load Balancer Controller and Route53 for a name server
@@ -43,6 +46,11 @@ Confirm followings before installation.
 - [kubectl](https://kubernetes.io/ja/docs/tasks/tools/install-kubectl/) and [helm](https://helm.sh/docs/intro/install/) is installed in PATH.
 - kubectl current context to the cluster where you install COSMO.
 
+Only one release of COSMO can be installed in a cluster. The chart creates cluster-wide resources with fixed names (the
+ClusterRoles and ClusterRoleBindings `cosmo-*`, and the webhook configurations), which do not change with the name or
+the namespace of the release, so a second release fails on them. The custom resources (`Workspace`, `User`,
+`Template`, ...) and their CRDs are cluster-wide too, and one controller-manager handles all of them.
+
 ### 2-1. Install [`cert-manager`](https://cert-manager.io/)
 
 COSMO requires a lot of TLS certificates.
@@ -65,15 +73,18 @@ helm repo add cosmo https://cosmo-workspace.github.io/charts
 
 Install cosmo
 
+The version 1.0.0 of the chart is released as release candidates (e.g. `1.0.0-rc8`) for now, so add `--devel`
+(or `--version <version>`). Without it, Helm installs the old version 0.11.0.
+
 ```sh
 WORKSPACE_DOMAIN=YOUR_DOMAIN.com
 
 # When you configured TLS cert '*.YOURDOMAIN.com' for traefik
-helm upgrade --install -n cosmo-system --create-namespace cosmo-controller-manager cosmo/cosmo-controller-manager \
+helm upgrade --install -n cosmo-system --create-namespace cosmo cosmo/cosmo --devel \
   --set domain=$WORKSPACE_DOMAIN
 
 # When you did't configured TLS cert '*.YOURDOMAIN.com' for traefik
-helm upgrade --install -n cosmo-system --create-namespace cosmo-controller-manager cosmo/cosmo-controller-manager \
+helm upgrade --install -n cosmo-system --create-namespace cosmo cosmo/cosmo --devel \
   --set domain=$WORKSPACE_DOMAIN \
   --set urlbase.protocol=http
 ```
