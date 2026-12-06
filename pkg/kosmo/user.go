@@ -6,10 +6,12 @@ import (
 	"sort"
 	"time"
 
+	corev1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/api/equality"
 	apierrs "k8s.io/apimachinery/pkg/api/errors"
 	"k8s.io/apimachinery/pkg/api/meta"
 	"k8s.io/apimachinery/pkg/types"
+	"k8s.io/apimachinery/pkg/util/wait"
 
 	cosmov1alpha1 "github.com/cosmo-workspace/cosmo/api/v1alpha1"
 	"github.com/cosmo-workspace/cosmo/pkg/clog"
@@ -112,6 +114,44 @@ func (c *Client) GetDefaultPasswordAwait(ctx context.Context, username string) (
 			<-tk.C
 		}
 	}
+}
+
+// userNamespaceInterval is the interval to check whether the namespace of a new user exists
+var userNamespaceInterval = 200 * time.Millisecond
+
+// WaitUserNamespace waits until the namespace of the user exists, or until ctx is done. The controller-manager
+// creates the namespace after the user is created, and the workspaces of the user are created in it.
+func (c *Client) WaitUserNamespace(ctx context.Context, username string) error {
+	log := clog.FromContext(ctx).WithCaller()
+
+	key := types.NamespacedName{Name: cosmov1alpha1.UserNamespace(username)}
+	log.Debug().Info("wait for namespace creation", "user", username, "namespace", key.Name)
+
+	var lastErr error
+	err := wait.PollUntilContextCancel(ctx, userNamespaceInterval, true, func(ctx context.Context) (bool, error) {
+		ns := corev1.Namespace{}
+		if lastErr = c.Get(ctx, key, &ns); lastErr != nil {
+			// without the permission to get the namespace, waiting does not help
+			if apierrs.IsForbidden(lastErr) || apierrs.IsUnauthorized(lastErr) {
+				return false, lastErr
+			}
+			return false, nil
+		}
+		// a namespace being deleted (e.g. of a deleted user of the same name) is not the namespace of the new user
+		return ns.DeletionTimestamp == nil, nil
+	})
+	if err == nil {
+		return nil
+	}
+	if apierrs.IsForbidden(lastErr) || apierrs.IsUnauthorized(lastErr) {
+		log.Error(lastErr, "failed to get namespace", "user", username, "namespace", key.Name)
+		return fmt.Errorf("failed to get namespace %s: %w", key.Name, lastErr)
+	}
+	log.Error(err, "reached to timeout in user creation", "user", username, "namespace", key.Name, "lastError", lastErr)
+	if lastErr != nil && !apierrs.IsNotFound(lastErr) {
+		return fmt.Errorf("reached to timeout in user creation: namespace %s is not created: %w", key.Name, lastErr)
+	}
+	return fmt.Errorf("reached to timeout in user creation: namespace %s is not created", key.Name)
 }
 
 func (c *Client) DeleteUser(ctx context.Context, username string) (*cosmov1alpha1.User, error) {

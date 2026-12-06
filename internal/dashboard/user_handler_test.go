@@ -150,6 +150,8 @@ var _ = Describe("Dashboard server [User]", func() {
 			Entry("create user with only name", privilegedUser, &dashv1alpha1.CreateUserRequest{UserName: "create-user-only-name"}, withNamespace(0)),
 			Entry("create privileged user", privilegedUser, &dashv1alpha1.CreateUserRequest{UserName: "create-user-priv-by-priv", Roles: []string{"cosmo-admin"}}, withNamespace(0)),
 			Entry("create user with namespace creation short delay before timeout", privilegedUser, &dashv1alpha1.CreateUserRequest{UserName: "create-user-with-delay"}, withNamespace(100*time.Millisecond)),
+			Entry("create ldap user with namespace creation short delay before timeout", privilegedUser, &dashv1alpha1.CreateUserRequest{
+				UserName: "create-user-ldap-with-delay", AuthType: "ldap"}, withNamespace(500*time.Millisecond)),
 		)
 
 		DescribeTable("✅ success create user by admin:",
@@ -202,6 +204,7 @@ var _ = Describe("Dashboard server [User]", func() {
 		DescribeTable("❌ fail to create password timeout",
 			run_test,
 			Entry(nil, privilegedUser, &dashv1alpha1.CreateUserRequest{UserName: "create-user-no-namespace"}),
+			Entry(nil, privilegedUser, &dashv1alpha1.CreateUserRequest{UserName: "create-user-ldap-no-namespace", AuthType: "ldap"}),
 		)
 	})
 

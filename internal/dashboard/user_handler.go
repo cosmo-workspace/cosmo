@@ -57,6 +57,12 @@ func (s *Server) CreateUser(ctx context.Context, req *connect_go.Request[dashv1a
 			return nil, ErrResponse(log, err)
 		}
 		resUser.DefaultPassword = *defaultPassword
+	} else {
+		// the default password above is in the namespace of the user. Without it, wait for the namespace, so that
+		// a workspace of the user can be created right after
+		if err := s.Klient.WaitUserNamespace(ctx, req.Msg.UserName); err != nil {
+			return nil, ErrResponse(log, err)
+		}
 	}
 
 	res := &dashv1alpha1.CreateUserResponse{

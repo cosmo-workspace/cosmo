@@ -6,9 +6,11 @@ import (
 	"strings"
 	"time"
 
+	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 	corev1 "k8s.io/api/core/v1"
 	eventsv1 "k8s.io/api/events/v1"
+	apierrs "k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
 	clientgoscheme "k8s.io/client-go/kubernetes/scheme"
@@ -38,6 +40,11 @@ const (
 var testUserNamespace = cosmov1alpha1.UserNamespace(testUser)
 
 func newFakeCluster() client.Client {
+	return newFakeClusterWithNamespaceDelay(0)
+}
+
+// newFakeClusterWithNamespaceDelay is newFakeCluster, where the namespace of a new user is created after the delay
+func newFakeClusterWithNamespaceDelay(namespaceDelay time.Duration) client.Client {
 	scheme := runtime.NewScheme()
 	Expect(clientgoscheme.AddToScheme(scheme)).Should(Succeed())
 	Expect(cosmov1alpha1.AddToScheme(scheme)).Should(Succeed())
@@ -90,8 +97,23 @@ func newFakeCluster() client.Client {
 				if err := c.Create(ctx, obj, opts...); err != nil {
 					return err
 				}
-				// as the controller-manager does, give a new user of password-secret a default password
-				if u, ok := obj.(*cosmov1alpha1.User); ok && u.Spec.AuthType == cosmov1alpha1.UserAuthTypePasswordSecert {
+				// as the controller-manager does, create the namespace of a new user, and give a new user of
+				// password-secret a default password
+				u, ok := obj.(*cosmov1alpha1.User)
+				if !ok {
+					return nil
+				}
+				ns := corev1.Namespace{}
+				ns.SetName(cosmov1alpha1.UserNamespace(u.Name))
+				if namespaceDelay > 0 {
+					time.AfterFunc(namespaceDelay, func() {
+						defer GinkgoRecover()
+						Expect(c.Create(context.Background(), &ns)).Should(Succeed())
+					})
+				} else if err := c.Create(ctx, &ns); err != nil && !apierrs.IsAlreadyExists(err) {
+					return err
+				}
+				if u.Spec.AuthType == cosmov1alpha1.UserAuthTypePasswordSecert {
 					return password.ResetPassword(ctx, c, u.Name)
 				}
 				return nil

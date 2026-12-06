@@ -169,6 +169,12 @@ func (o *CreateOption) CreateUserWithKubeClient(ctx context.Context) (*dashv1alp
 			return nil, err
 		}
 		d.DefaultPassword = *defaultPassword
+	} else {
+		// the default password above is in the namespace of the user. Without it, wait for the namespace, so that
+		// a workspace of the user can be created right after
+		if err := c.WaitUserNamespace(ctx, o.UserName); err != nil {
+			return nil, err
+		}
 	}
 	return d, nil
 }
