@@ -51,6 +51,8 @@ jobs:
 
       - name: Upload coverage
         if: always()
+        # an upload can hang without an end; without a limit the job waits until its own timeout and fails
+        timeout-minutes: 5
         uses: actions/upload-artifact@v7
         with:
           name: go-coverage
