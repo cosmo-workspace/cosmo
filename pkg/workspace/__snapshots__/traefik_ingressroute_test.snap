@@ -28,7 +28,6 @@
       "namespace": "cosmo-system"
      }
     ],
-    "priority": 100,
     "services": [
      {
       "kind": "Service",
@@ -41,7 +40,6 @@
    {
     "kind": "Rule",
     "match": "Host(`port8080-ws1-xxx`)",
-    "priority": 100,
     "services": [
      {
       "kind": "Service",
@@ -67,7 +65,6 @@
       "namespace": "cosmo-system"
      }
     ],
-    "priority": 100,
     "services": [
      {
       "kind": "Service",
@@ -99,7 +96,6 @@
    "namespace": "cosmo-system"
   }
  ],
- "priority": 100,
  "services": [
   {
    "kind": "Service",
@@ -128,7 +124,6 @@
    "namespace": "cosmo-system"
   }
  ],
- "priority": 100,
  "services": [
   {
    "kind": "Service",
@@ -144,7 +139,6 @@
 {
  "kind": "Rule",
  "match": "Host(`port8080-ws1-xxx`) \u0026\u0026 PathPrefix(`/path`)",
- "priority": 100,
  "services": [
   {
    "kind": "Service",
@@ -181,7 +175,6 @@
    "namespace": "cosmo-system"
   }
  ],
- "priority": 100,
  "services": [
   {
    "kind": "Service",
@@ -214,7 +207,6 @@
    {
     "kind": "Rule",
     "match": "Host(`port8080-ws1-xxx`)",
-    "priority": 100,
     "services": [
      {
       "kind": "Service",
@@ -249,7 +241,6 @@
    {
     "kind": "Rule",
     "match": "Host(`port8080-ws1-xxx`)",
-    "priority": 100,
     "services": [
      {
       "kind": "Service",
@@ -283,7 +274,6 @@
    {
     "kind": "Rule",
     "match": "Host(`port8080-ws1-xxx`)",
-    "priority": 100,
     "services": [
      {
       "kind": "Service",

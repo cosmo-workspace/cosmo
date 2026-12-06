@@ -112,10 +112,11 @@ func (c *TraefikIngressRouteConfig) TraefikRoute(r cosmov1alpha1.NetworkRule, ws
 
 	backendSvcName := instance.InstanceResourceName(ws.Name, ws.Status.Config.ServiceName)
 
+	// No priority: Traefik gives a route the length of its rule, so a route with a path (e.g. `/api`) comes before the
+	// route of the same host without one (`/`). A fixed priority made them equal, and the order of the two random.
 	return traefikv1.Route{
-		Kind:     "Rule",
-		Match:    match,
-		Priority: 100,
+		Kind:  "Rule",
+		Match: match,
 		Services: []traefikv1.Service{
 			{
 				LoadBalancerSpec: traefikv1.LoadBalancerSpec{
