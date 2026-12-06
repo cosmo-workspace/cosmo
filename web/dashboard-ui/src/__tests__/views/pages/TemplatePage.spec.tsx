@@ -119,8 +119,7 @@ describe("TemplatePage", () => {
     cleanup();
   });
 
-  // the two renders of the page can wait up to 5 seconds each
-  it("TPL-06 descriptions of the templates", { timeout: 15000 }, async () => {
+  it("TPL-06 descriptions of the templates", async () => {
     mockServer();
     const useMediaQueryMock = useMediaQuery as MockedFunction<
       typeof useMediaQuery

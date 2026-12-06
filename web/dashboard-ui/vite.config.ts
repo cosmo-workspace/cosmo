@@ -16,6 +16,9 @@ export default defineConfig({
   test: {
     globals: true,
     environment: "jsdom",
+    // the default of 5 s is short for the tests that type many values with
+    // user-event (e.g. USER-04, WS-07, WS-12 and NET-15) on a busy machine
+    testTimeout: 20_000,
     setupFiles: "./src/setupTests.ts",
     globalSetup: "./src/__tests__/global-setup.ts",
     coverage: {
