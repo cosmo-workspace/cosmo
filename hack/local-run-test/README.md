@@ -16,6 +16,8 @@ Either way, `https://*.<domain>` must reach the port 15000 (HTTP) of the cluster
 must set it up yourself. In a workspace, add a route to the port 15000 of the Pod of code-server (COSMO does not make
 it: the routes of a workspace match only the hosts of its network rules; the DNS of `*.<domain>` is usually there
 already). Elsewhere, resolve `*.<domain>` to the machine and serve it with a proxy. `make show-url` shows the URLs.
+Set it up before `make create-all`: `make add-user` logs in to the dashboard on its URL and `make add-workspace` uses
+the dashboard, and they stop when they cannot reach it.
 
 ## Certificates
 
@@ -28,7 +30,8 @@ install-cosmo`. A proxy that ends TLS itself serves its own certificate instead.
 The CA is written to `bin/local-run-test-ca.crt`, and `bin/ca-bundle.crt` has it with the CAs of the system.
 cosmoctl trusts them with `SSL_CERT_FILE`: the Makefile sets it for cosmoctl without `-k`, `make console` sets it
 in the shell when the file is there, and elsewhere run `export SSL_CERT_FILE=<this directory>/bin/ca-bundle.crt`.
-The bundle is a copy of the CAs of the system: run `make ca-bundle` again after they are updated.
+The bundle is a copy of the CAs of the system: run `make ca-bundle` again after they are updated. `make console` sets
+`SSL_CERT_FILE` when it opens the shell, so open it again after the bundle is made.
 
 To open the dashboard in a browser without a warning, trust the CA in the browser or the OS (optional). Every new
 cluster has a new CA, so remove the old one when you delete the cluster, and do not share the key of the CA (the
@@ -50,7 +53,7 @@ Copy `bin/local-run-test-ca.crt` to the machine of the browser first.
 ```sh
 cd hack/local-run-test
 make create-all   # create the cluster, build the images, and install COSMO with templates, users and workspaces
-make console      # use the kubeconfig of the cluster in a new shell
+make console      # use the kubeconfig of the cluster and SSL_CERT_FILE (see Certificates) in a new shell
 kubectl get po -A
 make delete-all   # delete the cluster
 ```
