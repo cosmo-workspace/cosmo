@@ -12,6 +12,13 @@ traefik:
   accessLog:
     enabled: true
 
+  # the certificate for *.<domain> from the CA of local-run-test (make deploy-local-ca),
+  # instead of the self-signed default of Traefik
+  tlsStore:
+    default:
+      defaultCertificate:
+        secretName: local-run-test-wildcard-tls
+
   # for k3d. see https://github.com/k3s-io/k3s/blob/master/manifests/traefik.yaml
   tolerations:
     - key: "CriticalAddonsOnly"
