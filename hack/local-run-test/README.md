@@ -17,6 +17,29 @@ must set it up yourself. In a workspace, add a route to the port 15000 of the Po
 it: the routes of a workspace match only the hosts of its network rules; the DNS of `*.<domain>` is usually there
 already). Elsewhere, resolve `*.<domain>` to the machine and serve it with a proxy. `make show-url` shows the URLs.
 
+## Certificates
+
+When `https://*.<domain>` reaches the port 15443 (HTTPS) of the cluster, for example with the port 443 of the machine
+forwarded to it, Traefik serves a certificate for `*.<domain>` from a CA of local-run-test. `make create-all` creates
+them with cert-manager (`make deploy-local-ca`; for a cluster created without them, run `make deploy-local-ca
+install-cosmo`). A proxy that ends TLS itself serves its own certificate instead.
+
+The CA is written to `bin/local-run-test-ca.crt`, and `bin/ca-bundle.crt` has it with the CAs of the system.
+cosmoctl trusts them with `SSL_CERT_FILE`: the Makefile and `make console` set it, and elsewhere run
+`export SSL_CERT_FILE=<this directory>/bin/ca-bundle.crt`.
+
+To open the dashboard in a browser without a warning, trust the CA in the browser or the OS (optional). Every new
+cluster has a new CA, so remove the old one when you delete the cluster, and do not share the key of the CA (the
+Secret `local-run-test-ca` in the namespace `cert-manager`): the browser trusts any certificate that it signs.
+
+- macOS (Safari, Chrome): open `local-run-test-ca.crt` in Keychain Access, then open the certificate and set "When
+  using this certificate" to "Always Trust".
+- Windows (Edge, Chrome): `certutil -user -addstore Root local-run-test-ca.crt`
+- Linux (Chrome): `certutil -d sql:$HOME/.pki/nssdb -A -t C,, -n local-run-test-ca -i local-run-test-ca.crt`
+  (`certutil` is in `libnss3-tools`)
+- Firefox: Settings > Privacy & Security > Certificates > View Certificates > Authorities > Import, and check "Trust
+  this CA to identify websites".
+
 ## COSMO in the cluster
 
 ![overview](assets/test-env-1.dio.svg)

@@ -1,0 +1,48 @@
+# A CA of local-run-test and a certificate for *.${DOMAIN} from it (make deploy-local-ca).
+# Traefik serves the certificate as its default (tlsStore in charts/traefik.values.yaml).
+# the self-signed issuer of the CA (also in openldap.cert.yaml)
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: local-run-test-selfsigned-clusterissuer
+spec:
+  selfSigned: {}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: local-run-test-ca
+  namespace: cert-manager
+spec:
+  isCA: true
+  commonName: COSMO local-run-test CA
+  secretName: local-run-test-ca
+  duration: 87600h # 10 years
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+  issuerRef:
+    kind: ClusterIssuer
+    name: local-run-test-selfsigned-clusterissuer
+---
+# A ClusterIssuer reads its secret in the namespace of cert-manager.
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: local-run-test-ca-clusterissuer
+spec:
+  ca:
+    secretName: local-run-test-ca
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: local-run-test-wildcard
+  namespace: cosmo-system
+spec:
+  secretName: local-run-test-wildcard-tls
+  dnsNames:
+    - "*.${DOMAIN}"
+  issuerRef:
+    kind: ClusterIssuer
+    name: local-run-test-ca-clusterissuer

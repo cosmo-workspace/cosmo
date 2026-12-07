@@ -72,7 +72,7 @@ uninstall-all: uninstall-cosmo ## Uninstall cosmo resources.
 ##@ Kubernetes environment
 ##---------------------------------------------------------------------
 CLUSTER_NAME := cosmo
-.PHONY: create-cluster delete-cluster create-k3d-cluster deploy-cert-manager deploy-argocd undeploy-argocd install-authentik
+.PHONY: create-cluster delete-cluster create-k3d-cluster deploy-cert-manager deploy-local-ca ca-bundle deploy-argocd undeploy-argocd install-authentik
 
 # ports
 #   389  : ldap port.
@@ -103,6 +103,29 @@ deploy-cert-manager: create-k3d-cluster helm ## Deploy cert-manager.
 	helm repo update
 	helm upgrade --install cert-manager jetstack/cert-manager --namespace cert-manager \
 		--create-namespace --version v1.21.3 --set crds.enabled=true --wait
+
+# The CA of local-run-test (manifests/local-ca.yaml), and the CAs of the system with it.
+# cosmoctl of this Makefile trusts them with SSL_CERT_FILE (see add-user and add-workspace).
+LOCAL_CA_FILE := $(BIN)/local-run-test-ca.crt
+CA_BUNDLE_FILE := $(BIN)/ca-bundle.crt
+SYSTEM_CA_FILE ?= $(firstword $(wildcard /etc/ssl/certs/ca-certificates.crt /etc/pki/tls/certs/ca-bundle.crt /etc/ssl/ca-bundle.pem /etc/ssl/cert.pem))
+
+deploy-local-ca: deploy-cert-manager kubectl ## Create the CA of local-run-test and a certificate for *.$(DOMAIN), the default of Traefik.
+	@echo ====== $@ ======
+	@test -n "$(DOMAIN)" || { echo "DOMAIN is empty: set VSCODE_PROXY_URI, or DOMAIN and PARENT_URLBASE"; exit 1; }
+	kubectl get ns cosmo-system || kubectl create ns cosmo-system
+	@# retry until the webhook of cert-manager is ready
+	until (kubectl apply -f <(sed -e 's/$${DOMAIN}/$(DOMAIN)/g' ./manifests/local-ca.yaml)) do sleep 1; done
+	kubectl wait certificate -n cosmo-system local-run-test-wildcard --for=condition=Ready --timeout=120s
+	$(MAKE) ca-bundle
+
+ca-bundle: bin kubectl ## Write the CA of local-run-test to bin/, and bin/ca-bundle.crt with the CAs of the system.
+	@echo ====== $@ ======
+	@test -n "$(SYSTEM_CA_FILE)" || { echo "No CA file of the system is found: set SYSTEM_CA_FILE"; exit 1; }
+	kubectl get secret -n cert-manager local-run-test-ca -o jsonpath='{.data.tls\.crt}' | base64 -d > $(LOCAL_CA_FILE)
+	grep -q 'BEGIN CERTIFICATE' $(LOCAL_CA_FILE)
+	cat $(SYSTEM_CA_FILE) $(LOCAL_CA_FILE) > $(CA_BUNDLE_FILE)
+	@echo "CA: $(LOCAL_CA_FILE)"
 
 
 ARGOCD_LOCAL_URL := localhost:30080
@@ -180,7 +203,7 @@ install-authentik: deploy-argocd ## Install authentik. (optional)
 	@echo "pass : vvvvvvvv"
 	@echo ----------------------------------------------------
 
-create-cluster: create-k3d-cluster deploy-cert-manager deploy-argocd install-openldap  ## Create k3s cluster.
+create-cluster: create-k3d-cluster deploy-cert-manager deploy-local-ca deploy-argocd install-openldap  ## Create k3s cluster.
 
 delete-cluster: k3d  ## Delete k3s cluster.
 	@echo ====== $@ ======
@@ -301,6 +324,9 @@ apply-template: kubectl cosmoctl ## Apply template.
 	$(MAKE) -C templates/dev-code-server apply
 	kubectl apply -f templates/iamserviceaccount/addon.yaml
 
+
+# cosmoctl without -k uses the dashboard on $(DASHBOARD_URL), whose certificate is from the CA of local-run-test
+add-user add-workspace console: export SSL_CERT_FILE = $(CA_BUNDLE_FILE)
 
 add-user: kubectl cosmoctl ## add user
 	@echo ====== $@ ======
@@ -504,7 +530,7 @@ bin/argocd-$(ARGOCD_VERSION):
 ##---------------------------------------------------------------------
 ##@ Utility
 ##---------------------------------------------------------------------
-console: ## Activate kubeconfig for local k8s.
+console: ## Activate kubeconfig for local k8s, and SSL_CERT_FILE for cosmoctl.
 	@bash -rcfile <(echo ". ~/.bashrc;PS1='\[\033[01;32m\]\u@test-env\[\033[00m\]:\[\033[01;35m\]\W\[\033[00m\]$$ '")
 
 helm-ls: ## helm list
