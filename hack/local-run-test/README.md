@@ -21,16 +21,19 @@ already). Elsewhere, resolve `*.<domain>` to the machine and serve it with a pro
 
 When `https://*.<domain>` reaches the port 15443 (HTTPS) of the cluster, for example with the port 443 of the machine
 forwarded to it, Traefik serves a certificate for `*.<domain>` from a CA of local-run-test. `make create-all` creates
-them with cert-manager (`make deploy-local-ca`; for a cluster created without them, run `make deploy-local-ca
-install-cosmo`). A proxy that ends TLS itself serves its own certificate instead.
+them with cert-manager (`make deploy-local-ca`). For a cluster created without them, or after `make
+uninstall-cosmo-all` (which deletes the namespace `cosmo-system` with the certificate), run `make deploy-local-ca
+install-cosmo`. A proxy that ends TLS itself serves its own certificate instead.
 
 The CA is written to `bin/local-run-test-ca.crt`, and `bin/ca-bundle.crt` has it with the CAs of the system.
-cosmoctl trusts them with `SSL_CERT_FILE`: the Makefile and `make console` set it, and elsewhere run
-`export SSL_CERT_FILE=<this directory>/bin/ca-bundle.crt`.
+cosmoctl trusts them with `SSL_CERT_FILE`: the Makefile sets it for cosmoctl without `-k`, `make console` sets it
+in the shell when the file is there, and elsewhere run `export SSL_CERT_FILE=<this directory>/bin/ca-bundle.crt`.
+The bundle is a copy of the CAs of the system: run `make ca-bundle` again after they are updated.
 
 To open the dashboard in a browser without a warning, trust the CA in the browser or the OS (optional). Every new
 cluster has a new CA, so remove the old one when you delete the cluster, and do not share the key of the CA (the
 Secret `local-run-test-ca` in the namespace `cert-manager`): the browser trusts any certificate that it signs.
+Copy `bin/local-run-test-ca.crt` to the machine of the browser first.
 
 - macOS (Safari, Chrome): open `local-run-test-ca.crt` in Keychain Access, then open the certificate and set "When
   using this certificate" to "Always Trust".

@@ -21,6 +21,8 @@ spec:
   privateKey:
     algorithm: ECDSA
     size: 256
+    # keep the key when the Certificate is changed, so that the CA in bin/ca-bundle.crt stays valid
+    rotationPolicy: Never
   issuerRef:
     kind: ClusterIssuer
     name: local-run-test-selfsigned-clusterissuer

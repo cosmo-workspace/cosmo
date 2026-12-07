@@ -105,17 +105,22 @@ deploy-cert-manager: create-k3d-cluster helm ## Deploy cert-manager.
 		--create-namespace --version v1.21.3 --set crds.enabled=true --wait
 
 # The CA of local-run-test (manifests/local-ca.yaml), and the CAs of the system with it.
-# cosmoctl of this Makefile trusts them with SSL_CERT_FILE (see add-user and add-workspace).
+# The bundle is a copy: run make ca-bundle again after the CAs of the system are updated.
 LOCAL_CA_FILE := $(BIN)/local-run-test-ca.crt
 CA_BUNDLE_FILE := $(BIN)/ca-bundle.crt
+# cosmoctl without -k, through the dashboard on $(DASHBOARD_URL), whose certificate is from the CA
+COSMOCTL_DASH := SSL_CERT_FILE=$(CA_BUNDLE_FILE) cosmoctl
 SYSTEM_CA_FILE ?= $(firstword $(wildcard /etc/ssl/certs/ca-certificates.crt /etc/pki/tls/certs/ca-bundle.crt /etc/ssl/ca-bundle.pem /etc/ssl/cert.pem))
 
 deploy-local-ca: deploy-cert-manager kubectl ## Create the CA of local-run-test and a certificate for *.$(DOMAIN), the default of Traefik.
 	@echo ====== $@ ======
 	@test -n "$(DOMAIN)" || { echo "DOMAIN is empty: set VSCODE_PROXY_URI, or DOMAIN and PARENT_URLBASE"; exit 1; }
+	@echo "$(DOMAIN)" | grep -qiE '^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*$$' || \
+		{ echo "DOMAIN is not a host name: $(DOMAIN)"; exit 1; }
 	kubectl get ns cosmo-system || kubectl create ns cosmo-system
-	@# retry until the webhook of cert-manager is ready
-	until (kubectl apply -f <(sed -e 's/$${DOMAIN}/$(DOMAIN)/g' ./manifests/local-ca.yaml)) do sleep 1; done
+	@# retry while the webhook of cert-manager is not ready, and show the error if it never works
+	for i in $$(seq 30); do kubectl apply -f <(sed -e 's/$${DOMAIN}/$(DOMAIN)/g' ./manifests/local-ca.yaml) && exit 0; sleep 2; done; \
+		kubectl apply -f <(sed -e 's/$${DOMAIN}/$(DOMAIN)/g' ./manifests/local-ca.yaml)
 	kubectl wait certificate -n cosmo-system local-run-test-wildcard --for=condition=Ready --timeout=120s
 	$(MAKE) ca-bundle
 
@@ -208,6 +213,7 @@ create-cluster: create-k3d-cluster deploy-cert-manager deploy-local-ca deploy-ar
 delete-cluster: k3d  ## Delete k3s cluster.
 	@echo ====== $@ ======
 	-@k3d cluster delete $(CLUSTER_NAME)
+	rm -f $(LOCAL_CA_FILE) $(CA_BUNDLE_FILE)
 
 
 ##---------------------------------------------------------------------
@@ -325,9 +331,6 @@ apply-template: kubectl cosmoctl ## Apply template.
 	kubectl apply -f templates/iamserviceaccount/addon.yaml
 
 
-# cosmoctl without -k uses the dashboard on $(DASHBOARD_URL), whose certificate is from the CA of local-run-test
-add-user add-workspace console: export SSL_CERT_FILE = $(CA_BUNDLE_FILE)
-
 add-user: kubectl cosmoctl ## add user
 	@echo ====== $@ ======
 	-cosmoctl -k user create tom --privileged --force 2> /dev/null
@@ -343,20 +346,22 @@ add-user: kubectl cosmoctl ## add user
 	-echo xxxxxxxx | cosmoctl -k user change-password --password-stdin slytherin-dev
 	-echo xxxxxxxx | cosmoctl -k user change-password --password-stdin slytherin-admin
 	-echo xxxxxxxx | cosmoctl -k user change-password --password-stdin grytherin
-	-echo vvv      | cosmoctl login tom --password-stdin --dashboard-url $(DASHBOARD_URL)
+	echo vvv       | $(COSMOCTL_DASH) login tom --password-stdin --dashboard-url $(DASHBOARD_URL)
 
 add-workspace: kubectl cosmoctl ## add workspace
 	@echo ====== $@ ======
-	-cosmoctl workspace create --force --template=dev-code-server ws1
+	-$(COSMOCTL_DASH) workspace create --force --template=dev-code-server ws1
 	-cosmoctl -k workspace create --force --user=ldapuser1 --template=dev-code-server ldapws1
 	sleep 5
-	-cosmoctl ws upsert-network ws1 --port=7701 --host-prefix proxy1 --path /
+	-$(COSMOCTL_DASH) ws upsert-network ws1 --port=7701 --host-prefix proxy1 --path /
 	sleep 1
-	-cosmoctl ws upsert-network ws1 --port=7701 --host-prefix proxy1 --path /aaa
+	-$(COSMOCTL_DASH) ws upsert-network ws1 --port=7701 --host-prefix proxy1 --path /aaa
 	sleep 1
-	-cosmoctl ws upsert-network ws1 --port=7701 --host-prefix proxy1 --path /bbb --public
+	-$(COSMOCTL_DASH) ws upsert-network ws1 --port=7701 --host-prefix proxy1 --path /bbb --public
 	sleep 1
-	-cosmoctl ws upsert-network ws1 --port=7701 --path /
+	-$(COSMOCTL_DASH) ws upsert-network ws1 --port=7701 --path /
+	@# the commands above fail again on a run with nothing to change, so show here if the dashboard did not work
+	$(COSMOCTL_DASH) ws get-network ws1
 
 delete-cosmo-crd:  ## Delete cosmo crd.
 	-kubectl get crd | grep cosmo-workspace.github.io | awk '{print $$1}' | xargs kubectl delete crd
@@ -531,7 +536,7 @@ bin/argocd-$(ARGOCD_VERSION):
 ##@ Utility
 ##---------------------------------------------------------------------
 console: ## Activate kubeconfig for local k8s, and SSL_CERT_FILE for cosmoctl.
-	@bash -rcfile <(echo ". ~/.bashrc;PS1='\[\033[01;32m\]\u@test-env\[\033[00m\]:\[\033[01;35m\]\W\[\033[00m\]$$ '")
+	@bash -rcfile <(echo ". ~/.bashrc;[ -f $(CA_BUNDLE_FILE) ] && export SSL_CERT_FILE=$(CA_BUNDLE_FILE);PS1='\[\033[01;32m\]\u@test-env\[\033[00m\]:\[\033[01;35m\]\W\[\033[00m\]$$ '")
 
 helm-ls: ## helm list
 	-@helm list -a -A
